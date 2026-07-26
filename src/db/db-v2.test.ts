@@ -465,6 +465,7 @@ describe('container configs', () => {
       packages_apt: '[]',
       packages_npm: '[]',
       additional_mounts: '[]',
+      env_vars: '{}',
       cli_scope: 'global',
       updated_at: now(),
     });
