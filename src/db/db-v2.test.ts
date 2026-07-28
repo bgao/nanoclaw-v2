@@ -467,6 +467,7 @@ describe('container configs', () => {
       additional_mounts: '[]',
       env_vars: '{}',
       cli_scope: 'global',
+      timezone: null,
       updated_at: now(),
     });
     const row = getContainerConfig('ag-full');
