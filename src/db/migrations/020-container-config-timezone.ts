@@ -9,8 +9,8 @@ import type { Migration } from './index.js';
  * it grounds host-side scheduling (cron parsing, --process-after, run-log
  * stamps) immediately and the container's TZ env on next respawn.
  */
-export const migration021: Migration = {
-  version: 21,
+export const migration020: Migration = {
+  version: 20,
   name: 'container-config-timezone',
   up(db) {
     db.exec(`ALTER TABLE container_configs ADD COLUMN timezone TEXT;`);
