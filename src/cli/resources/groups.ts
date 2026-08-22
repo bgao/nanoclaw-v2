@@ -565,12 +565,12 @@ registerResource({
         const value = args.value as string;
         if (value === undefined || value === null) throw new Error('--value is required');
 
-        const row = getContainerConfig(id);
+        const row = await getContainerConfig(id);
         if (!row) throw new Error(`No container config for group: ${id}`);
 
         const envVars = JSON.parse(row.env_vars) as Record<string, string>;
         envVars[key] = value;
-        updateContainerConfigJson(id, 'env_vars', envVars);
+        await updateContainerConfigJson(id, 'env_vars', envVars);
 
         return { set: key, note: 'Restart required for env var change to take effect.' };
       },
@@ -585,13 +585,13 @@ registerResource({
         const key = args.key as string;
         if (!key) throw new Error('--key is required');
 
-        const row = getContainerConfig(id);
+        const row = await getContainerConfig(id);
         if (!row) throw new Error(`No container config for group: ${id}`);
 
         const envVars = JSON.parse(row.env_vars) as Record<string, string>;
         if (!(key in envVars)) throw new Error(`Env var "${key}" not set`);
         delete envVars[key];
-        updateContainerConfigJson(id, 'env_vars', envVars);
+        await updateContainerConfigJson(id, 'env_vars', envVars);
 
         return { removed: key, note: 'Restart required for env var change to take effect.' };
       },
