@@ -24,7 +24,8 @@ import { migration020 } from './020-container-config-timezone.js';
 import { migration021 } from './021-approval-question.js';
 import { migration022 } from './022-messaging-group-detached.js';
 import { migration023 } from './023-approvals-instance.js';
-import { migration024 } from './024-container-env-vars.js';
+import { migration024 } from './024-host-coordination.js';
+import { migration025 } from './025-container-env-vars.js';
 
 interface MigrationBase {
   version: number;
@@ -91,6 +92,7 @@ export const migrations: Migration[] = [
   migration022,
   migration023,
   migration024,
+  migration025,
 ];
 
 /**
