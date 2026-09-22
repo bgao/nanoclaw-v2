@@ -67,6 +67,7 @@ export async function backfillContainerConfigs(): Promise<void> {
       cli_scope: 'group',
       env_vars: '{}',
       timezone: null,
+      speed: null,
       updated_at: new Date().toISOString(),
     };
 
