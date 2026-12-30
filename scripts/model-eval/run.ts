@@ -127,9 +127,15 @@ resetGatewayProvider({
   sessions: {
     async ensure(input) {
       if (opt['base-url']) {
+        // Optional: other traffic (such as web search) goes through OneCLI, as it does live.
+        const gateway = process.env.EVAL_LOCAL_VIA_ONECLI
+          ? contributionFromConfig(await new OneCLI({ url: process.env.EVAL_LOCAL_VIA_ONECLI }).getContainerConfig({ agent: process.env.EVAL_ONECLI_AGENT! }), input.key.agentGroupId, DATA_DIR)
+          : null;
         return {
           contribution: {
+            ...(gateway ?? {}),
             env: {
+              ...(gateway ? { ...gateway.env, NO_PROXY: 'host.docker.internal', no_proxy: 'host.docker.internal' } : {}),
               ANTHROPIC_BASE_URL: `http://host.docker.internal:${PROXY_PORT}`,
               ANTHROPIC_AUTH_TOKEN: 'gateway-managed',
               // Claude Code also makes small background calls on a Haiku model.
