@@ -24,7 +24,7 @@ The live main agent has run on the local model since 2026-12-29.
 ## Housekeeping
 
 - [ ] **9. Move the model out of the test folder.** The live bot runs from `~/.local/share/nanoclaw-model-eval`, which looks safe to delete but is not. Remove unused model files at the same time.
-- [ ] **10. Commit or remove the local changes:** `scripts/model-eval/`, `container/cli-tools.json`, `src/tavily-manifest.test.ts`. Uncommitted files block `/update-nanoclaw`.
+- [x] **10. Commit the local changes.** Done on local `main`, not pushed. Edits to this list must be committed too, or they block `/update-nanoclaw`.
 - [ ] **11. Add tests** for images, PDFs, repeated replies and leaked reasoning, then rerun all tasks after fixes 1-4.
 - [ ] **12. Decide: keep Nano or go back to Claude.** Then delete the chat backup in `~/.local/share/nanoclaw-local-model-backup-20261229`.
 
