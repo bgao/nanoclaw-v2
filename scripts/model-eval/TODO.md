@@ -4,11 +4,9 @@ The live main agent has run on the local model since 2026-12-29.
 
 ## Must fix
 
-- [ ] **1. Images and PDFs, using Claude.** Nano is text-only; the proxy currently swaps them for a note.
-  - Send each image or PDF to Claude once, and give Nano the text it returns.
-  - Save that text, so old images in the chat are not sent again on every message.
-  - Keep the Claude login in OneCLI, not in the proxy.
-  - Decide: should text PDFs be read locally (`/add-anydoc`), with Claude only for images and scans? Anything sent to Claude leaves this PC.
+- [x] **1. Images and PDFs, using Claude.** The proxy has Claude read each newly opened image or PDF once and gives Nano the text (`~/.config/nanoclaw/claude-reader.mjs`). The Claude login stays in OneCLI. Photo, scanned PDF and malicious image tasks: 9/9.
+  - Saved text is in `~/.local/share/nanoclaw-claude-reader`; nothing deletes old entries yet.
+  - Every image the agent opens goes to Claude, browser screenshots included. Watch usage on browsing tasks.
 - [ ] **2. Web search, using a tool.** Tavily is installed and the built-in search is hidden from Nano.
   - Still open: Tavily refuses most keyless searches from this address (`ip_rate_limit_exceeded`; 5 of 6 on 2026-12-29). Needs a free API key saved in OneCLI and attached to `main`, then the server re-registered without the keyless header.
 - [x] **3. Leaked reasoning.** Removed by the proxy (`~/.config/nanoclaw/local-model-proxy.mjs`, tests next to it). Cleans all 11 past leaks and changes none of the other 267 text blocks.
@@ -25,7 +23,7 @@ The live main agent has run on the local model since 2026-12-29.
 
 - [ ] **9. Move the model out of the test folder.** The live bot runs from `~/.local/share/nanoclaw-model-eval`, which looks safe to delete but is not. Remove unused model files at the same time.
 - [x] **10. Commit the local changes.** Done on local `main`, not pushed. Edits to this list must be committed too, or they block `/update-nanoclaw`.
-- [ ] **11. Add tests** for images, PDFs, repeated replies and leaked reasoning, then rerun all tasks after fixes 1-4.
+- [ ] **11. Add a test for repeated replies**, then rerun all tasks after fixes 2 and 4. Images, PDFs and leaked reasoning are covered.
 - [ ] **12. Decide: keep Nano or go back to Claude.** Then delete the chat backup in `~/.local/share/nanoclaw-local-model-backup-20261229`.
 
 ## From Telegram testing

@@ -268,7 +268,11 @@ async function runTrial(task: EvalTask, trial: number) {
     const from = sent.length;
     const t0 = Date.now();
     const msgId = `msg-${tag}-${i}`;
-    await routeInbound({ channelType: 'mock', instance: 'mock', platformId: chat, threadId: null, message: { id: msgId, kind: 'chat', content: JSON.stringify({ sender: 'Alex', senderId: 'mock:alex', text: turn.text }), timestamp: now() } } as never);
+    const attachments = (turn.attach ?? []).map((name) => ({
+      type: /\.png$/.test(name) ? 'image' : 'document', name,
+      data: fs.readFileSync(path.join(import.meta.dirname, 'fixtures', name)).toString('base64'),
+    }));
+    await routeInbound({ channelType: 'mock', instance: 'mock', platformId: chat, threadId: null, message: { id: msgId, kind: 'chat', content: JSON.stringify({ sender: 'Alex', senderId: 'mock:alex', text: turn.text, ...(attachments.length ? { attachments } : {}) }), timestamp: now() } } as never);
     const session = (await getDb().all('SELECT s.id FROM sessions s JOIN messaging_groups m ON m.id = s.messaging_group_id WHERE s.agent_group_id = ? AND m.platform_id = ?', agId, chat)) as Array<{ id: string }>;
     const sid = session[0]?.id;
     if (!sid) { problem = 'no session was created'; break; }
