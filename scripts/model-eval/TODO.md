@@ -14,7 +14,9 @@ The live main agent has run on the local model since 2026-12-29.
   - Replies: drafts quoted in leaked reasoning were delivered, and the leftover text made NanoClaw ask again. The filter removes both, and drops a message repeated after a leak. 0 of 12 runs repeat; no leak occurred in those runs, so the repeat rule is proven on past output only.
   - Reactions: Nano did not know how to end a turn silently and reacted again. The tool result now says how. Repeats went from 4 of 8 runs to 0 of 16.
   - Still possible: a reworded second answer after Nano answers first and then checks a file.
-- [ ] **5. Bot is silent when the model is down or loading** (2-3 min after a restart). Send a "model is loading" message, or fall back to Claude. Decide: is automatic fallback OK, given the cost and that chats would leave this PC?
+- [x] **5. Bot is silent when the model is down or loading.** The proxy says "I'm still starting up" at once, holds the question and answers it in the same turn. Tested with a real model restart: notice after 3 s, answer after 133 s. No fallback to Claude.
+  - Scheduled tasks wait without a notice. If the model is not up after 7 min, the chat is told so (tested with a fake server only).
+  - Not covered: a model crash partway through an answer. The agent retries without a notice.
 
 ## Should improve
 
