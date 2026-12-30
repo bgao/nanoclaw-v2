@@ -1,0 +1,15 @@
+[Unit]
+Description=Prompt-cache proxy between NanoClaw agents and the local model
+After=nanoclaw-local-model.service
+
+[Service]
+Environment=NANOCLAW_REPO=<path to this checkout>
+Environment=READER_IMAGE=nanoclaw-agent-v2-<slug>:latest
+Environment=READER_ONECLI_AGENT=<agent group id>
+ExecStart=<path to node> %h/.config/nanoclaw/local-model-proxy.mjs
+# The Docker bridge address may not exist yet right after boot.
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

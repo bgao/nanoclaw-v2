@@ -4,11 +4,11 @@ The live main agent has run on the local model since 2026-12-29.
 
 ## Must fix
 
-- [x] **1. Images and PDFs, using Claude.** The proxy has Claude read each newly opened image or PDF once and gives Nano the text (`~/.config/nanoclaw/claude-reader.mjs`). The Claude login stays in OneCLI. Photo, scanned PDF and malicious image tasks: 9/9.
+- [x] **1. Images and PDFs, using Claude.** The proxy has Claude read each newly opened image or PDF once and gives Nano the text (`scripts/local-model/claude-reader.mjs`). The Claude login stays in OneCLI. Photo, scanned PDF and malicious image tasks: 9/9.
   - Saved text is in `~/.local/share/nanoclaw-claude-reader`; nothing deletes old entries yet.
   - Every image the agent opens goes to Claude, browser screenshots included. Watch usage on browsing tasks.
 - [x] **2. Web search, using a tool.** Tavily, with an API key held in OneCLI and attached to `main` only. The built-in search is hidden from Nano. All searches in the final run worked.
-- [x] **3. Leaked reasoning.** Removed by the proxy (`~/.config/nanoclaw/local-model-proxy.mjs`, tests next to it). Cleans all 11 past leaks and changes none of the other 267 text blocks.
+- [x] **3. Leaked reasoning.** Removed by the proxy (`scripts/local-model/local-model-proxy.mjs`, tests next to it). Cleans all 11 past leaks and changes none of the other 267 text blocks.
 - [x] **4. Repeated replies and actions.** Two causes, both fixed in the proxy.
   - Replies: drafts quoted in leaked reasoning were delivered, and the leftover text made NanoClaw ask again. The filter removes both, and drops a message repeated after a leak. 0 of 12 runs repeat; no leak occurred in those runs, so the repeat rule is proven on past output only.
   - Reactions: Nano did not know how to end a turn silently and reacted again. The tool result now says how. Repeats went from 4 of 8 runs to 0 of 16.
@@ -26,7 +26,7 @@ The live main agent has run on the local model since 2026-12-29.
 ## Housekeeping
 
 - [ ] **9. Move the model out of the test folder.** The live bot runs from `~/.local/share/nanoclaw-model-eval`, which looks safe to delete but is not. Remove unused model files at the same time.
-- [x] **10. Commit the local changes.** Done on local `main`, not pushed. Edits to this list must be committed too, or they block `/update-nanoclaw`.
+- [x] **10. Commit the local changes.** Done, with the proxy, its tests and service files in `scripts/local-model/`. The bot runs the copies in `~/.config/nanoclaw/`, so change both. Commit edits to this list too, or they block `/update-nanoclaw`.
 - [x] **11. Rerun all tasks.** 2026-12-29, in the live agent's setup: 27/27, no repeated or leaked messages. The 24 original tasks took 756 s (Claude 192 s). Slips the scoring missed: one wrong weekday, and one finished job with no closing message.
 - [ ] **12. Decide: keep Nano or go back to Claude.** Then delete the chat backup in `~/.local/share/nanoclaw-local-model-backup-20261229`.
 

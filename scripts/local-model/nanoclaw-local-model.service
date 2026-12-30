@@ -1,0 +1,10 @@
+[Unit]
+Description=Mistral 5 Nano (llama.cpp) for NanoClaw
+
+[Service]
+ExecStart=<path to serve.sh>
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
