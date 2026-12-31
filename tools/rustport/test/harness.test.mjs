@@ -13,10 +13,10 @@ import { gate, loadLedger, moduleState } from '../lib/gate.mjs';
 import { instrument } from '../lib/instrument.mjs';
 import { packet } from '../lib/packet.mjs';
 import { components, plan } from '../lib/plan.mjs';
-import { buildCases, saveCases } from '../lib/record.mjs';
+import { buildCases, refuseSecrets, saveCases } from '../lib/record.mjs';
 import { expand } from '../lib/rust-index.mjs';
 import { scan } from '../lib/scan.mjs';
-import { globToRegExp } from '../lib/util.mjs';
+import { globToRegExp, plainEnv } from '../lib/util.mjs';
 import { recordScenarios } from '../lib/verify.mjs';
 
 const fixture = fileURLToPath(new URL('./fixture', import.meta.url));
@@ -150,6 +150,13 @@ test('a work order carries the source, the evidence needed and ported signatures
   assert.match(text, /`src\/text.js#save` \| function \| scenario or marked test/);
   assert.match(text, /src\/shared.js#SEPARATOR` in port\/lib.rs:1: `const SEPARATOR: &str = ", "`/);
   assert.match(text, /export function shorten/);
+});
+
+test('nothing of this machine gets into the recorded cases', () => {
+  const env = { API_TOKEN: 'a-real-secret-0123456789', SHORT: 'x' };
+  assert.throws(() => refuseSecrets([{ fn: 'a.ts#f', args: [{ deep: `Bearer ${env.API_TOKEN}` }] }], env), /API_TOKEN.*Nothing was saved/);
+  refuseSecrets([{ fn: 'a.ts#f', args: ['x'] }], env);
+  assert.ok(!('API_TOKEN' in plainEnv()) && plainEnv({ A: '1' }).A === '1' && 'PATH' in plainEnv());
 });
 
 test('small helpers', () => {

@@ -44,12 +44,23 @@ export function walk(dir, visit, skip = new Set(['node_modules', '.git', 'target
   }
 }
 
+/** What a program needs to run at all. None of it is anybody's secret. */
+const PLAIN = ['PATH', 'HOME', 'TMPDIR', 'SHELL', 'USER', 'LANG', 'LC_ALL', 'TZ', 'TERM'];
+
+/**
+ * The environment for the code under test. Recorded calls are committed, and a test may pass all
+ * of `process.env` to a function, so it must hold no token, account or session of this machine.
+ */
+export function plainEnv(more = {}) {
+  return { ...Object.fromEntries(PLAIN.filter((name) => name in process.env).map((name) => [name, process.env[name]])), ...more };
+}
+
 /** Run a command to completion. Kills it, and says so, when it outlives `timeoutMs`. */
-export function run(argv, { cwd, input, env, timeoutMs = 600_000, inherit = false } = {}) {
+export function run(argv, { cwd, input, env, timeoutMs = 600_000, inherit = false, plain = false } = {}) {
   return new Promise((resolve) => {
     const child = spawn(argv[0], argv.slice(1), {
       cwd,
-      env: { ...process.env, ...env },
+      env: plain ? plainEnv(env) : { ...process.env, ...env },
       stdio: [input === undefined ? 'ignore' : 'pipe', inherit ? 'inherit' : 'pipe', inherit ? 'inherit' : 'pipe'],
     });
     const out = [];

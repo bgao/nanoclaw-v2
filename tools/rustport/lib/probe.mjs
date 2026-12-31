@@ -33,6 +33,7 @@ export async function runOriginal(config, requests, { cwd, env } = {}) {
       const result = await run([...runner, path.join(here, 'probe-original.mjs')], {
         cwd: cwd ?? scratch,
         env: { HOME: home, TZ: 'UTC', ...env, ...files, RUSTPORT_ROOT: config.root },
+        plain: true,
       });
       const got = parse(fs.readFileSync(files.RUSTPORT_ANSWERS, 'utf8'));
       if (result.code !== 0 || got.size !== list.length) {
@@ -75,6 +76,7 @@ export async function runPort(config, requests, { cwd, env } = {}) {
     const result = await run(probeCommand(config), {
       cwd: cwd ?? scratch,
       env: { TZ: 'UTC', HOME: cwd ?? scratch, ...env },
+      plain: true,
       input: requests.map((r) => JSON.stringify(r)).join('\n') + '\n',
     });
     const answers = parse(result.stdout);
