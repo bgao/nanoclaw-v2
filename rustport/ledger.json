@@ -360,6 +360,12 @@
         "PROVIDER_RUNTIME_CONTRACT_SEAM_VERSION": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
       }
     },
+    "container/agent-runner/src/provider-contracts/testing/conformance.ts": {
+      "hash": "587648ced40c657f",
+      "evidence": {
+        "defineProviderConformance": "waived: Only the original's tests use it."
+      }
+    },
     "container/agent-runner/src/provider-contracts/verifier.ts": {
       "hash": "b87a9ef3ce71c0fd",
       "evidence": {
@@ -459,6 +465,12 @@
         "applyPreTaskScripts": "compared"
       }
     },
+    "container/agent-runner/src/test-utils/run-bun.ts": {
+      "hash": "dbc68359f75413ea",
+      "evidence": {
+        "runBun": "waived: Only the original's tests use it."
+      }
+    },
     "container/agent-runner/src/timezone.ts": {
       "hash": "7b93c51b004bf89f",
       "evidence": {
@@ -483,6 +495,13 @@
         "uploadTrace": "compared"
       }
     },
+    "src/anchored-dir.ts": {
+      "hash": "e24275141cae39e7",
+      "evidence": {
+        "AnchoredDir": "compared+test",
+        "copyRegularFile": "compared+test"
+      }
+    },
     "src/attachment-naming.ts": {
       "hash": "53c8ca0fb4b9fb9c",
       "evidence": {
@@ -493,27 +512,41 @@
     "src/attachment-safety.ts": {
       "hash": "deb8fe0991e3bb81",
       "evidence": {
-        "isSafeAttachmentName": "replayed",
-        "inboxFolderName": "replayed"
+        "isSafeAttachmentName": "replayed+compared",
+        "inboxFolderName": "replayed+compared"
+      }
+    },
+    "src/backfill-container-configs.ts": {
+      "hash": "9fc92ab90e71c4b6",
+      "evidence": {
+        "backfillContainerConfigs": "compared"
       }
     },
     "src/card-text.ts": {
       "hash": "d43884d181a074d0",
       "evidence": {
-        "escapeInvisibles": "replayed",
-        "quoteForCard": "replayed",
+        "escapeInvisibles": "replayed+compared",
+        "quoteForCard": "replayed+compared",
         "TRUNCATED_MARK": "const",
-        "fenceForCard": "replayed"
+        "fenceForCard": "replayed+compared"
+      }
+    },
+    "src/channels/adapter.ts": {
+      "hash": "69dc52523d59d536",
+      "evidence": {
+        "ThreadNotFoundError": "waived: Chat channels throw this in the Node program, which tells the host. The host comparison plays an answer to a thread that is gone.",
+        "markThreadNotFound": "waived: Chat channels throw this in the Node program, which tells the host. The host comparison plays an answer to a thread that is gone.",
+        "isThreadNotFoundError": "waived: Chat channels throw this in the Node program, which tells the host. The host comparison plays an answer to a thread that is gone."
       }
     },
     "src/channels/ask-question.ts": {
       "hash": "8135d3d7416508a6",
       "evidence": {
-        "normalizeOption": "replayed",
-        "normalizeOptions": "replayed",
+        "normalizeOption": "replayed+compared",
+        "normalizeOptions": "replayed+compared",
         "MAX_CARD_QUESTION_LENGTH": "const",
         "CardTooLongError": "test",
-        "cardQuestionTooLong": "replayed"
+        "cardQuestionTooLong": "replayed+compared"
       }
     },
     "src/channels/card-parts.ts": {
@@ -524,50 +557,286 @@
         "cardProblems": "replayed"
       }
     },
+    "src/channels/channel-defaults.ts": {
+      "hash": "8252b78b2435dde3",
+      "evidence": {
+        "resolveWiringDefaults": "compared+test",
+        "resolveUnknownSenderPolicy": "compared",
+        "resolveThreadPolicy": "replayed+compared",
+        "validateEngageAgainstChannel": "compared"
+      }
+    },
+    "src/channels/channel-registry.ts": {
+      "hash": "1f7e2916caafc25d",
+      "evidence": {
+        "INSTANCE_KEY_RE": "const",
+        "registerChannelAdapter": "compared",
+        "getChannelAdapterExact": "compared",
+        "getChannelAdapter": "compared",
+        "MissingChannelAdapterError": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "createChannelDeliveryAdapter": "compared",
+        "setThreadTitle": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "setSuggestedPrompts": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "fallbackChannelDefaults": "replayed+compared",
+        "getChannelDefaults": "compared",
+        "hasDeclaredChannelDefaults": "compared",
+        "getActiveAdapters": "compared",
+        "getRegisteredChannelNames": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "getChannelContainerConfig": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "initChannelAdapters": "compared",
+        "teardownChannelAdapters": "compared",
+        "startChannelAdapter": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+      }
+    },
+    "src/channels/chat-sdk-bridge.ts": {
+      "hash": "d7c30c2ab47d5752",
+      "evidence": {
+        "setAgentDmOpenedHandler": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "appContextEntities": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "cacheAppContext": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "takeAppContext": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "attachAppContext": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "attachmentBytesToBase64": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "chatSdkLogger": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "normalizeDmThreadId": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "setMembershipHandler": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "registerBridgeInboundPolicy": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "buildTerminalApprovalCard": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "CARD_TEXT_BLOCK_LENGTH": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "splitCardText": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "splitForLimit": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "appendRawText": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "createChatSdkBridge": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "CARD_EDIT_SETTLE_MS": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+      }
+    },
+    "src/channels/cli.ts": {
+      "hash": "b4b80e1f40a9f4f0",
+      "evidence": {
+        "FAILURE_NOTICE_FIELD": "const"
+      }
+    },
+    "src/channels/index.ts": {
+      "hash": "ef752e424350129f",
+      "evidence": {}
+    },
+    "src/channels/question-render-registry.ts": {
+      "hash": "420e565a79b0528d",
+      "evidence": {
+        "registerQuestionRenderResolver": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "resolveQuestionRender": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "registerQuestionActionHandler": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "dispatchQuestionAction": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+      }
+    },
     "src/channels/telegram-markdown-sanitize.ts": {
       "hash": "1db909903841706c",
       "evidence": {
         "sanitizeTelegramLegacyMarkdown": "replayed"
       }
     },
+    "src/channels/telegram-pairing.ts": {
+      "hash": "28bbde9b09436b52",
+      "evidence": {
+        "_setStorePathForTest": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "createPairing": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "extractAddressedText": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "extractCode": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "tryConsume": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "getStatus": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "getPairing": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "waitForPairing": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "_resetForTest": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+      }
+    },
+    "src/channels/telegram.ts": {
+      "hash": "8f2b5d2ab3b176fd",
+      "evidence": {
+        "keepCommandsAsMessages": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "markVoiceNotes": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "flagVoiceNotes": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "refuseCutCards": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "createTelegramInboundInterceptor": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "createTelegramBridge": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "telegramInstanceBridgeFactory": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+      }
+    },
+    "src/circuit-breaker.ts": {
+      "hash": "46d34ebdb7b5fc33",
+      "evidence": {
+        "resetCircuitBreaker": "compared",
+        "enforceStartupBackoff": "compared+test"
+      }
+    },
     "src/cli/args.ts": {
       "hash": "9a89b95004340d1c",
       "evidence": {
-        "normalizeArgs": "replayed"
+        "normalizeArgs": "replayed+compared"
       }
     },
     "src/cli/client.ts": {
       "hash": "0de892d3653fa501",
       "evidence": {}
     },
+    "src/cli/commands/help.ts": {
+      "hash": "6a3daa7e08af237a",
+      "evidence": {
+        "registerResourceHelpCommands": "compared"
+      }
+    },
+    "src/cli/commands/index.ts": {
+      "hash": "2babeec30052304d",
+      "evidence": {}
+    },
+    "src/cli/commands/status.ts": {
+      "hash": "f9a18218e06a31b1",
+      "evidence": {}
+    },
+    "src/cli/crud.ts": {
+      "hash": "a5acb09ea95438f9",
+      "evidence": {
+        "getResources": "compared",
+        "getResource": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "validateArgs": "replayed+compared+test",
+        "registerResource": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/cli/delivery-action.ts": {
+      "hash": "26e132d7faa5a8e6",
+      "evidence": {}
+    },
+    "src/cli/dispatch.ts": {
+      "hash": "b48c740e1f332aa3",
+      "evidence": {
+        "dispatch": "compared+test"
+      }
+    },
     "src/cli/format-tasks.ts": {
       "hash": "8231c3f4766b2b4e",
       "evidence": {
-        "formatTasksTable": "replayed"
+        "formatTasksTable": "replayed+compared"
       }
     },
     "src/cli/format.ts": {
       "hash": "64920b23cd604577",
       "evidence": {
-        "localizeIsoTimestamps": "scenario",
-        "formatResponse": "scenario"
+        "localizeIsoTimestamps": "scenario+compared",
+        "formatResponse": "scenario+compared"
       }
     },
     "src/cli/frame.ts": {
       "hash": "b3bece7e2aebfaf2",
       "evidence": {}
     },
+    "src/cli/guard.ts": {
+      "hash": "872c5169a6d49811",
+      "evidence": {
+        "commandGuardAction": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "commandGuardSpec": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/cli/help-render.ts": {
+      "hash": "58409445b106516a",
+      "evidence": {
+        "flagName": "replayed+compared",
+        "summaryLine": "replayed+compared",
+        "indent": "replayed+compared",
+        "listVerbs": "compared",
+        "renderVerbHelp": "compared"
+      }
+    },
     "src/cli/parse-argv.ts": {
       "hash": "cb6cb40a165cc2c9",
       "evidence": {
-        "parseArgv": "replayed"
+        "parseArgv": "replayed+compared"
       }
+    },
+    "src/cli/registry.ts": {
+      "hash": "63c786244f911a82",
+      "evidence": {
+        "GROUP_SCOPE_RESOURCES": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "register": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "commandGuard": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "lookup": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "listCommands": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/cli/resources/approvals.ts": {
+      "hash": "c7d4da6d801d4073",
+      "evidence": {}
+    },
+    "src/cli/resources/destinations.ts": {
+      "hash": "0fd86de5f23039c3",
+      "evidence": {
+        "projectDestinationsToSessions": "compared"
+      }
+    },
+    "src/cli/resources/dropped-messages.ts": {
+      "hash": "ca5767644d12a4c9",
+      "evidence": {}
+    },
+    "src/cli/resources/groups.ts": {
+      "hash": "0d19794798c4777e",
+      "evidence": {}
+    },
+    "src/cli/resources/index.ts": {
+      "hash": "29d64415e044141f",
+      "evidence": {}
+    },
+    "src/cli/resources/members.ts": {
+      "hash": "c0021b04b1f025ee",
+      "evidence": {}
+    },
+    "src/cli/resources/messaging-groups.ts": {
+      "hash": "7c067894f04f2a9e",
+      "evidence": {}
+    },
+    "src/cli/resources/policies.ts": {
+      "hash": "1daf31c32f4cc00e",
+      "evidence": {}
+    },
+    "src/cli/resources/roles.ts": {
+      "hash": "80b3aed17577f4cd",
+      "evidence": {}
+    },
+    "src/cli/resources/sessions.ts": {
+      "hash": "63a5cfa77d75076f",
+      "evidence": {}
+    },
+    "src/cli/resources/tasks.ts": {
+      "hash": "cc0c4a29fc938355",
+      "evidence": {}
+    },
+    "src/cli/resources/templates.ts": {
+      "hash": "a25a085f0fc454e1",
+      "evidence": {
+        "_forgetLibraryIndex": "waived: Only the original's tests use it."
+      }
+    },
+    "src/cli/resources/user-dms.ts": {
+      "hash": "fcc176650dd7425b",
+      "evidence": {}
+    },
+    "src/cli/resources/users.ts": {
+      "hash": "0e6ab94787f4f6fc",
+      "evidence": {}
+    },
+    "src/cli/resources/wirings.ts": {
+      "hash": "3af155b4406e16f0",
+      "evidence": {}
     },
     "src/cli/socket-client.ts": {
       "hash": "dc7857cf9b1ba00f",
       "evidence": {
         "DEFAULT_SOCKET_PATH": "waived: The caller joins ncl.sock to the data folder.",
         "SocketTransport": "compared"
+      }
+    },
+    "src/cli/socket-server.ts": {
+      "hash": "9e9a657396d94981",
+      "evidence": {
+        "startCliServer": "compared",
+        "stopCliServer": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
       }
     },
     "src/cli/stdin-json.ts": {
@@ -587,6 +856,135 @@
     "src/cli/transport.ts": {
       "hash": "72de0532e62ed187",
       "evidence": {}
+    },
+    "src/command-gate.ts": {
+      "hash": "03b069b583aeb15d",
+      "evidence": {
+        "gateCommand": "compared"
+      }
+    },
+    "src/community-portal/device-client.ts": {
+      "hash": "fde5fdf5930dddfa",
+      "evidence": {
+        "REQUEST_TIMEOUT_MS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "DeviceClient": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/device-key.ts": {
+      "hash": "2567f898612c44a6",
+      "evidence": {
+        "DEVICE_PROOF_HEADER": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "DEVICE_KEY_FILE_RELPATH": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "PROOF_MAX_SKEW_SECONDS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "deviceKeyFile": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "deviceKeyFingerprint": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "makeProofNonce": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "proofSigningInput": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "signProof": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "deviceProof": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "parseDeviceProof": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "verifyDeviceProof": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "deviceKeyFromPkcs8": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "readDeviceKey": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "ensureDeviceKey": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/errors.ts": {
+      "hash": "52e1536dda0c3915",
+      "evidence": {
+        "portalError": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "errorCode": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "errorStatus": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "isErrno": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/index.ts": {
+      "hash": "0e274360e254a017",
+      "evidence": {}
+    },
+    "src/community-portal/install-identity.ts": {
+      "hash": "c798572c15d7521e",
+      "evidence": {
+        "accountFile": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "hostIdFile": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "readInstallIdentity": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/link.ts": {
+      "hash": "4b88e85299e7070b",
+      "evidence": {
+        "PING_INTERVAL_MS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "PONG_TIMEOUT_MS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "HANDSHAKE_TIMEOUT_MS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "BACKOFF_BASE_MS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "BACKOFF_CAP_MS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "STABLE_RESET_MS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CELL_PATH": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "HOST_CAPS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CLOSE_EXPIRED": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CLOSE_FORBIDDEN": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CLOSE_PROTOCOL": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CLOSE_OVERSIZE": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "computeBackoffDelay": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CellLink": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/mux.ts": {
+      "hash": "8e4d6c0d16c5fc4e",
+      "evidence": {
+        "PROTOCOL_VERSION": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CONTROL_CHANNEL": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "MAX_CLIENT_FRAME_CHARS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "MAX_CELL_FRAME_CHARS": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "CONTROL_TYPES": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "DATA_TYPES": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "encodeFrame": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "validateFrame": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "decodeFrame": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "Mux": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/private-file.ts": {
+      "hash": "722de7192cb6f74d",
+      "evidence": {
+        "readJson": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "writePrivate": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/process-lock.ts": {
+      "hash": "a35082c2de36e40f",
+      "evidence": {
+        "processIdentity": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "processLockOwner": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "processLock": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/setup-client.ts": {
+      "hash": "3c90cf35c07bef89",
+      "evidence": {
+        "SetupClient": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/community-portal/slack-job.ts": {
+      "hash": "26764a929b92a2fa",
+      "evidence": {
+        "DEFAULT_SLACK_SERVICE": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "slackJobFile": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "readSlackJob": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "slackJobStatus": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "slackJobReason": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "slackJobFailure": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "withSetupLock": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "launchSlackJob": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "queueSlackJob": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs.",
+        "slackProgressClient": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/concurrency.ts": {
+      "hash": "6ece1d9638a1dc28",
+      "evidence": {
+        "mapConcurrent": "waived: Written out where it is used. The host comparison plays the function around it."
+      }
     },
     "src/config.ts": {
       "hash": "7038af16ebe8d194",
@@ -619,45 +1017,743 @@
         "TIMEZONE": "scenario"
       }
     },
+    "src/container-config.ts": {
+      "hash": "8299426ca965deb5",
+      "evidence": {
+        "CONTAINER_PLUGINS_DIR": "const",
+        "mcpServerPluginOwner": "replayed+compared",
+        "validateMcpServerName": "replayed+compared",
+        "parseMcpServerConfig": "replayed+compared",
+        "resolveGroupTimezone": "compared",
+        "registerSessionTimezoneResolver": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "resolveSessionTimezone": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "sanitizeStoredMcpServers": "replayed+compared",
+        "parseSkillSelection": "replayed+compared",
+        "configFromDb": "compared",
+        "materializeContainerJson": "compared"
+      }
+    },
+    "src/container-restart.ts": {
+      "hash": "64d0f8c72847f2a0",
+      "evidence": {
+        "restartAgentGroupContainers": "compared"
+      }
+    },
+    "src/container-runner.ts": {
+      "hash": "39c8a9dc521c9dd1",
+      "evidence": {
+        "getActiveContainerCount": "waived: Only the original's tests use it.",
+        "isContainerRunning": "compared",
+        "getContainerStartedAtMs": "compared",
+        "abortGatewaySessionObservers": "compared",
+        "stopGatewaySessionsForUnavailability": "compared",
+        "resumeGatewaySessionAdmission": "compared",
+        "_resetAdoptionRetryStateForTesting": "waived: Only the original's tests use it.",
+        "wakeContainer": "compared",
+        "armSessionLifecycle": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "watchGatewayAvailability": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "_setFinishFenceScheduleForTesting": "waived: Only the original's tests use it.",
+        "killContainer": "compared",
+        "adoptRunningSessions": "compared",
+        "stopOrphanedSessions": "compared",
+        "retryPendingAdoptions": "compared",
+        "honorPendingStopIntents": "compared",
+        "resolveProviderContribution": "compared",
+        "buildMounts": "compared",
+        "toMountSpecs": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "mergeMounts": "replayed+compared+test",
+        "composeSessionSpec": "compared",
+        "parseMemoryMb": "replayed+compared+test",
+        "parsePidsLimit": "replayed+compared+test",
+        "syncSkillSymlinks": "waived: For a provider without a contract. Claude has one: initializeProviderGroupSurfaces does the same with claudeSettingsTransformer, and the host comparison plays it.",
+        "buildAgentGroupImage": "compared+test",
+        "refreshStaleGroupImage": "compared",
+        "refreshStaleGroupImages": "compared"
+      }
+    },
+    "src/container-runtime.ts": {
+      "hash": "71ad5d3e1a0a6f4d",
+      "evidence": {
+        "CONTAINER_RUNTIME_BIN": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+      }
+    },
+    "src/db/agent-groups.ts": {
+      "hash": "dbb26bdf69cb1b1d",
+      "evidence": {
+        "createAgentGroup": "compared",
+        "getAgentGroup": "compared",
+        "getAgentGroupByFolder": "compared",
+        "getAllAgentGroups": "compared",
+        "updateAgentGroup": "waived: Only the original's tests use it.",
+        "deleteAgentGroup": "waived: Only the original's tests use it."
+      }
+    },
+    "src/db/compose.ts": {
+      "hash": "9a3759ea37c30edb",
+      "evidence": {}
+    },
+    "src/db/connection.ts": {
+      "hash": "88041047cc11973d",
+      "evidence": {
+        "getDb": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "initDb": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "initTestDb": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "initSqliteTestDb": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "closeDb": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "hasTable": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+      }
+    },
+    "src/db/container-configs.ts": {
+      "hash": "96e323a762eb82dd",
+      "evidence": {
+        "getContainerConfig": "compared",
+        "getAllContainerConfigs": "compared",
+        "createContainerConfig": "waived: Only the original's tests use it.",
+        "ensureContainerConfig": "compared",
+        "updateContainerConfigScalars": "compared",
+        "updateContainerConfigJson": "compared",
+        "deleteContainerConfig": "waived: Only the original's tests use it."
+      }
+    },
+    "src/db/coordination.ts": {
+      "hash": "ca47d44130320dad",
+      "evidence": {
+        "shadowWrite": "compared",
+        "registerHostInstance": "compared",
+        "renewHostInstanceLease": "compared",
+        "markHostInstanceStopped": "compared",
+        "getLiveHostInstance": "compared",
+        "listLiveHostInstances": "waived: Only the original's tests use it.",
+        "getSessionClaim": "compared",
+        "tryClaimSession": "compared",
+        "releaseSessionClaim": "compared",
+        "listSessionsWithStopIntent": "compared",
+        "setStopIntent": "compared",
+        "recordDeliveryAttempt": "compared",
+        "getDeliveryAttempt": "waived: Only the original's tests use it.",
+        "clearDeliveryAttempt": "compared",
+        "writeWakeSignal": "waived: Only the original's tests use it.",
+        "takeWakeSignals": "waived: Only the original's tests use it."
+      }
+    },
+    "src/db/driver-registry.ts": {
+      "hash": "8e411599bd139d24",
+      "evidence": {
+        "registerDbDriver": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "createDbDriver": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "resetDbDriverRegistryForTesting": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+      }
+    },
+    "src/db/driver.ts": {
+      "hash": "c428d6bb6f8d0bcc",
+      "evidence": {}
+    },
+    "src/db/drivers/shared.ts": {
+      "hash": "ab2ddde082fe0694",
+      "evidence": {
+        "DEFAULT_TRANSACTION_WATCHDOG_MS": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "TransactionScopeStore": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "AsyncMutex": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction.",
+        "withTransactionWatchdog": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+      }
+    },
+    "src/db/drivers/sqlite.ts": {
+      "hash": "9e6d25f736566654",
+      "evidence": {
+        "SqliteDriver": "compared",
+        "sqliteRaw": "waived: Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+      }
+    },
+    "src/db/dropped-messages.ts": {
+      "hash": "a549ebc971150b03",
+      "evidence": {
+        "recordDroppedMessage": "compared",
+        "getUnregisteredSenders": "waived: Only the original's tests use it."
+      }
+    },
+    "src/db/errors.ts": {
+      "hash": "0d6a7f66bb27c906",
+      "evidence": {
+        "isUniqueViolation": "waived: Reads the error of the SQLite library, which is another one in Rust. The host comparison plays the duplicates it is for."
+      }
+    },
+    "src/db/index.ts": {
+      "hash": "343a42a107f7a4ac",
+      "evidence": {}
+    },
+    "src/db/messaging-groups.ts": {
+      "hash": "73fc00bf2aaceb39",
+      "evidence": {
+        "createMessagingGroup": "compared",
+        "createMessagingGroupIfAbsent": "compared",
+        "getMessagingGroup": "compared",
+        "getMessagingGroupByPlatform": "compared",
+        "getMessagingGroupForOwnDestination": "compared",
+        "getMessagingGroupWithAgentCount": "compared",
+        "getAllMessagingGroups": "waived: Only the original's tests use it.",
+        "getMessagingGroupsByChannel": "waived: Only the original's tests use it.",
+        "updateMessagingGroup": "compared",
+        "deleteMessagingGroup": "waived: Only the original's tests use it.",
+        "setMessagingGroupDeniedAt": "compared",
+        "setMessagingGroupDetachedAt": "waived: Only the original's tests use it.",
+        "isMessagingGroupDetached": "waived: Only the original's tests use it.",
+        "createMessagingGroupAgent": "compared",
+        "ensureAgentDestinationForWiring": "compared",
+        "getMessagingGroupAgents": "compared",
+        "getMessagingGroupAgentByPair": "compared",
+        "getMessagingGroupAgent": "waived: Only the original's tests use it.",
+        "updateMessagingGroupAgent": "waived: Only the original's tests use it.",
+        "deleteMessagingGroupAgent": "waived: Only the original's tests use it.",
+        "getMessagingGroupsByAgentGroup": "waived: Only the original's tests use it."
+      }
+    },
+    "src/db/migrations/001-initial.ts": {
+      "hash": "50733dc83adf303d",
+      "evidence": {
+        "migration001": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/002-chat-sdk-state.ts": {
+      "hash": "acc15df0c98cb2ca",
+      "evidence": {
+        "migration002": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/008-dropped-messages.ts": {
+      "hash": "b4587903fe2f8d88",
+      "evidence": {
+        "migration008": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/009-drop-pending-credentials.ts": {
+      "hash": "666cfa06ff959837",
+      "evidence": {
+        "migration009": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/010-engage-modes.ts": {
+      "hash": "1762ea0f003c0155",
+      "evidence": {
+        "migration010": "compared"
+      }
+    },
+    "src/db/migrations/011-pending-sender-approvals.ts": {
+      "hash": "fcffb1541bf30a1d",
+      "evidence": {
+        "migration011": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/012-channel-registration.ts": {
+      "hash": "6ad4922e21de5962",
+      "evidence": {
+        "migration012": "compared"
+      }
+    },
+    "src/db/migrations/013-approval-render-metadata.ts": {
+      "hash": "0cba92598ca4d6bb",
+      "evidence": {
+        "migration013": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/014-container-configs.ts": {
+      "hash": "97cac7ab882e57f3",
+      "evidence": {
+        "migration014": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/015-cli-scope.ts": {
+      "hash": "ffd77723659e36b2",
+      "evidence": {
+        "migration015": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/016-messaging-group-instance.ts": {
+      "hash": "e459ea30712412b7",
+      "evidence": {
+        "migration016": "compared"
+      }
+    },
+    "src/db/migrations/017-agent-message-policies.ts": {
+      "hash": "2ea80b78682db5c1",
+      "evidence": {
+        "migration017": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/018-approvals-approver-user-id.ts": {
+      "hash": "c22f88a8547f33b3",
+      "evidence": {
+        "migration018": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/019-wiring-threads.ts": {
+      "hash": "17cf4ca2f942d0fe",
+      "evidence": {
+        "migration019": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/020-container-config-timezone.ts": {
+      "hash": "90c8dadac6e333d3",
+      "evidence": {
+        "migration020": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/021-approval-question.ts": {
+      "hash": "7d7a799386cc844f",
+      "evidence": {
+        "migration021": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/022-messaging-group-detached.ts": {
+      "hash": "99eca404239a258f",
+      "evidence": {
+        "migration022": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/023-approvals-instance.ts": {
+      "hash": "fccc194b2b135d9a",
+      "evidence": {
+        "migration023": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/024-host-coordination.ts": {
+      "hash": "0b158fa01cc8ed55",
+      "evidence": {
+        "migration024": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/025-container-config-speed.ts": {
+      "hash": "645998701b78c669",
+      "evidence": {
+        "migration025": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/026-pending-question-body.ts": {
+      "hash": "4b1fd18c970795ca",
+      "evidence": {
+        "migration026": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/027-container-env-vars.ts": {
+      "hash": "591034d6ad406cde",
+      "evidence": {
+        "migration027": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/index.ts": {
+      "hash": "9424f91c00a10f07",
+      "evidence": {
+        "migrations": "const",
+        "registerMigration": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "getRegisteredMigrations": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "runMigrations": "compared"
+      }
+    },
+    "src/db/migrations/module-agent-to-agent-destinations.ts": {
+      "hash": "4b579c912260da06",
+      "evidence": {
+        "moduleAgentToAgentDestinations": "compared"
+      }
+    },
+    "src/db/migrations/module-approvals-pending-approvals.ts": {
+      "hash": "a9b0f3531f4d029d",
+      "evidence": {
+        "moduleApprovalsPendingApprovals": "waived: The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+      }
+    },
+    "src/db/migrations/module-approvals-title-options.ts": {
+      "hash": "bc18ee398104bbbb",
+      "evidence": {
+        "moduleApprovalsTitleOptions": "compared"
+      }
+    },
+    "src/db/schema.ts": {
+      "hash": "e55929fa421b5302",
+      "evidence": {
+        "SCHEMA": "waived: Only the original's tests use it."
+      }
+    },
+    "src/db/sessions.ts": {
+      "hash": "c9f7cc58fd79538b",
+      "evidence": {
+        "TASKS_SYSTEM_THREAD_ID": "const",
+        "createSession": "compared",
+        "getSession": "compared",
+        "findSession": "waived: Only the original's tests use it.",
+        "findSessionForAgent": "compared",
+        "findSessionByAgentGroup": "compared",
+        "getSessionsByAgentGroup": "compared",
+        "getRecentConversationSessions": "compared",
+        "findSystemSession": "compared",
+        "taskThreadId": "replayed+compared",
+        "isTaskThread": "replayed+compared",
+        "findTaskSessions": "compared",
+        "getActiveSessions": "compared",
+        "getRunningSessions": "compared",
+        "updateSession": "compared",
+        "bindUnboundSession": "compared",
+        "unbindSession": "waived: Undoes bindUnboundSession when writing a file right after it fails, which no script here can bring about.",
+        "deleteSession": "compared",
+        "createPendingQuestion": "compared",
+        "getPendingQuestion": "compared",
+        "deletePendingQuestion": "compared",
+        "createPendingApproval": "compared",
+        "getPendingApproval": "compared",
+        "transitionPendingApprovalStatus": "compared",
+        "markApprovalAwaitingReason": "compared",
+        "getExpiredAwaitingReasonApprovals": "compared",
+        "deletePendingApproval": "compared",
+        "getPendingApprovalsByAction": "compared",
+        "getAskQuestionRender": "waived: For gateways that keep requests over a restart, and for skills that draw cards of their own. OneCLI does neither.",
+        "bindPendingApprovalMessage": "waived: For gateways that keep requests over a restart, and for skills that draw cards of their own. OneCLI does neither."
+      }
+    },
+    "src/delivery-guard.ts": {
+      "hash": "8f77f4c54646f7ab",
+      "evidence": {
+        "runGuarded": "compared"
+      }
+    },
+    "src/delivery.ts": {
+      "hash": "fc1206517c5f7a73",
+      "evidence": {
+        "_resetDeliveryStateForTesting": "waived: Only the original's tests use it.",
+        "getDeliveryAdapter": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "onDeliveryAdapterReady": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "setDeliveryAdapter": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "startActiveDeliveryPoll": "compared",
+        "startSweepDeliveryPoll": "compared",
+        "deliverToSessions": "compared",
+        "deliverSessionMessages": "compared",
+        "registerPostDeliveryHook": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "registerDeliveryBatchPreview": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "registerDeliveryAction": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "reenterGuardedDeliveryAction": "compared",
+        "getDeliveryAction": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "stopDeliveryPolls": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "withPlatformMessageId": "replayed+compared+test"
+      }
+    },
+    "src/drivers/cli.ts": {
+      "hash": "56842c3c5bfb0cb1",
+      "evidence": {
+        "realCli": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "validateRuntimeName": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+      }
+    },
+    "src/drivers/docker-driver.ts": {
+      "hash": "159e381cbc64336f",
+      "evidence": {
+        "DockerSessionDriver": "compared",
+        "dockerStatePhase": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "dockerEventToSessionEvent": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "agentContainerName": "replayed+compared+test",
+        "sessionNetworkName": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "auxiliaryContainerName": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "auxiliaryNetworkArgs": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "hardeningArgs": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "resourceArgs": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "userArgs": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "mountArgs": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "envArgs": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "labelArgs": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "normalizeDockerError": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "assertMountSourcesExist": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "ensureDockerRunning": "compared"
+      }
+    },
+    "src/drivers/driver-registry.ts": {
+      "hash": "10a60b8ca2b8b6c5",
+      "evidence": {
+        "registerSessionDriver": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "getSessionDriverFactory": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "listSessionDriverKinds": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+      }
+    },
+    "src/drivers/index.ts": {
+      "hash": "f3df00009b0cc3c6",
+      "evidence": {
+        "readSetting": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "configuredDriverKind": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "mountPolicy": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "getSessionDriver": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "sessionMountPolicy": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "createSessionDriver": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "peekSessionDriver": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "resetSessionDriver": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+      }
+    },
+    "src/drivers/installed.ts": {
+      "hash": "ffda8da9bf3f826d",
+      "evidence": {}
+    },
+    "src/drivers/json-stream.ts": {
+      "hash": "76486a9f7f5ad316",
+      "evidence": {
+        "JsonDocumentStream": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+      }
+    },
+    "src/drivers/session-events.ts": {
+      "hash": "0ccf4813de6f6014",
+      "evidence": {
+        "isSessionEventsDriver": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "withSessionEvents": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+      }
+    },
+    "src/drivers/types.ts": {
+      "hash": "92966df17f01ec2e",
+      "evidence": {
+        "LABELS": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "GATEWAY_ROLE": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "isGatewayOwned": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "GROUP_FOLDER_LABEL": "waived: Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session.",
+        "labelValueLegal": "replayed+compared",
+        "labelsForKey": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "specInvalid": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "deniedByPolicy": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "asFailureError": "waived: One part of the Docker command, which the port builds in one function. The host comparison compares every docker command.",
+        "validateSpec": "replayed+compared+test",
+        "isSecretShaped": "replayed+compared",
+        "looksLikeCredential": "replayed+compared",
+        "classRequiredByPath": "replayed+compared+test",
+        "requiredMountClass": "replayed+compared+test",
+        "stampedPluginsRoot": "replayed+compared+test"
+      }
+    },
+    "src/egress-lockdown.ts": {
+      "hash": "820bef8f02119531",
+      "evidence": {
+        "EgressLockdownError": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "ensureEgressNetwork": "compared",
+        "egressNetworkArgs": "compared",
+        "onEgressNetworkOnly": "waived: Written out where it is used. The host comparison plays the function around it."
+      }
+    },
     "src/env.ts": {
       "hash": "c12afbe6c7379d95",
       "evidence": {
-        "readEnvFile": "scenario",
+        "readEnvFile": "scenario+compared",
         "envValue": "scenario"
+      }
+    },
+    "src/gateway-approval-coordinator.ts": {
+      "hash": "26e5122732ef5e3a",
+      "evidence": {
+        "GATEWAY_APPROVAL_ACTION": "const",
+        "startGatewayApprovalCoordinator": "compared",
+        "stopGatewayApprovalCoordinator": "compared",
+        "handleGatewayApprovalResponse": "compared",
+        "editExpiredGatewayApprovalCard": "compared"
       }
     },
     "src/gateway-approval-presentation.ts": {
       "hash": "887596ce5c176d15",
       "evidence": {
         "MAX_CARD_TITLE_CHARS": "const",
-        "gatewayApprovalPresentation": "replayed"
+        "gatewayApprovalPresentation": "replayed+compared"
       }
     },
     "src/gateway-approval-summary.ts": {
       "hash": "94a078d211c497d1",
       "evidence": {
-        "markedCut": "replayed",
-        "normalizeGatewayApprovalSummary": "replayed"
+        "markedCut": "replayed+compared",
+        "normalizeGatewayApprovalSummary": "replayed+compared"
+      }
+    },
+    "src/gateway-availability.ts": {
+      "hash": "1954e74ade7a8d62",
+      "evidence": {
+        "startGatewayAvailabilityMonitor": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+      }
+    },
+    "src/gateway-connections.ts": {
+      "hash": "5103ccc88e14509c",
+      "evidence": {
+        "connectGatewayAccount": "compared"
+      }
+    },
+    "src/gateway-providers/gateway-provider-registry.ts": {
+      "hash": "f2144e9d787a8d0e",
+      "evidence": {
+        "gatewayRuntimeIdentity": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one.",
+        "registerGatewayProvider": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one.",
+        "getGatewayProviderRegistration": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one.",
+        "listGatewayProviderRegistrations": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one.",
+        "listGatewayProviderKinds": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+      }
+    },
+    "src/gateway-providers/index.ts": {
+      "hash": "3750042beaf9356d",
+      "evidence": {
+        "configuredGatewayProviderKind": "compared",
+        "getGatewayProvider": "compared",
+        "selectGatewayAgentSkills": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one.",
+        "resetGatewayProvider": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+      }
+    },
+    "src/gateway-providers/installed.ts": {
+      "hash": "0877ff05798db772",
+      "evidence": {}
+    },
+    "src/gateway-providers/onecli-chatgpt-stub.ts": {
+      "hash": "e7f9655ea3042641",
+      "evidence": {
+        "stubNeedsAccountId": "replayed",
+        "withAccountId": "replayed",
+        "withoutPlanClaim": "replayed",
+        "storedAccountId": "replayed"
+      }
+    },
+    "src/gateway-providers/onecli-files.ts": {
+      "hash": "3319882f43886c86",
+      "evidence": {
+        "combinedCaBundle": "compared",
+        "stageOnecliFile": "compared"
+      }
+    },
+    "src/gateway-providers/onecli-provider-credentials.ts": {
+      "hash": "709ec6a788e2ea0f",
+      "evidence": {
+        "providerCredentialFile": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "readProviderCredentials": "compared",
+        "RecordLockedError": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "updateProviderCredentials": "compared",
+        "recordProviderCredentials": "waived: Setup scripts use it, and those stay in TypeScript.",
+        "hasSavedProviderNames": "replayed+compared",
+        "isSavedProviderCredential": "replayed+compared",
+        "unrecordedModelKeys": "replayed",
+        "savedProviderCredentials": "replayed+compared",
+        "DuplicateSavedCredentialsError": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "adoptSavedProviderCredentials": "replayed+compared",
+        "hasProviderCredential": "waived: Setup scripts use it, and those stay in TypeScript.",
+        "createdSecretId": "waived: Setup scripts use it, and those stay in TypeScript."
+      }
+    },
+    "src/gateway-providers/onecli.ts": {
+      "hash": "e8a8cdb054e339f8",
+      "evidence": {
+        "contributionFromConfig": "compared",
+        "stubAccountId": "compared",
+        "withProviderEnv": "compared",
+        "grantProviderCredentials": "compared"
+      }
+    },
+    "src/gateway-read-policy.ts": {
+      "hash": "04c4c5f6dd10dbd5",
+      "evidence": {
+        "permitsConfiguredGatewayRead": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one.",
+        "permitsUncredentialedGatewayRead": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+      }
+    },
+    "src/gateway-session-lifecycle.ts": {
+      "hash": "e3d95a3ec9f8b5da",
+      "evidence": {
+        "releaseGatewaySession": "waived: Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
       }
     },
     "src/group-folder.ts": {
       "hash": "1e15c55716cddcec",
       "evidence": {
-        "isValidGroupFolder": "replayed",
-        "assertValidGroupFolder": "replayed",
-        "newGroupFolder": "test",
-        "resolveGroupFolderPath": "test",
-        "groupFolderExistsOnDisk": "test"
+        "isValidGroupFolder": "replayed+compared",
+        "assertValidGroupFolder": "replayed+compared",
+        "newGroupFolder": "compared+test",
+        "resolveGroupFolderPath": "compared+test",
+        "groupFolderExistsOnDisk": "compared+test"
       }
+    },
+    "src/group-init.ts": {
+      "hash": "0bf6ca88ca676493",
+      "evidence": {
+        "initGroupFilesystem": "compared"
+      }
+    },
+    "src/group-persona.ts": {
+      "hash": "3343e85c30a796a7",
+      "evidence": {
+        "PERSONA_PREPEND_FILE": "const",
+        "stageGroupPersona": "compared",
+        "readGroupPersona": "compared"
+      }
+    },
+    "src/group-skills.ts": {
+      "hash": "cc15623f5be6d900",
+      "evidence": {
+        "materializeTemplateSkills": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+      }
+    },
+    "src/guard/guard-actions.ts": {
+      "hash": "057059d41181aba4",
+      "evidence": {
+        "defineGuardedAction": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "isGuardedAction": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "listGuardedActions": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/guard/guard.ts": {
+      "hash": "295a27740fb8e334",
+      "evidence": {
+        "guard": "compared+test"
+      }
+    },
+    "src/guard/index.ts": {
+      "hash": "92aad589ba970996",
+      "evidence": {}
+    },
+    "src/guard/types.ts": {
+      "hash": "95afc1ae8f828dab",
+      "evidence": {
+        "unguarded": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "isUnguarded": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "ALLOW": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "DENY": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "HOLD": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "GuardDenyError": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/host-instance.ts": {
+      "hash": "bcb5a1646ae357aa",
+      "evidence": {
+        "getHostInstanceId": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "startHostInstanceLease": "compared",
+        "stopHostInstanceLease": "compared"
+      }
+    },
+    "src/host-lifecycle.ts": {
+      "hash": "388726c0858f79c0",
+      "evidence": {
+        "onHostStart": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "onHostShutdown": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "getHostStartCallbacks": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "getHostShutdownCallbacks": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "startHostModules": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "stopHostModules": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/host-sweep.ts": {
+      "hash": "9e93f1cf5f05411a",
+      "evidence": {
+        "RECONCILE_CONCURRENCY": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "startHostSweep": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "stopHostSweep": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/index.ts": {
+      "hash": "443bc833a9d71690",
+      "evidence": {}
     },
     "src/install-slug.ts": {
       "hash": "7bb001ad96f22dce",
       "evidence": {
-        "getInstallSlug": "scenario",
-        "getLaunchdLabel": "scenario",
-        "getSystemdUnit": "scenario",
-        "getContainerImageBase": "scenario",
-        "getDefaultContainerImage": "scenario"
+        "getInstallSlug": "scenario+compared",
+        "getLaunchdLabel": "scenario+compared",
+        "getSystemdUnit": "scenario+compared",
+        "getContainerImageBase": "scenario+compared",
+        "getDefaultContainerImage": "scenario+compared"
+      }
+    },
+    "src/liveness.ts": {
+      "hash": "d15443cd639f915f",
+      "evidence": {
+        "createHeartbeatFileLivenessSource": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
       }
     },
     "src/log.ts": {
@@ -681,42 +1777,42 @@
     "src/mailbox/model.ts": {
       "hash": "7323e0c76914db8e",
       "evidence": {
-        "parseIsoTimestamp": "replayed",
-        "parseInboundWrite": "replayed",
-        "parseInboundRecord": "replayed",
+        "parseIsoTimestamp": "replayed+compared",
+        "parseInboundWrite": "replayed+compared",
+        "parseInboundRecord": "replayed+compared",
         "parseOutboundWrite": "replayed",
         "parseDirectOutboundWrite": "replayed",
-        "parseOutboundRecord": "replayed",
-        "parseOutboundDelivery": "replayed",
-        "parseProcessingAckRecord": "replayed",
+        "parseOutboundRecord": "replayed+compared",
+        "parseOutboundDelivery": "replayed+compared",
+        "parseProcessingAckRecord": "replayed+compared",
         "parseDeliveryRecord": "scenario",
-        "parseDestinationRecord": "replayed",
-        "parseSessionRoutingRecord": "replayed",
+        "parseDestinationRecord": "replayed+compared",
+        "parseSessionRoutingRecord": "replayed+compared",
         "parseStateRecord": "scenario",
         "parseContainerRecord": "replayed",
-        "parseTaskRecord": "replayed",
-        "parseTaskWrite": "replayed",
-        "createInboundRecord": "replayed",
-        "createTaskInboundRecord": "replayed",
+        "parseTaskRecord": "replayed+compared",
+        "parseTaskWrite": "replayed+compared",
+        "createInboundRecord": "replayed+compared",
+        "createTaskInboundRecord": "replayed+compared",
         "createOutboundRecord": "replayed",
         "createDirectOutboundRecord": "replayed",
-        "outboundDelivery": "replayed",
+        "outboundDelivery": "replayed+compared",
         "parseMailboxRecord": "waived: Only other mailbox implementations use it."
       }
     },
     "src/mailbox/sqlite/index.ts": {
       "hash": "24a275d8b2eb7a4b",
       "evidence": {
-        "wrapSqliteInbound": "scenario",
-        "wrapSqliteOutbound": "scenario",
-        "SqliteAgentMailbox": "test"
+        "wrapSqliteInbound": "scenario+compared",
+        "wrapSqliteOutbound": "scenario+compared",
+        "SqliteAgentMailbox": "compared+test"
       }
     },
     "src/mailbox/sqlite/paths.ts": {
       "hash": "42f2c772908b8161",
       "evidence": {
-        "sessionMailboxDir": "test",
-        "sessionMailboxPath": "test",
+        "sessionMailboxDir": "compared+test",
+        "sessionMailboxPath": "compared+test",
         "inboundDbPath": "test",
         "outboundDbPath": "test"
       }
@@ -731,44 +1827,44 @@
     "src/mailbox/sqlite/session-db.ts": {
       "hash": "5936d3cc912b94c9",
       "evidence": {
-        "ensureSchema": "scenario",
-        "openInboundDb": "scenario",
-        "openOutboundDb": "scenario",
-        "openOutboundDbRw": "scenario",
-        "upsertSessionRouting": "scenario",
-        "replaceDestinations": "scenario",
+        "ensureSchema": "scenario+compared",
+        "openInboundDb": "scenario+compared",
+        "openOutboundDb": "scenario+compared",
+        "openOutboundDbRw": "scenario+compared",
+        "upsertSessionRouting": "scenario+compared",
+        "replaceDestinations": "scenario+compared",
         "nextEvenSeq": "scenario",
-        "insertMessage": "scenario",
-        "countDueMessages": "scenario",
-        "getDueInboundMessages": "scenario",
+        "insertMessage": "scenario+compared",
+        "countDueMessages": "scenario+compared",
+        "getDueInboundMessages": "scenario+compared",
         "markMessageFailed": "scenario",
         "retryWithBackoff": "scenario",
         "getMessageForRetry": "scenario",
         "syncProcessingAcks": "scenario",
-        "getProcessingClaims": "scenario",
-        "deleteOrphanProcessingClaims": "scenario",
-        "getContainerState": "scenario",
-        "getDueOutboundMessages": "scenario",
-        "getDeliveredIds": "scenario",
-        "markDelivered": "scenario",
-        "markDeliveryFailed": "scenario",
-        "migrateDeliveredTable": "test",
-        "migrateMessagesInTable": "test",
-        "getInboundSourceSessionId": "scenario",
-        "getMostRecentPeerSourceSessionId": "scenario"
+        "getProcessingClaims": "scenario+compared",
+        "deleteOrphanProcessingClaims": "scenario+compared",
+        "getContainerState": "scenario+compared",
+        "getDueOutboundMessages": "scenario+compared",
+        "getDeliveredIds": "scenario+compared",
+        "markDelivered": "scenario+compared",
+        "markDeliveryFailed": "scenario+compared",
+        "migrateDeliveredTable": "compared+test",
+        "migrateMessagesInTable": "compared+test",
+        "getInboundSourceSessionId": "scenario+compared",
+        "getMostRecentPeerSourceSessionId": "scenario+compared"
       }
     },
     "src/mailbox/sqlite/tasks.ts": {
       "hash": "e72deab7631ba22d",
       "evidence": {
-        "insertTaskRow": "scenario",
-        "cancelTask": "scenario",
-        "cancelAllTasks": "scenario",
-        "pauseTask": "scenario",
-        "resumeTask": "scenario",
+        "insertTaskRow": "scenario+compared",
+        "cancelTask": "scenario+compared",
+        "cancelAllTasks": "scenario+compared",
+        "pauseTask": "scenario+compared",
+        "resumeTask": "scenario+compared",
         "deleteTask": "scenario",
-        "updateTask": "scenario",
-        "getCompletedRecurring": "scenario",
+        "updateTask": "scenario+compared",
+        "getCompletedRecurring": "scenario+compared",
         "trailingFailedRuns": "scenario",
         "insertRecurrence": "waived: Only its own tests call it. armNextTask does this in one transaction.",
         "clearRecurrence": "scenario",
@@ -779,6 +1875,137 @@
     "src/mailbox/types.ts": {
       "hash": "5d8f2cee5c9e1c55",
       "evidence": {}
+    },
+    "src/migrate-claude-memory-settings.ts": {
+      "hash": "a0d991e110558b6b",
+      "evidence": {
+        "CLAUDE_DEFAULT_SETTINGS": "const",
+        "prepareClaudeMemorySettings": "waived: For a provider without a contract. Claude has one: initializeProviderGroupSurfaces does the same with claudeSettingsTransformer, and the host comparison plays it.",
+        "claudeSettingsTransformer": "compared+test"
+      }
+    },
+    "src/modules/agent-to-agent/agent-route.ts": {
+      "hash": "183b59abc328c4d4",
+      "evidence": {
+        "forwardAttachedFiles": "compared",
+        "routeAgentMessage": "compared",
+        "buildGateQuestion": "replayed+compared+test"
+      }
+    },
+    "src/modules/agent-to-agent/create-agent.ts": {
+      "hash": "0145f9428d632ff1",
+      "evidence": {
+        "validateCreateAgent": "compared",
+        "createAgentHoldPayload": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "templateApprovalNote": "compared",
+        "requestCreateAgentHold": "compared",
+        "createAgent": "compared"
+      }
+    },
+    "src/modules/agent-to-agent/db/agent-destinations.ts": {
+      "hash": "5a056bea423a595d",
+      "evidence": {
+        "createDestination": "compared",
+        "getDestinations": "compared",
+        "getDestinationByName": "compared",
+        "getDestinationByTarget": "compared",
+        "hasDestination": "compared",
+        "deleteDestination": "waived: Only the original's tests use it.",
+        "deleteAllDestinationsTouching": "waived: Only the original's tests use it.",
+        "getDestinationReferencers": "waived: Only the original's tests use it.",
+        "normalizeName": "replayed+compared"
+      }
+    },
+    "src/modules/agent-to-agent/db/agent-message-policies.ts": {
+      "hash": "8b40d4bd79b23b44",
+      "evidence": {
+        "getMessagePolicy": "compared",
+        "setMessagePolicy": "compared",
+        "removeMessagePolicy": "compared",
+        "deletePoliciesTouching": "waived: Only the original's tests use it."
+      }
+    },
+    "src/modules/agent-to-agent/guard.ts": {
+      "hash": "371cd985ba9fcb42",
+      "evidence": {
+        "A2A_MESSAGE_GATE_ACTION": "const",
+        "agentsCreate": "compared",
+        "a2aSend": "compared"
+      }
+    },
+    "src/modules/agent-to-agent/index.ts": {
+      "hash": "0e0c1acf864ec455",
+      "evidence": {}
+    },
+    "src/modules/agent-to-agent/message-gate.ts": {
+      "hash": "a43eef32246198b7",
+      "evidence": {
+        "applyA2aMessageGate": "compared"
+      }
+    },
+    "src/modules/agent-to-agent/write-destinations.ts": {
+      "hash": "51e51f6450995eb8",
+      "evidence": {
+        "writeDestinations": "compared"
+      }
+    },
+    "src/modules/approvals/finalize.ts": {
+      "hash": "d50aa78648e0d0aa",
+      "evidence": {
+        "finalizeReject": "compared"
+      }
+    },
+    "src/modules/approvals/index.ts": {
+      "hash": "13a9fad7ce6c2254",
+      "evidence": {}
+    },
+    "src/modules/approvals/primitive.ts": {
+      "hash": "5c6833996536e2bb",
+      "evidence": {
+        "REJECT_WITH_REASON_VALUE": "const",
+        "registerApprovalHandler": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "getApprovalHandler": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "registerApprovalResolvedHandler": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "notifyApprovalResolved": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "pickApprover": "compared",
+        "pickApprovalDelivery": "compared",
+        "approvalCardThread": "replayed+compared",
+        "notifyAgent": "compared",
+        "requestApproval": "compared"
+      }
+    },
+    "src/modules/approvals/reason-capture.ts": {
+      "hash": "a5286535b6059ec6",
+      "evidence": {
+        "armReasonCapture": "compared",
+        "captureReasonReply": "compared",
+        "sweepAwaitingReasonRejects": "compared"
+      }
+    },
+    "src/modules/approvals/response-handler.ts": {
+      "hash": "ba8c6a0791fdbb62",
+      "evidence": {
+        "handleApprovalsResponse": "compared",
+        "namespacedUserId": "replayed+compared",
+        "isAuthorizedApprovalClick": "compared"
+      }
+    },
+    "src/modules/community-portal/index.ts": {
+      "hash": "48e4fae564cf8823",
+      "evidence": {}
+    },
+    "src/modules/community-portal/runtime.ts": {
+      "hash": "9184f3efd55978d5",
+      "evidence": {
+        "startPortalRuntime": "waived: Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+      }
+    },
+    "src/modules/cross-session-context/backfill.ts": {
+      "hash": "83ae6f1a33fe9b0c",
+      "evidence": {
+        "BACKFILL_LIMIT": "const",
+        "backfillSession": "compared"
+      }
     },
     "src/modules/cross-session-context/config.ts": {
       "hash": "9fae63f24bda6176",
@@ -796,16 +2023,257 @@
         "ECHO_CHANNEL_TIMELINE_SURFACE": "const"
       }
     },
+    "src/modules/cross-session-context/fan.ts": {
+      "hash": "226d2f565ff2c328",
+      "evidence": {
+        "truncateEchoText": "replayed+compared",
+        "echoRowId": "replayed+compared",
+        "buildEchoLabel": "replayed+compared",
+        "buildSiblingEchoLabel": "replayed+compared",
+        "buildDeliveredEchoLabel": "replayed+compared",
+        "selectHotSessions": "replayed+compared+test",
+        "selectEchoTargets": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "loadHotCandidates": "compared",
+        "settleEchoFans": "waived: Only the original's tests use it.",
+        "fanInboundMessage": "compared",
+        "fanOutboundMessage": "compared"
+      }
+    },
+    "src/modules/cross-session-context/history.ts": {
+      "hash": "f10d16069dc44ab3",
+      "evidence": {
+        "HISTORY_DEFAULT_LIMIT": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "HISTORY_TEXT_MAX_CHARS": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "sessionHistory": "compared",
+        "formatHistoryLines": "compared"
+      }
+    },
+    "src/modules/cross-session-context/index.ts": {
+      "hash": "b23707f1b3dc5bd2",
+      "evidence": {}
+    },
+    "src/modules/cross-session-context/parallel.ts": {
+      "hash": "994ab3e65c73c4cb",
+      "evidence": {
+        "mapConcurrent": "waived: Written out where it is used. The host comparison plays the function around it."
+      }
+    },
     "src/modules/cross-session-context/prune.ts": {
       "hash": "30bee0793cbff86e",
       "evidence": {
-        "pruneEchoBacklog": "scenario"
+        "pruneEchoBacklog": "scenario+compared"
+      }
+    },
+    "src/modules/index.ts": {
+      "hash": "960e925f46ce581e",
+      "evidence": {}
+    },
+    "src/modules/interactive/index.ts": {
+      "hash": "e61a224201ed9520",
+      "evidence": {}
+    },
+    "src/modules/mount-security/index.ts": {
+      "hash": "7613b98b0929637b",
+      "evidence": {
+        "loadMountAllowlist": "compared+test",
+        "reservedMountClass": "compared",
+        "validateMount": "compared+test",
+        "validateAdditionalMounts": "compared"
+      }
+    },
+    "src/modules/permissions/access.ts": {
+      "hash": "bd75c509ff659a05",
+      "evidence": {
+        "canAccessAgentGroup": "compared"
+      }
+    },
+    "src/modules/permissions/channel-approval.ts": {
+      "hash": "e341816cc6e3ddb6",
+      "evidence": {
+        "CONNECT_PREFIX": "const",
+        "NEW_AGENT_VALUE": "const",
+        "CHOOSE_EXISTING_VALUE": "const",
+        "REJECT_VALUE": "const",
+        "AGENT_ACCESS_SCOPE_WARNING": "const",
+        "registerChannelCardInterceptor": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "describeResolvedRule": "compared",
+        "recordChannelApprovalCard": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "isCurrentChannelApprovalCard": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "requestChannelApproval": "compared",
+        "buildAgentSelectionOptions": "compared",
+        "createNewAgentGroup": "compared"
+      }
+    },
+    "src/modules/permissions/db/agent-group-members.ts": {
+      "hash": "b96646f59d4618c0",
+      "evidence": {
+        "addMember": "compared",
+        "removeMember": "waived: Only the original's tests use it.",
+        "getMembers": "waived: Only the original's tests use it.",
+        "isMember": "compared",
+        "hasMembershipRow": "waived: Only the original's tests use it."
+      }
+    },
+    "src/modules/permissions/db/pending-channel-approvals.ts": {
+      "hash": "8c26ac8e4639eeb6",
+      "evidence": {
+        "createPendingChannelApproval": "compared",
+        "getPendingChannelApproval": "compared",
+        "hasInFlightChannelApproval": "compared",
+        "updatePendingChannelApprovalCard": "compared",
+        "deletePendingChannelApproval": "compared"
+      }
+    },
+    "src/modules/permissions/db/pending-sender-approvals.ts": {
+      "hash": "9c892bf4b85b400e",
+      "evidence": {
+        "createPendingSenderApproval": "compared",
+        "getPendingSenderApproval": "compared",
+        "hasInFlightSenderApproval": "compared",
+        "deletePendingSenderApproval": "compared",
+        "getDeclineStampAt": "compared",
+        "upsertDeclineStamp": "compared",
+        "clearDeclineStamp": "compared"
+      }
+    },
+    "src/modules/permissions/db/user-dms.ts": {
+      "hash": "157a78f01d1ff320",
+      "evidence": {
+        "upsertUserDm": "compared",
+        "getUserDm": "compared",
+        "getUserDmsForUser": "waived: Only the original's tests use it."
+      }
+    },
+    "src/modules/permissions/db/user-roles.ts": {
+      "hash": "b4ba2922866964c9",
+      "evidence": {
+        "grantRole": "waived: Telegram's pairing uses it, in the Node program.",
+        "revokeRole": "waived: Only the original's tests use it.",
+        "getUserRoles": "waived: Only the original's tests use it.",
+        "isOwner": "compared",
+        "isGlobalAdmin": "compared",
+        "isAdminOfAgentGroup": "compared",
+        "hasAdminPrivilege": "compared",
+        "getOwners": "compared",
+        "hasAnyOwner": "waived: Telegram's pairing uses it, in the Node program.",
+        "getGlobalAdmins": "compared",
+        "getAdminsOfAgentGroup": "compared"
+      }
+    },
+    "src/modules/permissions/db/users.ts": {
+      "hash": "81d481a7a1f5da9b",
+      "evidence": {
+        "createUser": "waived: Only the original's tests use it.",
+        "upsertUser": "compared",
+        "getUser": "compared",
+        "getAllUsers": "waived: Only the original's tests use it.",
+        "updateDisplayName": "waived: Only the original's tests use it."
+      }
+    },
+    "src/modules/permissions/guard.ts": {
+      "hash": "3dd70655fbbf4547",
+      "evidence": {
+        "sendersAdmit": "compared",
+        "channelsRegister": "compared"
+      }
+    },
+    "src/modules/permissions/index.ts": {
+      "hash": "57dfdc2fa243e0e5",
+      "evidence": {}
+    },
+    "src/modules/permissions/sender-approval.ts": {
+      "hash": "96148b125a46fa27",
+      "evidence": {
+        "requestSenderApproval": "compared",
+        "APPROVE_VALUE": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "REJECT_VALUE": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "DECLINE_NOTIFY_DEDUPE_MS": "const",
+        "declineAndNotify": "compared"
+      }
+    },
+    "src/modules/permissions/user-dm.ts": {
+      "hash": "c9f4e7fd703c7bca",
+      "evidence": {
+        "ensureUserDm": "compared"
+      }
+    },
+    "src/modules/scheduling/create.ts": {
+      "hash": "31cb1069beb34617",
+      "evidence": {
+        "MAX_DAILY_FIRES": "const",
+        "taskNameSlug": "replayed+compared",
+        "makeTaskId": "compared",
+        "parseProcessAfter": "compared",
+        "validateRecurrence": "compared",
+        "nextCronRun": "compared",
+        "enforceRecurrenceLimit": "compared+test",
+        "prepareScheduledTask": "compared+test",
+        "createScheduledTask": "compared"
+      }
+    },
+    "src/modules/scheduling/cron.ts": {
+      "hash": "ae85aaeb742621b2",
+      "evidence": {
+        "parseCronExpression": "compared+test"
+      }
+    },
+    "src/modules/scheduling/recurrence.ts": {
+      "hash": "6cd549fb95edf706",
+      "evidence": {
+        "scriptBackoffMinutes": "replayed+test",
+        "handleRecurrence": "compared"
+      }
+    },
+    "src/modules/scheduling/run-log.ts": {
+      "hash": "5610b013e3848a08",
+      "evidence": {
+        "appendRunLog": "compared",
+        "readRunLogTail": "compared",
+        "deleteRunLog": "compared"
       }
     },
     "src/modules/scheduling/task-content.ts": {
       "hash": "32c8a6f90437e381",
       "evidence": {
-        "parseTaskContent": "replayed"
+        "parseTaskContent": "replayed+compared"
+      }
+    },
+    "src/modules/self-mod/apply.ts": {
+      "hash": "9f48cf649a91cffa",
+      "evidence": {
+        "applyInstallPackages": "compared",
+        "applyAddMcpServer": "compared"
+      }
+    },
+    "src/modules/self-mod/guard.ts": {
+      "hash": "79bbade6b6ba68a5",
+      "evidence": {
+        "selfModInstallPackages": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "selfModAddMcpServer": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/modules/self-mod/index.ts": {
+      "hash": "a5627ccdaa2ed65e",
+      "evidence": {}
+    },
+    "src/modules/self-mod/request.ts": {
+      "hash": "440295f2d867922a",
+      "evidence": {
+        "validateInstallPackages": "compared",
+        "requestInstallPackagesHold": "compared",
+        "SECRET_ENV_KEY_RE": "const",
+        "SECRET_VALUE_RE": "const",
+        "validateAddMcpServer": "compared",
+        "requestAddMcpServerHold": "compared+test"
+      }
+    },
+    "src/modules/typing/index.ts": {
+      "hash": "cf9d791e034dd160",
+      "evidence": {
+        "setTypingAdapter": "compared",
+        "startTypingRefresh": "compared",
+        "pauseTypingRefreshAfterDelivery": "compared",
+        "stopTypingRefresh": "compared"
       }
     },
     "src/platform-id.ts": {
@@ -814,28 +2282,341 @@
         "namespacedPlatformId": "scenario"
       }
     },
+    "src/project-doc-compose.ts": {
+      "hash": "d24f59e0a70e0ffa",
+      "evidence": {
+        "BASE_INSTRUCTIONS_PATH": "const",
+        "MEMORY_NOTE_PLACEHOLDER": "const",
+        "renderBaseInstructions": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "renderNativeSkillsSection": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "DEFAULT_PROJECT_DOC": "const",
+        "composeGroupProjectDoc": "compared+test"
+      }
+    },
+    "src/provider-contracts/claude.ts": {
+      "hash": "19b09d18570f227f",
+      "evidence": {
+        "CLAUDE_COMPATIBLE_HOST_SURFACES": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+      }
+    },
+    "src/provider-contracts/file-transformers.ts": {
+      "hash": "c51c46bc52c9b2db",
+      "evidence": {
+        "registerProviderFileTransformer": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "getProviderFileTransformer": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "listProviderFileTransformerNames": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "describeRegisteredProviderFileTransformers": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+      }
+    },
+    "src/provider-contracts/index.ts": {
+      "hash": "cafed749e4313178",
+      "evidence": {}
+    },
+    "src/provider-contracts/realize.ts": {
+      "hash": "99d5df897c30b8d0",
+      "evidence": {
+        "providerDocumentSourcePath": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "protectedProviderDocumentSourcePaths": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "providerProjectDocSpec": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "providerStateVolumePath": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "initializeProviderGroupSurfaces": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "realizeProviderSpawnSurfaces": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "syncSharedSkillLinks": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+      }
+    },
+    "src/provider-contracts/registry.ts": {
+      "hash": "dc0a2d416cce9736",
+      "evidence": {
+        "PROVIDER_HOST_CONTRACT_SEAM_VERSION": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "registerProviderHostContract": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "getProviderHostContract": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "getProviderModelEndpoint": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "providerModelAllowedHosts": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "hasDeclaredProviderContract": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "listProviderHostContractNames": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "listProviderHostContracts": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "assertProviderHostConformance": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "assertProviderHostContractShape": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+      }
+    },
+    "src/providers/claude.ts": {
+      "hash": "a263a0623ca2b96a",
+      "evidence": {}
+    },
+    "src/providers/index.ts": {
+      "hash": "84a8f37e2e7de533",
+      "evidence": {}
+    },
+    "src/providers/provider-container-registry.ts": {
+      "hash": "5e5f6e1ad40b2cf1",
+      "evidence": {
+        "registerProviderContainerConfig": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "getProviderContainerConfig": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "providerProvidesAgentSurfaces": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one.",
+        "listProviderContainerConfigNames": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+      }
+    },
+    "src/providers/provider-name.ts": {
+      "hash": "8ac76238c1dce90a",
+      "evidence": {
+        "resolveProviderName": "waived: Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+      }
+    },
+    "src/reconcile-feeds.ts": {
+      "hash": "3f14d4f8da1b6de3",
+      "evidence": {
+        "registerReconcileEnqueue": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "enqueueSessionReconcile": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/reconcile-queue.ts": {
+      "hash": "78695eddd63dbd63",
+      "evidence": {
+        "InProcessReconcileQueue": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "createReconcileQueue": "compared"
+      }
+    },
+    "src/reconcile-session.ts": {
+      "hash": "86f217f1eb54290c",
+      "evidence": {
+        "ABSOLUTE_CEILING_MS": "test",
+        "CLAIM_STUCK_MS": "const",
+        "decideStuckAction": "compared+test",
+        "shouldCloseTaskSession": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "reconcileSession": "compared+test",
+        "_resetStuckProcessingRowsForTesting": "waived: Only the original's tests use it."
+      }
+    },
+    "src/reconcile.ts": {
+      "hash": "c4931ca2a2d65e41",
+      "evidence": {
+        "SINGLETON_KEYS": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "sessionKey": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "sessionIdOf": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/request-wake.ts": {
+      "hash": "c38001b3368e8ee8",
+      "evidence": {
+        "requestWake": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+      }
+    },
+    "src/response-registry.ts": {
+      "hash": "a2e50a05d5de1524",
+      "evidence": {
+        "registerResponseHandler": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "getResponseHandlers": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "dispatchResponse": "compared"
+      }
+    },
+    "src/router.ts": {
+      "hash": "5d1e54bae043946e",
+      "evidence": {
+        "setSenderResolver": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "setAccessGate": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "setSenderScopeGate": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "registerEngagementGate": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "registerMessageInterceptor": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "setChannelRequestGate": "waived: Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do.",
+        "registerSessionCreatedHook": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "routeInbound": "compared"
+      }
+    },
+    "src/session-manager.ts": {
+      "hash": "249c7f0345dc0f64",
+      "evidence": {
+        "sessionsBaseDir": "compared",
+        "sessionDir": "compared",
+        "sessionContextPath": "compared",
+        "writeSessionContext": "compared",
+        "heartbeatPath": "compared",
+        "resolveSession": "compared",
+        "resolveTaskSession": "compared",
+        "initSessionFolder": "compared",
+        "destroySessionMailbox": "compared",
+        "writeSessionRouting": "compared",
+        "writeSessionMessage": "compared",
+        "withMailboxSession": "compared",
+        "withExistingMailboxSession": "compared",
+        "writeOutboundDirect": "waived: Only the original's tests use it.",
+        "readOutboxFiles": "compared",
+        "clearOutbox": "compared",
+        "markContainerRunning": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "markContainerIdle": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "markContainerStopped": "waived: Written out where it is used. The host comparison plays the function around it."
+      }
+    },
     "src/slash-command.ts": {
       "hash": "a7a4e1b33bbd66bc",
       "evidence": {
-        "commandText": "replayed",
-        "slashCommandName": "replayed",
+        "commandText": "replayed+compared",
+        "slashCommandName": "replayed+compared",
         "withoutBotSuffix": "replayed"
+      }
+    },
+    "src/state-sqlite.ts": {
+      "hash": "1fc2ec7660d28706",
+      "evidence": {
+        "SqliteStateAdapter": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+      }
+    },
+    "src/templates/create-agent.ts": {
+      "hash": "a78c05b896ffa73b",
+      "evidence": {
+        "groupSkillsOverlayDir": "compared",
+        "markPluginServers": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "templateFolder": "compared",
+        "createAgentFromTemplate": "compared+test"
+      }
+    },
+    "src/templates/extension.ts": {
+      "hash": "ba155a8b4f1150fc",
+      "evidence": {
+        "NANOCLAW_EXTENSION_NS": "const",
+        "readNanoclawExtension": "compared"
+      }
+    },
+    "src/templates/library.ts": {
+      "hash": "4281a3f042796124",
+      "evidence": {
+        "cloneArgs": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "cloneRegistry": "compared",
+        "listTemplatesFromDir": "compared+test",
+        "templateDescription": "compared",
+        "hasLocalTemplate": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "ensureTemplateLocal": "compared+test",
+        "fetchTemplateIndex": "waived: Reads the public template library over the network, which a test should not. parseTemplateIndex, which reads the answer, is compared.",
+        "readTemplateIndex": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "parseTemplateIndex": "replayed+test"
+      }
+    },
+    "src/templates/local-dir.ts": {
+      "hash": "05b03a6c078ae2cb",
+      "evidence": {
+        "isValidTemplateRef": "replayed+compared",
+        "resolveLocalTemplate": "compared"
+      }
+    },
+    "src/templates/manifest.ts": {
+      "hash": "e38d5df30e1dd7d8",
+      "evidence": {
+        "PLUGIN_MANIFEST_FILE": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "schemaUrl": "replayed+compared",
+        "PLUGIN_SCHEMA_URL": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "MCP_SCHEMA_URL": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "isValidPluginName": "replayed+compared",
+        "isExtensionData": "replayed",
+        "parsePluginManifest": "replayed+compared"
+      }
+    },
+    "src/templates/mcp.ts": {
+      "hash": "f7bb6a5394fe9729",
+      "evidence": {
+        "PLACEHOLDER_VALUE": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "pluginDataCwdSubpaths": "replayed+compared",
+        "readPluginMcp": "compared"
+      }
+    },
+    "src/templates/parse.ts": {
+      "hash": "54040cbbf5f35e7e",
+      "evidence": {
+        "parseTemplate": "compared+test"
+      }
+    },
+    "src/templates/plugin-dir.ts": {
+      "hash": "61db13e391be9e48",
+      "evidence": {
+        "MAX_PLUGIN_FILES": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "MAX_PLUGIN_TOTAL_BYTES": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "MAX_PLUGIN_DEPTH": "waived: Written out where it is used. The host comparison plays the function around it.",
+        "walkPluginDir": "compared",
+        "copyPluginDir": "compared"
+      }
+    },
+    "src/templates/restamp.ts": {
+      "hash": "95015d7be3a2e818",
+      "evidence": {
+        "groupsCarryingPlugin": "compared",
+        "restampAgentFromTemplate": "compared+test",
+        "formatRestampResult": "replayed+compared"
+      }
+    },
+    "src/templates/skills.ts": {
+      "hash": "7b372c4582745f09",
+      "evidence": {
+        "readPluginSkills": "compared"
+      }
+    },
+    "src/templates/tasks.ts": {
+      "hash": "203ef3c4e2e99d74",
+      "evidence": {
+        "prepareTemplateTasks": "compared",
+        "readTasks": "compared"
+      }
+    },
+    "src/test-utils/free-port.ts": {
+      "hash": "5e41510198aca2f9",
+      "evidence": {
+        "allocateFreePort": "waived: Only the original's tests use it."
       }
     },
     "src/timezone.ts": {
       "hash": "d409a2b5067e8475",
       "evidence": {
         "timezoneLinks": "const",
-        "isIanaTimezone": "replayed",
-        "normalizeStoredTimezone": "replayed",
-        "isValidTimezone": "replayed",
-        "resolveTimezone": "replayed",
-        "isSameTimezone": "replayed",
-        "formatLocalTime": "replayed",
-        "formatLocalStamp": "replayed",
-        "hasExplicitOffset": "replayed",
-        "parseZonedToUtc": "replayed"
+        "isIanaTimezone": "replayed+compared",
+        "normalizeStoredTimezone": "replayed+compared",
+        "isValidTimezone": "replayed+compared",
+        "resolveTimezone": "replayed+compared",
+        "isSameTimezone": "replayed+compared",
+        "formatLocalTime": "replayed+compared",
+        "formatLocalStamp": "replayed+compared",
+        "hasExplicitOffset": "replayed+compared",
+        "parseZonedToUtc": "replayed+compared"
       }
+    },
+    "src/types.ts": {
+      "hash": "7dd3764aeecfa244",
+      "evidence": {
+        "UNKNOWN_SENDER_POLICIES": "const",
+        "PENDING_APPROVAL_STATUSES": "const"
+      }
+    },
+    "src/upgrade-state.ts": {
+      "hash": "8dfd5907c95f8297",
+      "evidence": {
+        "getCodeVersion": "waived: Setup scripts use it, and those stay in TypeScript.",
+        "getCodeIdentity": "waived: Setup scripts use it, and those stay in TypeScript.",
+        "readUpgradeState": "compared",
+        "writeUpgradeState": "waived: Setup scripts use it, and those stay in TypeScript.",
+        "currentUpgradeState": "waived: Setup scripts use it, and those stay in TypeScript.",
+        "isUpgradeCurrent": "compared+test",
+        "markerPath": "waived: Setup scripts use it, and those stay in TypeScript.",
+        "enforceUpgradeTripwire": "compared"
+      }
+    },
+    "src/wake-context.ts": {
+      "hash": "8ea82f00505977ed",
+      "evidence": {
+        "WAKE_CONTEXT_BUDGET_MS": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "CONTEXT_BLOCK_TAG": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "registerWakeContext": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "takeWriteTurn": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript.",
+        "gatherWakeContext": "waived: A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+      }
+    },
+    "src/webhook-server.ts": {
+      "hash": "bf2f8f2429c24ae3",
+      "evidence": {
+        "getWebhookStatus": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "registerWebhookAdapter": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "registerWebhookHandler": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
+        "stopWebhookServer": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+      }
+    },
+    "src/workspace-contract.ts": {
+      "hash": "8c4f86e06ac4f6f0",
+      "evidence": {}
     }
   }
 }

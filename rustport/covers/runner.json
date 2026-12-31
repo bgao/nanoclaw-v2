@@ -75,6 +75,7 @@
   "container/agent-runner/src/mcp-tools/agents.ts#createAgent",
   "container/agent-runner/src/mcp-tools/card-parts.ts#cardProblems",
   "container/agent-runner/src/mcp-tools/card-parts.ts#isCardPart",
+  "container/agent-runner/src/mcp-tools/card-parts.ts#isRecord",
   "container/agent-runner/src/mcp-tools/core.ts#addReaction",
   "container/agent-runner/src/mcp-tools/core.ts#editMessage",
   "container/agent-runner/src/mcp-tools/core.ts#sendFile",
@@ -142,6 +143,7 @@
   "container/agent-runner/src/timezone.ts#getTimezoneSource",
   "container/agent-runner/src/timezone.ts#normalizeStoredTimezone",
   "container/agent-runner/src/timezone.ts#resolveTimezone",
+  "container/agent-runner/src/timezone.ts#timezoneLinks",
   "container/agent-runner/src/upload-trace.ts#isUploadTraceCommand",
   "container/agent-runner/src/upload-trace.ts#uploadTrace"
 ]
