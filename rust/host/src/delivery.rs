@@ -15,7 +15,7 @@ use nanoclaw_core::mailbox::paths::Side;
 use nanoclaw_core::mailbox::{Commits, OutboundDelivery};
 use nanoclaw_core::task_content::parse_task_content;
 use rusqlite::params;
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -37,6 +37,8 @@ const THREAD_GONE_NOTE: &str = "_(Posted here because the original thread was de
 
 #[derive(Default)]
 pub struct Deliveries {
+    /// Tells when a container has written to its outbox. Empty until deliveries start.
+    commits: OnceCell<Commits>,
     /// Sessions whose outbox is being emptied now, and whether more was written meanwhile.
     busy: RefCell<HashMap<String, bool>>,
     /// Messages that could not be sent and are due for another try.
@@ -114,13 +116,21 @@ impl Host {
     /// sessions with a container, every minute at all of them: for what is due later, what failed,
     /// and where there is no notice.
     pub fn start_deliveries(self: &Rc<Self>) {
-        let commits = Rc::new(Commits::new(Side::Outbound));
-        spawn_local(self.clone().deliver_at_notice(commits.clone()));
-        spawn_local(self.clone().poll_outboxes("Active", Duration::from_secs(1), Some(commits)));
-        spawn_local(self.clone().poll_outboxes("Sweep", Duration::from_secs(60), None));
+        spawn_local(self.clone().deliver_at_notice());
+        spawn_local(self.clone().poll_outboxes("Active", Duration::from_secs(1)));
+        spawn_local(self.clone().poll_outboxes("Sweep", Duration::from_secs(60)));
     }
 
-    async fn deliver_at_notice(self: Rc<Self>, commits: Rc<Commits>) {
+    /// Watch the outbox of a container that has just started. It may answer before the next look
+    /// at all of them.
+    pub(crate) fn watch_outbox(&self, session: &Session) {
+        if let Some(commits) = self.deliveries.commits.get() {
+            commits.watch(session.id.clone(), &self.session_dir(&session.agent_group_id, &session.id));
+        }
+    }
+
+    async fn deliver_at_notice(self: Rc<Self>) {
+        let commits = self.deliveries.commits.get_or_init(|| Commits::new(Side::Outbound));
         loop {
             let written = commits.next().await;
             if self.deliveries.is_stopped.get() {
@@ -134,14 +144,14 @@ impl Host {
         }
     }
 
-    async fn poll_outboxes(self: Rc<Self>, name: &'static str, interval: Duration, commits: Option<Rc<Commits>>) {
+    async fn poll_outboxes(self: Rc<Self>, name: &'static str, interval: Duration) {
         while !self.deliveries.is_stopped.get() {
             let started = Instant::now();
             let sessions = if name == "Active" { self.db.running_sessions() } else { self.db.active_sessions() };
             match sessions {
                 Ok(sessions) => {
                     // Before looking, so that nothing is written unseen in between.
-                    if let Some(commits) = &commits {
+                    if let Some(commits) = self.deliveries.commits.get().filter(|_| name == "Active") {
                         let folder = |s: &Session| (s.id.clone(), self.session_dir(&s.agent_group_id, &s.id));
                         commits.watch_only(sessions.iter().map(folder));
                     }
@@ -627,6 +637,16 @@ mod tests {
                 sleep(Duration::from_millis(5)).await;
             }
             assert!(began.elapsed() < Duration::from_millis(500), "it waited for the timer");
+
+            // A container that started after the last look at all of them.
+            let (late, _) = host.resolve_task_session(&agent.id, "daily-1").unwrap();
+            host.db.set_session_container(&late.id, "running").unwrap();
+            host.watch_outbox(&late);
+            write_bad_message(&host, &late, "m-3");
+            while attempts(&host, "m-3") == 0 {
+                sleep(Duration::from_millis(5)).await;
+            }
+            assert!(began.elapsed() < Duration::from_millis(900), "it waited for the timer");
             host.deliveries.stop();
         };
         tokio::task::LocalSet::new().run_until(check).await;
