@@ -404,6 +404,8 @@ export const scenarios = {
         out({ text: 'in a thread' }, { ...to('news'), thread_id: 't7' }), out({ text: 'no address' }, { platform_id: '', channel_type: '' }),
         out({ text: 'later' }, { deliver_after: '2099-01-01T00:00:00.000Z' }), out({ text: 'odd kind' }, { kind: 'status' }), out({ text: 'log line' }, { kind: 'task_log' }),
         system('no_such_action', { x: 1 }), system('cli_request', { x: 1 })));
+      // Until it has given up on those not allowed. The Rust host sends the next one between two tries.
+      await w.settle(4000);
       const { writeFileSync } = await import('node:fs');
       writeFileSync(w.at('data/fake/fail.json'), JSON.stringify({ news: 'the platform is down' }));
       await say(w, script(out({ text: 'fails' }, to('news')), out({ text: 'goes on' })));

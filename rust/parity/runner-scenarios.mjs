@@ -101,7 +101,7 @@ export const scenarios = {
   'an error result, then an exit': {
     ...resumed,
     messages: [hello],
-    launches: [[user(1), failed({ subtype: 'error_during_execution', errors: ['No conversation found with session ID: s0'] }), { insert: [{ id: 'in-2', text: 'Again' }] }, { exit: 1 }],
+    launches: [[user(1), failed({ subtype: 'error_during_execution', errors: ['No conversation found with session ID: s0'] }), { exit: 1, insert: [{ id: 'in-2', text: 'Again' }] }],
       [...START, said(to('team', 'Hi')), result('')]],
   },
   'an old session is left behind': {

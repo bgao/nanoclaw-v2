@@ -36,6 +36,10 @@ A group that ran with the Rust runner keeps a memory hook for it in its Claude s
 - **Chat channels and the community portal.** The Chat SDK exists for npm only. The host starts one Node program, `host/sidecar.mjs`, and talks to it over standard input and output. `/add-<channel>` skills work as before after `pnpm run build`.
 - **`setup/` and `scripts/`.**
 
+## What is faster
+
+The TypeScript host and runner look for new messages every 0.5 to 1 second. On Linux the Rust ones are told by the kernel when the other side has written (`core/src/mailbox/commits.rs`), and look on a timer only for what is due later, for retries, and where there is no such notice, such as in Docker Desktop. With the TypeScript runner, the Rust host still sends answers at once, but the runner takes new messages on its timer.
+
 ## What the Rust host does not do
 
 - **Other agent providers.** It runs Claude, and refuses to start a group on Codex, OpenCode or Cursor.

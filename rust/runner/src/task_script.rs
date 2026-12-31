@@ -169,6 +169,17 @@ fn parse_output(stdout: &str) -> Result<ScriptResult, String> {
     Ok(ScriptResult { wake_agent, data: result.get("data").cloned() })
 }
 
+/// The task's content, and the script in it.
+fn scripted(message: &InboundRecord) -> Option<(Value, String)> {
+    let content = (message.kind == InboundKind::Task).then(|| json::parse(&message.content).ok()).flatten()?;
+    let script = content["script"].as_str().filter(|script| !script.is_empty())?.to_string();
+    Some((content, script))
+}
+
+pub fn has_script(message: &InboundRecord) -> bool {
+    scripted(message).is_some()
+}
+
 /// ts: container/agent-runner/src/scheduling/task-script.ts#applyPreTaskScripts
 ///
 /// Runs the scripts of any tasks that have one, one after the other. A script that wakes the
@@ -178,21 +189,18 @@ pub async fn apply_pre_task_scripts(messages: Vec<InboundRecord>) -> (Vec<Inboun
     let mut keep = Vec::new();
     let mut skipped = Vec::new();
     for mut message in messages {
-        let content = (message.kind == InboundKind::Task).then(|| json::parse(&message.content).ok()).flatten();
-        let script = content.as_ref().and_then(|c| c["script"].as_str()).filter(|script| !script.is_empty());
-        let (Some(content), Some(script)) = (&content, script) else {
+        let Some((mut content, script)) = scripted(&message) else {
             keep.push(message);
             continue;
         };
         let id = &message.id;
         log(&format!("running script for task {id}"));
         touch_heartbeat();
-        let result = run_script(script, id, TIMEOUT).await;
+        let result = run_script(&script, id, TIMEOUT).await;
         touch_heartbeat();
         let reason = match result {
             Some(ScriptResult { wake_agent: true, data }) => {
                 log(&format!("task {id} wakeAgent=true, enriching prompt"));
-                let mut content = content.clone();
                 content["scriptOutput"] = data.unwrap_or_default();
                 message.content = json::stringify(&content);
                 keep.push(message);

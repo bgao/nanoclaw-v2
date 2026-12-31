@@ -124,6 +124,7 @@ async fn run() -> Result<()> {
     let provider = provider::create(provider_name, options, mailbox.clone())?;
     provider.register_memory_hook(&MemoryHook::new(&program).with_budget(provider.traits().memory_budget));
     poll_loop::run(&Runner {
+        commits: mailbox.host_commits(),
         mailbox,
         provider,
         provider_name,

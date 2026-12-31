@@ -11,7 +11,8 @@ use anyhow::{Context, Result, anyhow, bail};
 use jsrt::{Value, date, json};
 use nanoclaw_core::ask_question::normalize_options;
 use nanoclaw_core::log;
-use nanoclaw_core::mailbox::OutboundDelivery;
+use nanoclaw_core::mailbox::paths::Side;
+use nanoclaw_core::mailbox::{Commits, OutboundDelivery};
 use nanoclaw_core::task_content::parse_task_content;
 use rusqlite::params;
 use std::cell::{Cell, RefCell};
@@ -28,14 +29,18 @@ const CONCURRENCY: usize = 8;
 const DEADLINE: Duration = Duration::from_secs(60);
 /// Past this, one session's messages no longer hold up the others'.
 const TICK_WAIT: Duration = Duration::from_secs(5);
+/// A pause between two notices, so that an agent that writes without end cannot keep the host busy.
+const NOTICE_PAUSE: Duration = Duration::from_millis(10);
 const GIVE_UP: Duration = Duration::from_secs(60 * 60);
 const MAX_PARKED: usize = 3;
 const THREAD_GONE_NOTE: &str = "_(Posted here because the original thread was deleted.)_";
 
 #[derive(Default)]
 pub struct Deliveries {
-    /// Sessions whose outbox is being emptied now.
-    busy: RefCell<HashSet<String>>,
+    /// Sessions whose outbox is being emptied now, and whether more was written meanwhile.
+    busy: RefCell<HashMap<String, bool>>,
+    /// Messages that could not be sent and are due for another try.
+    failed: RefCell<HashSet<String>>,
     /// Messages of each session that passed their deadline and may still arrive.
     parked: RefCell<HashMap<String, HashSet<String>>>,
     /// How many sessions are still being emptied after their turn.
@@ -55,6 +60,16 @@ impl Deliveries {
             }
         }
     }
+}
+
+/// Why an outbox is looked at.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Cause {
+    /// It is time to. Only then is a message that failed tried again, or its few attempts would
+    /// all be over in a moment.
+    Timer,
+    /// The container has written something.
+    Notice,
 }
 
 type Sending = JoinHandle<Result<Option<String>>>;
@@ -95,18 +110,43 @@ fn with_thread_gone_note(mut content: Value) -> Value {
 impl Host {
     /// ts: src/delivery.ts#{startActiveDeliveryPoll,startSweepDeliveryPoll}
     ///
-    /// Look every second at the sessions with a container, every minute at all of them.
+    /// Look at an outbox as soon as its container has written to it. Also look every second at the
+    /// sessions with a container, every minute at all of them: for what is due later, what failed,
+    /// and where there is no notice.
     pub fn start_deliveries(self: &Rc<Self>) {
-        spawn_local(self.clone().poll_outboxes("Active", Duration::from_secs(1)));
-        spawn_local(self.clone().poll_outboxes("Sweep", Duration::from_secs(60)));
+        let commits = Rc::new(Commits::new(Side::Outbound));
+        spawn_local(self.clone().deliver_at_notice(commits.clone()));
+        spawn_local(self.clone().poll_outboxes("Active", Duration::from_secs(1), Some(commits)));
+        spawn_local(self.clone().poll_outboxes("Sweep", Duration::from_secs(60), None));
     }
 
-    async fn poll_outboxes(self: Rc<Self>, name: &'static str, interval: Duration) {
+    async fn deliver_at_notice(self: Rc<Self>, commits: Rc<Commits>) {
+        loop {
+            let written = commits.next().await;
+            if self.deliveries.is_stopped.get() {
+                return;
+            }
+            let sessions = written.iter().filter_map(|id| self.db.session(id).ok().flatten()).collect();
+            let host = self.clone();
+            // Not awaited: a slow chat must not hold up the others.
+            spawn_local(async move { host.deliver_to_sessions(sessions, Cause::Notice).await });
+            sleep(NOTICE_PAUSE).await;
+        }
+    }
+
+    async fn poll_outboxes(self: Rc<Self>, name: &'static str, interval: Duration, commits: Option<Rc<Commits>>) {
         while !self.deliveries.is_stopped.get() {
             let started = Instant::now();
             let sessions = if name == "Active" { self.db.running_sessions() } else { self.db.active_sessions() };
             match sessions {
-                Ok(sessions) => self.deliver_to_sessions(sessions).await,
+                Ok(sessions) => {
+                    // Before looking, so that nothing is written unseen in between.
+                    if let Some(commits) = &commits {
+                        let folder = |s: &Session| (s.id.clone(), self.session_dir(&s.agent_group_id, &s.id));
+                        commits.watch_only(sessions.iter().map(folder));
+                    }
+                    self.deliver_to_sessions(sessions, Cause::Timer).await;
+                }
                 Err(error) => log::error(&format!("{name} delivery poll error"), json!({"err": log::err(&error)})),
             }
             sleep(interval.saturating_sub(started.elapsed()).max(interval / 10)).await;
@@ -114,7 +154,7 @@ impl Host {
     }
 
     /// ts: src/delivery.ts#deliverToSessions
-    pub(crate) async fn deliver_to_sessions(self: &Rc<Self>, sessions: Vec<Session>) {
+    pub(crate) async fn deliver_to_sessions(self: &Rc<Self>, sessions: Vec<Session>, cause: Cause) {
         let turns = Rc::new(Semaphore::new(CONCURRENCY));
         let mut tasks = Vec::new();
         for session in sessions {
@@ -122,7 +162,7 @@ impl Host {
             tasks.push(spawn_local(async move {
                 let _turn = turns.acquire().await;
                 let drain = host.clone();
-                let mut drain = spawn_local(async move { drain.deliver_messages(&session).await });
+                let mut drain = spawn_local(async move { drain.deliver_messages(&session, cause).await });
                 if timeout(TICK_WAIT, &mut drain).await.is_ok() {
                     return;
                 }
@@ -146,24 +186,35 @@ impl Host {
 
     /// ts: src/delivery.ts#deliverSessionMessages
     ///
-    /// Empty a session's outbox, unless that is happening already.
-    pub(crate) async fn deliver_messages(self: &Rc<Self>, session: &Session) {
-        if !self.deliveries.busy.borrow_mut().insert(session.id.clone()) {
+    /// Empty a session's outbox. If that is happening already, a notice makes it look once more.
+    pub(crate) async fn deliver_messages(self: &Rc<Self>, session: &Session, mut cause: Cause) {
+        if let Some(has_more) = self.deliveries.busy.borrow_mut().get_mut(&session.id) {
+            *has_more |= cause == Cause::Notice;
             return;
         }
-        if let Err(error) = self.empty_outbox(session).await {
-            let fields = json!({"agentGroupId": session.agent_group_id, "sessionId": session.id,
-                "err": log::err(&error)});
-            log::error("Session mailbox delivery failed", fields);
+        loop {
+            self.deliveries.busy.borrow_mut().insert(session.id.clone(), false);
+            if let Err(error) = self.empty_outbox(session, cause).await {
+                let fields = json!({"agentGroupId": session.agent_group_id, "sessionId": session.id,
+                    "err": log::err(&error)});
+                log::error("Session mailbox delivery failed", fields);
+            }
+            let has_more = self.deliveries.busy.borrow_mut().remove(&session.id) == Some(true);
+            if !has_more || self.deliveries.is_stopped.get() {
+                return;
+            }
+            cause = Cause::Notice;
         }
-        self.deliveries.busy.borrow_mut().remove(&session.id);
     }
 
-    async fn empty_outbox(self: &Rc<Self>, session: &Session) -> Result<()> {
+    async fn empty_outbox(self: &Rc<Self>, session: &Session, cause: Cause) -> Result<()> {
         let Some(agent) = self.db.agent_group(&session.agent_group_id)? else { return Ok(()) };
         let mut skipped = self.deliveries.parked.borrow().get(&session.id).cloned().unwrap_or_default();
         if skipped.len() >= MAX_PARKED {
             return Ok(());
+        }
+        if cause == Cause::Notice {
+            skipped.extend(self.deliveries.failed.borrow().iter().cloned());
         }
         let pending = {
             let Some(mailbox) = self.existing_mailbox(&agent.id, &session.id)? else { return Ok(()) };
@@ -214,6 +265,7 @@ impl Host {
     }
 
     fn clear_attempts(&self, message_id: &str) {
+        self.deliveries.failed.borrow_mut().remove(message_id);
         if let Err(error) = self.db.clear_delivery_attempt(message_id) {
             let fields = json!({"messageId": message_id, "err": log::err(&error)});
             log::warn("Failed to clear delivery attempt row", fields);
@@ -235,6 +287,7 @@ impl Host {
             log::error("Message delivery failed permanently, giving up", fields);
             self.mark_failed(&message.id, session, agent);
         } else {
+            self.deliveries.failed.borrow_mut().insert(message.id.clone());
             fields["attempt"] = json!(attempts);
             fields["maxAttempts"] = json!(MAX_ATTEMPTS);
             log::warn("Message delivery failed, will retry", fields);
@@ -482,6 +535,7 @@ fn task_series(session: &Session) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nanoclaw_core::mailbox::DirectOutboundWrite;
 
     // verifies: src/delivery.ts#withPlatformMessageId
     #[test]
@@ -493,5 +547,88 @@ mod tests {
         assert_eq!(with_platform_message_id(&plain, "ag-1"), plain);
         let noted = with_thread_gone_note(json!({"markdown": "Hi"}));
         assert_eq!(noted["markdown"], format!("{THREAD_GONE_NOTE}\n\nHi"));
+    }
+
+    /// A session whose agent writes to a chat that nobody knows, which fails.
+    fn session_with_bad_message(host: &Rc<Host>, agent: &AgentGroup) -> Session {
+        let (session, _) = host.resolve_session(&agent.id, None, None, "agent-shared").unwrap();
+        write_bad_message(host, &session, "m-1");
+        session
+    }
+    fn write_bad_message(host: &Host, session: &Session, id: &str) {
+        let message = DirectOutboundWrite {
+            id: id.into(),
+            kind: "chat".into(),
+            platform_id: Some("nobody".into()),
+            channel_type: Some("nowhere".into()),
+            thread_id: None,
+            content: r#"{"text":"Hi"}"#.into(),
+        };
+        host.write_outbound(&session.agent_group_id, &session.id, &message).unwrap();
+    }
+    fn attempts(host: &Host, id: &str) -> i64 {
+        host.db.delivery_attempt(id).unwrap().map_or(0, |attempt| attempt.attempts)
+    }
+
+    #[tokio::test]
+    async fn only_the_timer_tries_a_failed_message_again() {
+        let host = crate::host::testing::host();
+        let agent = host.create_test_group("ag-1");
+        let check = async {
+            let session = session_with_bad_message(&host, &agent);
+            for (cause, expected) in [(Cause::Notice, 1), (Cause::Notice, 1), (Cause::Timer, 2), (Cause::Notice, 2)] {
+                host.deliver_messages(&session, cause).await;
+                assert_eq!(attempts(&host, "m-1"), expected);
+            }
+            // The third failure is the last.
+            host.deliver_messages(&session, Cause::Timer).await;
+            assert!(host.deliveries.failed.borrow().is_empty());
+            let mailbox = host.existing_mailbox(&agent.id, &session.id).unwrap().unwrap();
+            assert!(mailbox.delivered_ids().unwrap().contains("m-1"));
+        };
+        tokio::task::LocalSet::new().run_until(check).await;
+    }
+
+    #[tokio::test]
+    async fn a_notice_while_busy_makes_it_look_once_more() {
+        let host = crate::host::testing::host();
+        let agent = host.create_test_group("ag-1");
+        let check = async {
+            let session = session_with_bad_message(&host, &agent);
+            let first = host.deliver_messages(&session, Cause::Timer);
+            let second = async {
+                assert!(host.deliveries.busy.borrow().contains_key(&session.id));
+                write_bad_message(&host, &session, "m-2");
+                host.deliver_messages(&session, Cause::Notice).await;
+                assert_eq!(attempts(&host, "m-2"), 0);
+            };
+            tokio::join!(biased; first, second);
+            assert_eq!((attempts(&host, "m-1"), attempts(&host, "m-2")), (1, 1));
+            assert!(host.deliveries.busy.borrow().is_empty());
+        };
+        tokio::task::LocalSet::new().run_until(check).await;
+    }
+
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn a_message_is_sent_long_before_the_next_timer() {
+        let host = crate::host::testing::host();
+        let agent = host.create_test_group("ag-1");
+        let check = async {
+            let session = session_with_bad_message(&host, &agent);
+            host.db.set_session_container(&session.id, "running").unwrap();
+            host.start_deliveries();
+            while attempts(&host, "m-1") == 0 {
+                sleep(Duration::from_millis(5)).await;
+            }
+            let began = Instant::now();
+            write_bad_message(&host, &session, "m-2");
+            while attempts(&host, "m-2") == 0 {
+                sleep(Duration::from_millis(5)).await;
+            }
+            assert!(began.elapsed() < Duration::from_millis(500), "it waited for the timer");
+            host.deliveries.stop();
+        };
+        tokio::task::LocalSet::new().run_until(check).await;
     }
 }

@@ -157,6 +157,13 @@ impl Mailbox {
         Self::new(dir.join("inbound.db"), dir.join("outbound.db"))
     }
 
+    /// Tells when the host has written something.
+    pub fn host_commits(&self) -> Commits {
+        let commits = Commits::new(paths::Side::Inbound);
+        commits.watch_only(self.inbound.parent().map(|folder| (String::new(), folder.to_path_buf())));
+        commits
+    }
+
     /// ts: container/agent-runner/src/mailbox/sqlite/connection.ts#readInbound
     ///
     /// Run `read` against a fresh read-only connection, closed after. Fresh every time
@@ -285,6 +292,16 @@ impl Mailbox {
             .execute(params![id.as_ref(), status.as_str(), date::now_iso()])?;
         }
         Ok(tx.commit()?)
+    }
+
+    /// Give back messages that were claimed but not handled, so that they are pending again.
+    pub fn release<'a>(&self, ids: impl IntoIterator<Item = &'a str>) -> Result<()> {
+        for id in ids {
+            self.outbound()?
+                .prepare_cached("DELETE FROM processing_ack WHERE message_id = ? AND status = 'processing'")?
+                .execute([id])?;
+        }
+        Ok(())
     }
 
     /// ts: container/agent-runner/src/db/messages-in.ts#markScriptSkipped

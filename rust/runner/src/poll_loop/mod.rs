@@ -18,11 +18,12 @@ use crate::session::{self, Route};
 use crate::task_script::apply_pre_task_scripts;
 use crate::upload_trace::{is_upload_trace_command, upload_trace};
 use anyhow::Result;
-use nanoclaw_core::mailbox::{InboundRecord, OutboundWrite, ProcessingStatus};
+use nanoclaw_core::mailbox::{Commits, InboundRecord, OutboundWrite, ProcessingStatus};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
+/// How often to look for messages that no notice came for, such as those that were not due yet.
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
 
 fn log(message: &str) {
@@ -32,6 +33,8 @@ fn log(message: &str) {
 /// What the loop works with. It lasts as long as the process.
 pub struct Runner {
     pub mailbox: Rc<Mailbox>,
+    /// Tells when the host has written to the mailbox.
+    pub commits: Commits,
     pub provider: Rc<dyn Provider>,
     /// Keys the stored continuation.
     pub provider_name: &'static str,
@@ -89,7 +92,7 @@ pub async fn run(runner: &Runner) -> Result<()> {
         // Rows that only add context never wake the agent. They stay pending and go along with
         // the next message that does.
         if !messages.iter().any(|m| m.trigger) {
-            tokio::time::sleep(POLL_INTERVAL).await;
+            let _ = tokio::time::timeout(POLL_INTERVAL, runner.commits.next()).await;
             continue;
         }
         // Nor does a command answer them.

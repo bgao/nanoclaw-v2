@@ -10,7 +10,7 @@ use nanoclaw_core::card_parts::card_problems;
 use nanoclaw_core::mailbox::{DeliveryStatus, OutboundWrite, ProcessingStatus};
 use std::sync::LazyLock;
 use std::time::Duration;
-use tokio::time::{Instant, sleep};
+use tokio::time::{Instant, timeout};
 use url::Url;
 
 /// The host refuses a longer card. Saying so at once beats waiting for an answer that can't come.
@@ -73,6 +73,7 @@ impl Tools {
             "question": question,
             "options": options,
         });
+        let commits = self.mailbox.host_commits();
         self.mailbox.write_message_out(&self.card(id.clone(), &card)?)?;
         log(&format!(r#"ask_user_question: {id} → "{question}""#));
 
@@ -93,7 +94,7 @@ impl Tools {
                 log(&format!("ask_user_question undeliverable: {id}"));
                 return Ok(Err("The question card could not be delivered, so no answer will be collected. Shorten the title, question or option labels, or ask in a plain message.".into()));
             }
-            sleep(Duration::from_secs(1)).await;
+            let _ = timeout(Duration::from_secs(1), commits.next()).await;
         }
         log(&format!("ask_user_question timeout: {id}"));
         Ok(Err(format!("Question timed out after {}s", number::to_string(seconds))))

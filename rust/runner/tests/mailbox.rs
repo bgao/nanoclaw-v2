@@ -45,5 +45,12 @@ fn finds_messages_and_marks_them_failed() {
     assert_eq!(ids(1.5), ["w", "c1", "c2"]);
     assert_eq!(ids(2.0), ["w", "c2"]);
     assert_eq!(ids(1.0), ["w"]);
+
+    // Only what is claimed and not done can be given back.
+    mailbox.mark(["w"], ProcessingStatus::Processing).unwrap();
+    mailbox.mark(["c1"], ProcessingStatus::Completed).unwrap();
+    assert_eq!(ids(9.0), ["c2"]);
+    mailbox.release(["w", "c1"]).unwrap();
+    assert_eq!(ids(9.0), ["w", "c2"]);
     std::fs::remove_dir_all(&folder).unwrap();
 }
