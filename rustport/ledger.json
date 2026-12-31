@@ -650,7 +650,7 @@
       }
     },
     "src/channels/telegram.ts": {
-      "hash": "8f2b5d2ab3b176fd",
+      "hash": "fd4c22c229b89d24",
       "evidence": {
         "keepCommandsAsMessages": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
         "markVoiceNotes": "waived: Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs.",
@@ -1604,7 +1604,7 @@
       }
     },
     "src/gateway-providers/onecli-files.ts": {
-      "hash": "3319882f43886c86",
+      "hash": "79561cede88f71cc",
       "evidence": {
         "combinedCaBundle": "compared",
         "stageOnecliFile": "compared"

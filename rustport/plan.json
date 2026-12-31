@@ -127,7 +127,7 @@
     {
       "id": "s007",
       "depth": 0,
-      "code": 555,
+      "code": 551,
       "modules": [
         "src/drivers/types.ts",
         "src/gateway-providers/gateway-provider-registry.ts",
@@ -540,7 +540,7 @@
     {
       "id": "s045",
       "depth": 7,
-      "code": 695,
+      "code": 692,
       "modules": [
         "src/channels/telegram.ts",
         "src/cli/guard.ts",
