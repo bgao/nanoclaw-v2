@@ -1,0 +1,36 @@
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{}],"out":{"ok":"attachment-1768480496789"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"type":"photo"}],"out":{"ok":"attachment-1768480496789.jpg"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"type":"voice"}],"out":{"ok":"attachment-1768480496789.ogg"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"type":"sticker"}],"out":{"ok":"attachment-1768480496789.webp"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"type":"animation"}],"out":{"ok":"attachment-1768480496789.mp4"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"mimeType":"application/pdf"}],"out":{"ok":"attachment-1768480496789.pdf"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"a.txt","data":"Ynl0ZXMtYS50eHQ="}],"out":{"ok":"a.txt"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"b.txt","data":"Ynl0ZXMtYi50eHQ="}],"out":{"ok":"b.txt"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"one.txt","data":"Ynl0ZXMtb25lLnR4dA=="}],"out":{"ok":"one.txt"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"pwn.txt","data":"YXR0YWNrZXItYnl0ZXM="}],"out":{"ok":"pwn.txt"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"photo.jpg","mimeType":"application/pdf"}],"out":{"ok":"photo.jpg"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"first.txt","data":"Ynl0ZXMtZmlyc3QudHh0"}],"out":{"ok":"first.txt"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"photo.png","data":"UE5HQllURVM=","size":8}],"out":{"ok":"photo.png"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"second.txt","data":"Ynl0ZXMtc2Vjb25kLnR4dA=="}],"out":{"ok":"second.txt"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"type":"document","name":"../../../../../../../../tmp/nanoclaw-traversal-canary","data":"b3duZWQ="}],"out":{"ok":"../../../../../../../../tmp/nanoclaw-traversal-canary"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"type":"PHOTO"}],"out":{"ok":"attachment-1768480496789.jpg"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"type":"mystery-class"}],"out":{"ok":"attachment-1768480496789"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"mimeType":"image/jpeg"}],"out":{"ok":"attachment-1768480496789.jpg"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"mimeType":{"foo":"bar"}}],"out":{"ok":"attachment-1768480496789"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"mimeType":"application/octet-stream"}],"out":{"ok":"attachment-1768480496789"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":"","mimeType":"application/pdf"}],"out":{"ok":"attachment-1768480496789.pdf"}}
+{"fn":"src/attachment-naming.ts#deriveAttachmentName","args":[{"name":42,"mimeType":"application/pdf"}],"out":{"ok":"attachment-1768480496789.pdf"}}
+{"fn":"src/attachment-naming.ts#extForMime","args":[""],"out":{"ok":""}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["audio/ogg"],"out":{"ok":"ogg"}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["image/jpeg"],"out":{"ok":"jpg"}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["application/pdf"],"out":{"ok":"pdf"}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["text/plain; charset=utf-8"],"out":{"ok":"txt"}}
+{"fn":"src/attachment-naming.ts#extForMime","args":[{}],"out":{"ok":""}}
+{"fn":"src/attachment-naming.ts#extForMime","args":[42],"out":{"ok":""}}
+{"fn":"src/attachment-naming.ts#extForMime","args":[null],"out":{"ok":""}}
+{"fn":"src/attachment-naming.ts#extForMime","args":[{"foo":"bar"}],"out":{"ok":""}}
+{"fn":"src/attachment-naming.ts#extForMime","args":[{"$":"undefined"}],"out":{"ok":""}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["image/JPEG; foo=bar"],"out":{"ok":"jpg"}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["  Application/PDF  "],"out":{"ok":"pdf"}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["application/octet-stream"],"out":{"ok":""}}
+{"fn":"src/attachment-naming.ts#extForMime","args":["application/x-totally-made-up"],"out":{"ok":""}}

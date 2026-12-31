@@ -1,0 +1,15 @@
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["bare-proxy","container"],"out":{"ok":"bare-proxy"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["network$(id)","network"],"out":{"err":"Invalid network name: network$(id)"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["old-residue","container"],"out":{"ok":"old-residue"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-spike-s1","container"],"out":{"ok":"ncl-spike-s1"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-spike-s2","container"],"out":{"ok":"ncl-spike-s2"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-spike-s3","container"],"out":{"ok":"ncl-spike-s3"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["nc-spike-a-uplink","network"],"out":{"ok":"nc-spike-a-uplink"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-spike-s1-aux","container"],"out":{"ok":"ncl-spike-s1-aux"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["nc-spike-a-session","network"],"out":{"ok":"nc-spike-a-session"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-fixture-sess-1","container"],"out":{"ok":"ncl-fixture-sess-1"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-test-install-sess-1","container"],"out":{"ok":"ncl-test-install-sess-1"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-spike-s1-egress-proxy","container"],"out":{"ok":"ncl-spike-s1-egress-proxy"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["nanoclaw-v2-agent-one-1700000000000","container"],"out":{"ok":"nanoclaw-v2-agent-one-1700000000000"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-1b7c5b25","container"],"out":{"ok":"ncl-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-1b7c5b25"}}
+{"fn":"src/drivers/cli.ts#validateRuntimeName","args":["ncl-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-c038b76e","container"],"out":{"ok":"ncl-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-c038b76e"}}

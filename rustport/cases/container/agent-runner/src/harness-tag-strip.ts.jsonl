@@ -1,0 +1,40 @@
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["A"],"out":{"ok":"A"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["42"],"out":{"ok":"42"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["hi"],"out":{"ok":"hi"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["seen"],"out":{"ok":"seen"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["done"],"out":{"ok":"done"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["On it"],"out":{"ok":"On it"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["Done."],"out":{"ok":"Done."}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["re: q"],"out":{"ok":"re: q"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["re: c"],"out":{"ok":"re: c"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["reply"],"out":{"ok":"reply"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["On it."],"out":{"ok":"On it."}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["re: m0"],"out":{"ok":"re: m0"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["re: m4"],"out":{"ok":"re: m4"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["re: m5"],"out":{"ok":"re: m5"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["re: m3"],"out":{"ok":"re: m3"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["answer"],"out":{"ok":"answer"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["done A"],"out":{"ok":"done A"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["done B"],"out":{"ok":"done B"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["reply-d"],"out":{"ok":"reply-d"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["reply-s"],"out":{"ok":"reply-s"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["dropped"],"out":{"ok":"dropped"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["refused"],"out":{"ok":"refused"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["answer B"],"out":{"ok":"answer B"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["answer A"],"out":{"ok":"answer A"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["turn one"],"out":{"ok":"turn one"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["turn two"],"out":{"ok":"turn two"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["Partial A"],"out":{"ok":"Partial A"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["same body"],"out":{"ok":"same body"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["segment A"],"out":{"ok":"segment A"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["segment B"],"out":{"ok":"segment B"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["delivered"],"out":{"ok":"delivered"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["for slack"],"out":{"ok":"for slack"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["Processed"],"out":{"ok":"Processed"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["partial A"],"out":{"ok":"partial A"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["Answered A"],"out":{"ok":"Answered A"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["Answered B"],"out":{"ok":"Answered B"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["The reply."],"out":{"ok":"The reply."}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["FULL REPLY"],"out":{"ok":"FULL REPLY"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["Check this"],"out":{"ok":"Check this"}}
+{"fn":"container/agent-runner/src/harness-tag-strip.ts#stripHarnessTagArtifacts","args":["body  rest"],"out":{"ok":"body  rest"}}

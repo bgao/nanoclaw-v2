@@ -1,0 +1,95 @@
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"boom"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"offline"}],"out":{"ok":"unavailable"}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"kill ESRCH"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"perk_not_enabled"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"The cell returned an unexpected socket address."}],"out":{"ok":"unavailable"}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"EISDIR: illegal operation on a directory, read"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-YGFV9Z/data/none.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-pVqcuJ/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-RfkWaV/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-q8mEaa/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-YGFV9Z/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-ozGzAt/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-Xc1xWr/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-3sPzlN/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-ohCIwn/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-O35Q1d/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-If1EpC/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-8SaEbI/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-WdXdLZ/elsewhere/key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-runtime-WDzo2h/data/slack-install.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-runtime-zirPY9/data/slack-install.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-pVqcuJ/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-RfkWaV/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-q8mEaa/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-YGFV9Z/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-Xc1xWr/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-3sPzlN/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-ohCIwn/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-O35Q1d/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-If1EpC/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-8SaEbI/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-runtime-WDzo2h/data/community-portal.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-YRn3cC/.config/nanoclaw/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-WdXdLZ/.config/nanoclaw/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-0mgoEP/.config/nanoclaw/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-home-e90nxu/.config/nanoclaw/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-home-AC5DYI/.config/nanoclaw/device-key.json'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-Vgqgp7/data/test.lock.8827037f-14c7-4a5d-8413-0caf3258cf08.tmp' -> '/tmp/nc-lock-Vgqgp7/data/test.lock'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-VPGwj9/data/test.lock.9755ba9d-f422-4c0b-88d7-611c9e024419.tmp' -> '/tmp/nc-lock-VPGwj9/data/test.lock'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorCode","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-uGEEqm/data/test.lock.f5d9e017-b7b2-4b24-bef8-4dc04a000b2a.tmp' -> '/tmp/nc-lock-uGEEqm/data/test.lock'"},""],"out":{"ok":""}}
+{"fn":"src/community-portal/errors.ts#errorStatus","args":[{"$":"Error","v":"boom"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/community-portal/errors.ts#errorStatus","args":[{"$":"Error","v":"perk_not_enabled"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/community-portal/errors.ts#errorStatus","args":[{"$":"Error","v":"installation_revoked"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/community-portal/errors.ts#errorStatus","args":[{"$":"Error","v":"This setup belongs to another device."}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"kill ESRCH"},"ESRCH"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EISDIR: illegal operation on a directory, read"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-YGFV9Z/data/none.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-pVqcuJ/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-RfkWaV/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-q8mEaa/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-YGFV9Z/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-ozGzAt/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-Xc1xWr/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-3sPzlN/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-ohCIwn/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-O35Q1d/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-If1EpC/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-8SaEbI/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-WdXdLZ/elsewhere/key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-runtime-WDzo2h/data/slack-install.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-runtime-zirPY9/data/slack-install.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-pVqcuJ/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-RfkWaV/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-q8mEaa/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-YGFV9Z/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-Xc1xWr/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-3sPzlN/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-ohCIwn/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-O35Q1d/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-If1EpC/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-client-8SaEbI/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-runtime-WDzo2h/data/community-portal.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-YRn3cC/.config/nanoclaw/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-WdXdLZ/.config/nanoclaw/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-device-key-0mgoEP/.config/nanoclaw/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-home-e90nxu/.config/nanoclaw/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"ENOENT: no such file or directory, open '/tmp/nc-portal-home-AC5DYI/.config/nanoclaw/device-key.json'"},"ENOENT"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-Vgqgp7/data/test.lock.8827037f-14c7-4a5d-8413-0caf3258cf08.tmp' -> '/tmp/nc-lock-Vgqgp7/data/test.lock'"},"EEXIST"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-VPGwj9/data/test.lock.9755ba9d-f422-4c0b-88d7-611c9e024419.tmp' -> '/tmp/nc-lock-VPGwj9/data/test.lock'"},"EEXIST"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-uGEEqm/data/test.lock.f5d9e017-b7b2-4b24-bef8-4dc04a000b2a.tmp' -> '/tmp/nc-lock-uGEEqm/data/test.lock'"},"EEXIST"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-UhYbZf/data/test.lock.0436b221-46eb-4454-96b4-1e23ed0a1889.tmp' -> '/tmp/nc-lock-UhYbZf/data/test.lock'"},"EEXIST"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-lock-UhYbZf/data/test.lock.b10f5cae-cd34-4d7a-890a-d8c924d1513a.tmp' -> '/tmp/nc-lock-UhYbZf/data/test.lock'"},"EEXIST"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-portal-client-Xc1xWr/data/community-portal.json.lock.e4603389-1bd2-4c3a-8c0f-4832eed44e33.tmp' -> '/tmp/nc-portal-client-Xc1xWr/data/community-portal.json.lock'"},"EEXIST"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#isErrno","args":[{"$":"Error","v":"EEXIST: file already exists, link '/tmp/nc-portal-client-Xc1xWr/data/community-portal.json.lock.5c970a99-3931-4367-9264-0e9606085e52.tmp' -> '/tmp/nc-portal-client-Xc1xWr/data/community-portal.json.lock'"},"EEXIST"],"out":{"ok":false}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["boom","boom",500],"out":{"ok":{"$":"Error","v":"boom"}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["Sign in again.","invalid_token",401],"out":{"ok":{"$":"Error","v":"Sign in again."}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["perk_not_enabled","perk_not_enabled",403],"out":{"ok":{"$":"Error","v":"perk_not_enabled"}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["installation_revoked","installation_revoked",401],"out":{"ok":{"$":"Error","v":"installation_revoked"}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["This setup belongs to another device.","wrong_account",403],"out":{"ok":{"$":"Error","v":"This setup belongs to another device."}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["device key file has an unexpected shape","device_key_unreadable"],"out":{"ok":{"$":"Error","v":"device key file has an unexpected shape"}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["This machine is not signed in to NanoClaw.","installation_required"],"out":{"ok":{"$":"Error","v":"This machine is not signed in to NanoClaw."}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["The cell returned an unexpected socket address.","invalid_cell_url"],"out":{"ok":{"$":"Error","v":"The cell returned an unexpected socket address."}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["This checkout has not been set up with the portal.","installation_required"],"out":{"ok":{"$":"Error","v":"This checkout has not been set up with the portal."}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["This machine has no device key. Run the portal setup step.","device_key_required"],"out":{"ok":{"$":"Error","v":"This machine has no device key. Run the portal setup step."}}}
+{"fn":"src/community-portal/errors.ts#portalError","args":["Another setup or receiver owns this installation journal. Retry after it finishes.","journal_busy"],"out":{"ok":{"$":"Error","v":"Another setup or receiver owns this installation journal. Retry after it finishes."}}}

@@ -1,0 +1,15 @@
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":[""],"out":{"ok":""}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["__label__"],"out":{"ok":"_label_"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["a * b *c*"],"out":{"ok":"a  b c"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["  - nested"],"out":{"ok":"  • nested"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["- one\n- two"],"out":{"ok":"• one\n• two"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["**Host path**"],"out":{"ok":"*Host path*"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["a *b* c _d_ e"],"out":{"ok":"a *b* c _d_ e"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["```\n---\n```"],"out":{"ok":"```\n---\n```"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["see [docs here"],"out":{"ok":"see docs here"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["```\nfoo_bar **baz**\n```"],"out":{"ok":"```\nfoo_bar **baz**\n```"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["file_name has _one italic_"],"out":{"ok":"filename has one italic"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["before\n---\n***\n___\nafter"],"out":{"ok":"before\n⎯⎯⎯\n⎯⎯⎯\n⎯⎯⎯\nafter"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["see [docs](https://example.com) for more"],"out":{"ok":"see [docs](https://example.com) for more"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["see `file_name.py` and `**not bold**` here"],"out":{"ok":"see `file_name.py` and `**not bold**` here"}}
+{"fn":"src/channels/telegram-markdown-sanitize.ts#sanitizeTelegramLegacyMarkdown","args":["Sure! What do you want to mount, and where should it appear inside the container?\n\n- **Host path** (on your machine): e.g. `~/projects/webapp`\n- **Container path**: e.g. `workspace/webapp`\n- **Read-only or read-write?**"],"out":{"ok":"Sure! What do you want to mount, and where should it appear inside the container?\n\n• *Host path* (on your machine): e.g. `~/projects/webapp`\n• *Container path*: e.g. `workspace/webapp`\n• *Read-only or read-write?*"}}

@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { decode, difference, encode } from '../lib/codec.mjs';
+import { loadConfig } from '../lib/config.mjs';
+import { mutate, random } from '../lib/fuzz.mjs';
+import { gate, loadLedger, moduleState } from '../lib/gate.mjs';
+import { instrument } from '../lib/instrument.mjs';
+import { packet } from '../lib/packet.mjs';
+import { components, plan } from '../lib/plan.mjs';
+import { buildCases, saveCases } from '../lib/record.mjs';
+import { expand } from '../lib/rust-index.mjs';
+import { scan } from '../lib/scan.mjs';
+import { globToRegExp } from '../lib/util.mjs';
+import { recordScenarios } from '../lib/verify.mjs';
+
+const fixture = fileURLToPath(new URL('./fixture', import.meta.url));
+const ts = createRequire(import.meta.url)('typescript');
+const dirs = [];
+after(() => dirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
+/** The port is a Node script here: the harness only sees the probe protocol, so no compiler is needed. */
+const PROBE = `
+import fs from 'node:fs';
+const ported = {
+  'src/text.js#shorten': ([text, limit]) => {
+    if (limit < 1) throw new Error('bad limit ' + limit);
+    return text.length > limit ? text.slice(0, limit) + '…' : text;
+  },
+  'src/text.js#join': ([parts]) => parts.join(', '),
+  'src/text.js#stamp': (args, now) => new Date(now).toISOString(),
+  'src/text.js#save': ([file, text]) => { fs.writeFileSync(file, text.slice(0, 5) + '…'); return { $: 'undefined' }; },
+};
+if (process.argv.includes('--list')) console.log(Object.keys(ported).join('\\n'));
+else for (const line of fs.readFileSync(0, 'utf8').split('\\n').filter(Boolean)) {
+  const { id, clock, steps } = JSON.parse(line);
+  const results = steps.map((s) => { try { return { ok: ported[s.call](s.args ?? [], clock) }; } catch (e) { return { err: e.message }; } });
+  console.log(JSON.stringify({ id, results }));
+}
+`;
+const PORT = `/// ts: src/shared.js#SEPARATOR
+const SEPARATOR: &str = ", ";
+/// ts: src/text.js#{shorten,join}
+fn shorten() {}
+/// ts: src/text.js#stamp
+/// ts: src/text.js#save
+fn save(file: &Path) {
+}
+`;
+
+function project() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rustport-test-'));
+  dirs.push(dir);
+  fs.cpSync(fixture, dir, { recursive: true });
+  fs.symlinkSync(path.dirname(path.dirname(createRequire(import.meta.url).resolve('typescript/package.json'))), path.join(dir, 'node_modules'));
+  fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
+  fs.mkdirSync(path.join(dir, 'port'));
+  fs.writeFileSync(path.join(dir, 'port/lib.rs'), PORT);
+  fs.writeFileSync(path.join(dir, 'probe.mjs'), PROBE);
+  const config = loadConfig(dir);
+  return { dir, config, inventory: scan(config) };
+}
+const calls = [
+  { fn: 'src/text.js#shorten', args: ['hello', 3] },
+  { fn: 'src/text.js#shorten', args: ['hi', 0] },
+  { fn: 'src/text.js#join', args: [['a', 'b']] },
+  { fn: 'src/text.js#stamp', args: [] },
+  { fn: 'src/text.js#save', args: ['/etc/should-never-run', 'x'] },
+];
+const saveScenario = {
+  steps: [{ call: 'src/text.js#save', args: ['out.txt', 'a long text'] }],
+  observe: { files: ['*.txt'] },
+};
+
+test('values survive the trip between languages', () => {
+  const value = { a: [undefined, NaN, -0, 10n], d: new Date(5), m: new Map([[1, new Set(['x'])]]), b: new Uint8Array([255]), $: 'x' };
+  assert.deepEqual(encode(decode(encode(value))), encode(value));
+  assert.throws(() => encode({ f: () => {} }));
+  assert.equal(difference({ a: [1, 2] }, { a: [1, 2] }), null);
+  assert.match(difference({ a: null }, {}), /\$\.a: original null, Rust missing/);
+});
+
+test('instrumented code records calls and keeps line numbers', () => {
+  const source = 'export function a(x) { return x }\nexport const b = (x) => a(x) + 1;\nfunction c() {}\nexport { c } // end';
+  const out = instrument(ts, source, 'm.js', 'm.js');
+  assert.deepEqual(out.split('\n').length - 2, source.split('\n').length);
+  assert.match(out, /export const b = \(globalThis/);
+  assert.match(out, /;c = /);
+  assert.equal(instrument(ts, 'export const x = 1;', 'm.js', 'm.js'), null);
+});
+
+test('effects decide what may be replayed', () => {
+  const { inventory } = project();
+  const by = Object.fromEntries(inventory.modules['src/text.js'].exports.map((e) => [e.name, e]));
+  assert.deepEqual([by.shorten.replayable, by.join.replayable, by.stamp.replayable, by.save.replayable], [true, true, true, false]);
+  assert.deepEqual(by.save.effects, ['fs']);
+});
+
+test('slices put dependencies first and keep cycles whole', () => {
+  const edges = { a: ['b'], b: ['c'], c: ['b'], d: [] };
+  assert.deepEqual(components(Object.keys(edges), (id) => edges[id]), [['b', 'c'], ['a'], ['d']]);
+  const { config, inventory } = project();
+  assert.deepEqual(plan(config, inventory).slices.map((s) => s.modules), [['src/shared.js'], ['src/text.js']]);
+});
+
+test('a slice passes only with a faithful port, and goes stale when the original changes', async () => {
+  const { dir, config, inventory } = project();
+  const { cases } = await buildCases(config, inventory, calls);
+  assert.equal(cases.length, 4, 'the function that writes files is not replayed');
+  saveCases(config, inventory, cases);
+  const ids = Object.keys(inventory.modules);
+
+  let verdict = await gate(config, inventory, ids);
+  assert.deepEqual(verdict.problems.map((p) => p.split('.')[0]), ['No evidence for src/text'], verdict.problems.join('\n'));
+
+  fs.mkdirSync(config.file('scenarios'), { recursive: true });
+  fs.writeFileSync(config.file('scenarios/save.json'), JSON.stringify(saveScenario));
+  await recordScenarios(config, [{ name: 'save', ...saveScenario }], () => {});
+  verdict = await gate(config, inventory, ids);
+  assert.deepEqual(verdict.problems, []);
+  assert.equal(verdict.evidence['src/text.js'].save, 'scenario');
+
+  fs.writeFileSync(path.join(dir, 'probe.mjs'), PROBE.replace("+ '…' : text", "+ '...' : text").replace("text.slice(0, 5) + '…'", 'text'));
+  verdict = await gate(config, inventory, ids);
+  assert.match(verdict.problems.join('\n'), /1 differences in src\/text.js#shorten/);
+  assert.match(verdict.problems.join('\n'), /Scenario save: files.out.txt/);
+
+  fs.appendFileSync(path.join(dir, 'src/text.js'), '\n// changed\n');
+  assert.equal(moduleState(loadLedger(config), scan(config).modules['src/text.js']), 'stale');
+});
+
+test('missing exports, unknown markers and stubs are refused', async () => {
+  const { dir, config, inventory } = project();
+  fs.writeFileSync(path.join(dir, 'port/lib.rs'), '/// ts: src/text.js#{shorten,gone}\nfn shorten() { todo!() }\n');
+  const { problems } = await gate(config, inventory, ['src/text.js']);
+  const text = problems.join('\n');
+  assert.match(text, /names src\/text.js#gone/);
+  assert.match(text, /Not ported: src\/text.js#join/);
+  assert.match(text, /Stub left in port\/lib.rs:2/);
+});
+
+test('a work order carries the source, the evidence needed and ported signatures', () => {
+  const { config, inventory } = project();
+  const text = packet(config, inventory, { id: 's002', modules: ['src/text.js'] });
+  assert.match(text, /`src\/text.js#save` \| function \| scenario or marked test/);
+  assert.match(text, /src\/shared.js#SEPARATOR` in port\/lib.rs:1: `const SEPARATOR: &str = ", "`/);
+  assert.match(text, /export function shorten/);
+});
+
+test('small helpers', () => {
+  assert.deepEqual(expand('a.ts#{x, y}, b.ts#z'), ['a.ts#x', 'a.ts#y', 'b.ts#z']);
+  assert.ok(globToRegExp('src/**/*.ts').test('src/a.ts') && globToRegExp('**/*.test.ts').test('a/b.test.ts'));
+  assert.ok(!globToRegExp('src/*.ts').test('src/a/b.ts'));
+  const a = random(7);
+  const b = random(7);
+  for (let i = 0; i < 50; i++) assert.deepEqual(mutate({ a: 'xy', b: [1] }, a), mutate({ a: 'xy', b: [1] }, b));
+});

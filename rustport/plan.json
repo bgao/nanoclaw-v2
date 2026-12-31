@@ -1,0 +1,852 @@
+{
+  "slices": [
+    {
+      "id": "s001",
+      "depth": 0,
+      "code": 612,
+      "modules": [
+        "container/agent-runner/src/browser-trust.ts",
+        "container/agent-runner/src/config.ts",
+        "container/agent-runner/src/harness-tag-strip.ts",
+        "container/agent-runner/src/heartbeat.ts",
+        "container/agent-runner/src/plugin-mcp.ts",
+        "container/agent-runner/src/timezone.ts",
+        "container/agent-runner/src/mailbox/index.ts",
+        "container/agent-runner/src/mailbox/types.ts",
+        "container/agent-runner/src/mailbox/sqlite/connection.ts"
+      ]
+    },
+    {
+      "id": "s002",
+      "depth": 0,
+      "code": 580,
+      "modules": [
+        "container/agent-runner/src/mcp-tools/card-parts.ts",
+        "container/agent-runner/src/mcp-tools/types.ts",
+        "container/agent-runner/src/memory/context-files.ts",
+        "container/agent-runner/src/memory/scaffold.ts",
+        "container/agent-runner/src/provider-contracts/registry.ts",
+        "container/agent-runner/src/providers/claude-refusal.ts",
+        "container/agent-runner/src/providers/cwd-shim.ts",
+        "container/agent-runner/src/providers/provider-registry.ts",
+        "container/agent-runner/src/providers/types.ts",
+        "container/agent-runner/src/test-utils/run-bun.ts"
+      ]
+    },
+    {
+      "id": "s003",
+      "depth": 0,
+      "code": 653,
+      "modules": [
+        "src/attachment-naming.ts",
+        "src/attachment-safety.ts",
+        "src/card-text.ts",
+        "src/concurrency.ts",
+        "src/container-runtime.ts",
+        "src/gateway-approval-summary.ts",
+        "src/gateway-availability.ts",
+        "src/gateway-session-lifecycle.ts",
+        "src/install-slug.ts",
+        "src/log.ts",
+        "src/platform-id.ts",
+        "src/reconcile.ts",
+        "src/slash-command.ts",
+        "src/timezone.ts",
+        "src/types.ts",
+        "src/workspace-contract.ts"
+      ]
+    },
+    {
+      "id": "s004",
+      "depth": 0,
+      "code": 624,
+      "modules": [
+        "src/channels/adapter.ts",
+        "src/channels/ask-question.ts",
+        "src/channels/card-parts.ts",
+        "src/channels/telegram-markdown-sanitize.ts",
+        "src/cli/args.ts",
+        "src/cli/format-tasks.ts",
+        "src/cli/frame.ts",
+        "src/cli/help-render.ts",
+        "src/cli/parse-argv.ts"
+      ]
+    },
+    {
+      "id": "s005",
+      "depth": 0,
+      "code": 687,
+      "modules": [
+        "src/cli/stdin-json.ts",
+        "src/cli/transport.ts",
+        "src/community-portal/errors.ts",
+        "src/community-portal/mux.ts",
+        "src/db/driver-registry.ts",
+        "src/db/driver.ts",
+        "src/db/errors.ts",
+        "src/db/schema.ts",
+        "src/db/drivers/shared.ts",
+        "src/db/migrations/001-initial.ts",
+        "src/db/migrations/002-chat-sdk-state.ts",
+        "src/db/migrations/008-dropped-messages.ts",
+        "src/db/migrations/009-drop-pending-credentials.ts",
+        "src/db/migrations/011-pending-sender-approvals.ts",
+        "src/db/migrations/012-channel-registration.ts",
+        "src/db/migrations/013-approval-render-metadata.ts"
+      ]
+    },
+    {
+      "id": "s006",
+      "depth": 0,
+      "code": 620,
+      "modules": [
+        "src/db/migrations/014-container-configs.ts",
+        "src/db/migrations/015-cli-scope.ts",
+        "src/db/migrations/016-messaging-group-instance.ts",
+        "src/db/migrations/017-agent-message-policies.ts",
+        "src/db/migrations/018-approvals-approver-user-id.ts",
+        "src/db/migrations/019-wiring-threads.ts",
+        "src/db/migrations/020-container-config-timezone.ts",
+        "src/db/migrations/021-approval-question.ts",
+        "src/db/migrations/022-messaging-group-detached.ts",
+        "src/db/migrations/023-approvals-instance.ts",
+        "src/db/migrations/024-host-coordination.ts",
+        "src/db/migrations/025-container-config-speed.ts",
+        "src/db/migrations/026-pending-question-body.ts",
+        "src/db/migrations/027-container-env-vars.ts",
+        "src/db/migrations/module-agent-to-agent-destinations.ts",
+        "src/db/migrations/module-approvals-pending-approvals.ts",
+        "src/db/migrations/module-approvals-title-options.ts",
+        "src/drivers/cli.ts",
+        "src/drivers/driver-registry.ts",
+        "src/drivers/installed.ts",
+        "src/drivers/json-stream.ts",
+        "src/drivers/session-events.ts"
+      ]
+    },
+    {
+      "id": "s007",
+      "depth": 0,
+      "code": 555,
+      "modules": [
+        "src/drivers/types.ts",
+        "src/gateway-providers/gateway-provider-registry.ts",
+        "src/gateway-providers/onecli-chatgpt-stub.ts",
+        "src/gateway-providers/onecli-files.ts"
+      ]
+    },
+    {
+      "id": "s008",
+      "depth": 0,
+      "code": 280,
+      "modules": [
+        "src/gateway-providers/onecli-provider-credentials.ts",
+        "src/guard/guard-actions.ts",
+        "src/guard/types.ts",
+        "src/mailbox/index.ts"
+      ]
+    },
+    {
+      "id": "s009",
+      "depth": 0,
+      "code": 592,
+      "modules": [
+        "src/mailbox/model.ts"
+      ]
+    },
+    {
+      "id": "s010",
+      "depth": 0,
+      "code": 654,
+      "modules": [
+        "src/mailbox/types.ts",
+        "src/mailbox/sqlite/schema.ts",
+        "src/modules/cross-session-context/config.ts",
+        "src/modules/cross-session-context/parallel.ts",
+        "src/modules/scheduling/cron.ts",
+        "src/provider-contracts/file-transformers.ts",
+        "src/providers/provider-container-registry.ts",
+        "src/providers/provider-name.ts",
+        "src/templates/manifest.ts",
+        "src/templates/plugin-dir.ts"
+      ]
+    },
+    {
+      "id": "s011",
+      "depth": 0,
+      "code": 71,
+      "modules": [
+        "src/templates/skills.ts",
+        "src/test-utils/free-port.ts"
+      ]
+    },
+    {
+      "id": "s012",
+      "depth": 1,
+      "code": 677,
+      "modules": [
+        "container/agent-runner/src/destinations.ts",
+        "container/agent-runner/src/db/container-state.ts",
+        "container/agent-runner/src/db/messages-in.ts",
+        "container/agent-runner/src/db/messages-out.ts",
+        "container/agent-runner/src/db/session-routing.ts",
+        "container/agent-runner/src/db/session-state.ts",
+        "container/agent-runner/src/mailbox/sqlite/operations.ts"
+      ]
+    },
+    {
+      "id": "s013",
+      "depth": 1,
+      "code": 476,
+      "modules": [
+        "container/agent-runner/src/memory/context.ts",
+        "container/agent-runner/src/memory/upkeep.ts",
+        "container/agent-runner/src/provider-contracts/exchange-archive.ts",
+        "container/agent-runner/src/provider-contracts/mock.ts",
+        "container/agent-runner/src/provider-contracts/verifier.ts",
+        "container/agent-runner/src/providers/claude-config.ts"
+      ]
+    },
+    {
+      "id": "s014",
+      "depth": 1,
+      "code": 551,
+      "modules": [
+        "container/agent-runner/src/providers/claude-history.ts",
+        "container/agent-runner/src/providers/mock.ts",
+        "container/agent-runner/src/scheduling/task-script.ts"
+      ]
+    },
+    {
+      "id": "s015",
+      "depth": 1,
+      "code": 644,
+      "modules": [
+        "src/anchored-dir.ts",
+        "src/env.ts",
+        "src/gateway-approval-presentation.ts",
+        "src/group-persona.ts",
+        "src/host-lifecycle.ts",
+        "src/reconcile-feeds.ts",
+        "src/reconcile-queue.ts",
+        "src/response-registry.ts"
+      ]
+    },
+    {
+      "id": "s016",
+      "depth": 1,
+      "code": 434,
+      "modules": [
+        "src/channels/channel-registry.ts",
+        "src/cli/transport-errors.ts",
+        "src/community-portal/device-key.ts",
+        "src/community-portal/install-identity.ts"
+      ]
+    },
+    {
+      "id": "s017",
+      "depth": 1,
+      "code": 659,
+      "modules": [
+        "src/community-portal/link.ts",
+        "src/community-portal/private-file.ts",
+        "src/community-portal/process-lock.ts",
+        "src/db/drivers/sqlite.ts",
+        "src/db/migrations/010-engage-modes.ts"
+      ]
+    },
+    {
+      "id": "s018",
+      "depth": 1,
+      "code": 757,
+      "modules": [
+        "src/drivers/docker-driver.ts"
+      ]
+    },
+    {
+      "id": "s019",
+      "depth": 1,
+      "code": 287,
+      "modules": [
+        "src/mailbox/sqlite/session-db.ts",
+        "src/modules/cross-session-context/prune.ts",
+        "src/modules/scheduling/task-content.ts"
+      ]
+    },
+    {
+      "id": "s020",
+      "depth": 1,
+      "code": 439,
+      "modules": [
+        "src/provider-contracts/registry.ts"
+      ]
+    },
+    {
+      "id": "s021",
+      "depth": 2,
+      "code": 514,
+      "modules": [
+        "container/agent-runner/src/compact-instructions.ts",
+        "container/agent-runner/src/db/index.ts",
+        "container/agent-runner/src/mailbox/sqlite/index.ts",
+        "container/agent-runner/src/mcp-tools/server.ts",
+        "container/agent-runner/src/memory/session-hook.ts",
+        "container/agent-runner/src/provider-contracts/claude.ts"
+      ]
+    },
+    {
+      "id": "s022",
+      "depth": 2,
+      "code": 455,
+      "modules": [
+        "container/agent-runner/src/providers/claude.ts"
+      ]
+    },
+    {
+      "id": "s023",
+      "depth": 2,
+      "code": 683,
+      "modules": [
+        "src/config.ts",
+        "src/gateway-read-policy.ts",
+        "src/migrate-claude-memory-settings.ts",
+        "src/channels/channel-defaults.ts",
+        "src/community-portal/device-client.ts"
+      ]
+    },
+    {
+      "id": "s024",
+      "depth": 2,
+      "code": 372,
+      "modules": [
+        "src/db/compose.ts",
+        "src/db/migrations/index.ts",
+        "src/mailbox/sqlite/tasks.ts",
+        "src/providers/claude.ts"
+      ]
+    },
+    {
+      "id": "s025",
+      "depth": 3,
+      "code": 689,
+      "modules": [
+        "container/agent-runner/src/mailbox/compose.ts",
+        "container/agent-runner/src/mcp-tools/agents.ts",
+        "container/agent-runner/src/mcp-tools/core.ts",
+        "container/agent-runner/src/mcp-tools/interactive.ts",
+        "container/agent-runner/src/mcp-tools/self-mod.ts",
+        "container/agent-runner/src/memory/hook.ts",
+        "container/agent-runner/src/provider-contracts/index.ts"
+      ]
+    },
+    {
+      "id": "s026",
+      "depth": 3,
+      "code": 60,
+      "modules": [
+        "container/agent-runner/src/provider-contracts/realize.ts",
+        "container/agent-runner/src/providers/index.ts"
+      ]
+    },
+    {
+      "id": "s027",
+      "depth": 3,
+      "code": 581,
+      "modules": [
+        "src/circuit-breaker.ts",
+        "src/egress-lockdown.ts",
+        "src/group-skills.ts",
+        "src/upgrade-state.ts",
+        "src/webhook-server.ts"
+      ]
+    },
+    {
+      "id": "s028",
+      "depth": 3,
+      "code": 589,
+      "modules": [
+        "src/channels/cli.ts",
+        "src/channels/telegram-pairing.ts",
+        "src/cli/format.ts",
+        "src/cli/socket-client.ts"
+      ]
+    },
+    {
+      "id": "s029",
+      "depth": 3,
+      "code": 380,
+      "modules": [
+        "src/community-portal/setup-client.ts",
+        "src/community-portal/slack-job.ts",
+        "src/db/connection.ts"
+      ]
+    },
+    {
+      "id": "s030",
+      "depth": 3,
+      "code": 437,
+      "modules": [
+        "src/gateway-providers/onecli.ts",
+        "src/mailbox/sqlite/paths.ts",
+        "src/providers/index.ts",
+        "src/templates/local-dir.ts"
+      ]
+    },
+    {
+      "id": "s031",
+      "depth": 4,
+      "code": 431,
+      "modules": [
+        "container/agent-runner/src/formatter.ts",
+        "container/agent-runner/src/upload-trace.ts",
+        "container/agent-runner/src/modules/index.ts",
+        "container/agent-runner/src/provider-contracts/names.ts",
+        "container/agent-runner/src/providers/factory.ts"
+      ]
+    },
+    {
+      "id": "s032",
+      "depth": 4,
+      "code": 691,
+      "modules": [
+        "src/state-sqlite.ts",
+        "src/cli/client.ts",
+        "src/community-portal/index.ts",
+        "src/db/agent-groups.ts",
+        "src/db/container-configs.ts",
+        "src/db/coordination.ts",
+        "src/db/dropped-messages.ts"
+      ]
+    },
+    {
+      "id": "s033",
+      "depth": 4,
+      "code": 304,
+      "modules": [
+        "src/db/sessions.ts",
+        "src/gateway-providers/installed.ts"
+      ]
+    },
+    {
+      "id": "s034",
+      "depth": 4,
+      "code": 614,
+      "modules": [
+        "src/mailbox/sqlite/index.ts",
+        "src/modules/agent-to-agent/db/agent-message-policies.ts",
+        "src/modules/permissions/db/pending-channel-approvals.ts"
+      ]
+    },
+    {
+      "id": "s035",
+      "depth": 4,
+      "code": 215,
+      "modules": [
+        "src/modules/permissions/db/pending-sender-approvals.ts",
+        "src/modules/permissions/db/user-dms.ts",
+        "src/modules/permissions/db/user-roles.ts",
+        "src/modules/permissions/db/users.ts"
+      ]
+    },
+    {
+      "id": "s036",
+      "depth": 5,
+      "code": 923,
+      "modules": [
+        "container/agent-runner/src/poll-loop.ts"
+      ]
+    },
+    {
+      "id": "s037",
+      "depth": 5,
+      "code": 260,
+      "modules": [
+        "container/agent-runner/src/cli/ncl.ts",
+        "container/agent-runner/src/mcp-tools/index.ts",
+        "container/agent-runner/src/provider-contracts/testing/conformance.ts"
+      ]
+    },
+    {
+      "id": "s038",
+      "depth": 5,
+      "code": 698,
+      "modules": [
+        "src/backfill-container-configs.ts",
+        "src/container-config.ts",
+        "src/group-folder.ts",
+        "src/host-instance.ts",
+        "src/channels/question-render-registry.ts",
+        "src/gateway-providers/index.ts",
+        "src/guard/guard.ts",
+        "src/mailbox/compose.ts",
+        "src/modules/agent-to-agent/db/agent-destinations.ts"
+      ]
+    },
+    {
+      "id": "s039",
+      "depth": 5,
+      "code": 265,
+      "modules": [
+        "src/modules/community-portal/runtime.ts",
+        "src/modules/permissions/db/agent-group-members.ts"
+      ]
+    },
+    {
+      "id": "s040",
+      "depth": 6,
+      "code": 92,
+      "modules": [
+        "container/agent-runner/src/index.ts"
+      ]
+    },
+    {
+      "id": "s041",
+      "depth": 6,
+      "code": 227,
+      "modules": [
+        "src/gateway-connections.ts",
+        "src/project-doc-compose.ts"
+      ]
+    },
+    {
+      "id": "s042",
+      "depth": 6,
+      "code": 1163,
+      "modules": [
+        "src/channels/chat-sdk-bridge.ts"
+      ]
+    },
+    {
+      "id": "s043",
+      "depth": 6,
+      "code": 332,
+      "modules": [
+        "src/db/messaging-groups.ts",
+        "src/guard/index.ts",
+        "src/modules/community-portal/index.ts",
+        "src/modules/permissions/access.ts",
+        "src/modules/scheduling/run-log.ts"
+      ]
+    },
+    {
+      "id": "s044",
+      "depth": 7,
+      "code": 454,
+      "modules": [
+        "src/delivery-guard.ts",
+        "src/session-manager.ts"
+      ]
+    },
+    {
+      "id": "s045",
+      "depth": 7,
+      "code": 695,
+      "modules": [
+        "src/channels/telegram.ts",
+        "src/cli/guard.ts",
+        "src/cli/registry.ts",
+        "src/db/index.ts",
+        "src/modules/agent-to-agent/guard.ts",
+        "src/modules/permissions/guard.ts"
+      ],
+      "cycles": [
+        [
+          "src/cli/guard.ts",
+          "src/cli/registry.ts"
+        ]
+      ]
+    },
+    {
+      "id": "s046",
+      "depth": 7,
+      "code": 624,
+      "modules": [
+        "src/modules/permissions/user-dm.ts",
+        "src/modules/scheduling/recurrence.ts",
+        "src/provider-contracts/claude.ts",
+        "src/provider-contracts/realize.ts"
+      ]
+    },
+    {
+      "id": "s047",
+      "depth": 8,
+      "code": 508,
+      "modules": [
+        "src/group-init.ts",
+        "src/liveness.ts",
+        "src/channels/index.ts",
+        "src/cli/crud.ts",
+        "src/cli/commands/status.ts",
+        "src/modules/agent-to-agent/write-destinations.ts"
+      ]
+    },
+    {
+      "id": "s048",
+      "depth": 8,
+      "code": 588,
+      "modules": [
+        "src/modules/cross-session-context/fan.ts",
+        "src/modules/cross-session-context/history.ts",
+        "src/modules/scheduling/create.ts",
+        "src/modules/typing/index.ts",
+        "src/provider-contracts/index.ts"
+      ]
+    },
+    {
+      "id": "s049",
+      "depth": 9,
+      "code": 614,
+      "modules": [
+        "src/command-gate.ts",
+        "src/cli/commands/help.ts",
+        "src/cli/resources/approvals.ts",
+        "src/cli/resources/destinations.ts",
+        "src/cli/resources/dropped-messages.ts",
+        "src/cli/resources/members.ts",
+        "src/cli/resources/policies.ts",
+        "src/cli/resources/roles.ts",
+        "src/cli/resources/user-dms.ts",
+        "src/cli/resources/users.ts"
+      ]
+    },
+    {
+      "id": "s050",
+      "depth": 9,
+      "code": 355,
+      "modules": [
+        "src/drivers/index.ts",
+        "src/modules/cross-session-context/backfill.ts",
+        "src/templates/tasks.ts"
+      ]
+    },
+    {
+      "id": "s051",
+      "depth": 10,
+      "code": 636,
+      "modules": [
+        "src/cli/resources/wirings.ts",
+        "src/modules/cross-session-context/index.ts",
+        "src/modules/mount-security/index.ts",
+        "src/modules/self-mod/guard.ts",
+        "src/templates/extension.ts"
+      ]
+    },
+    {
+      "id": "s052",
+      "depth": 11,
+      "code": 1279,
+      "modules": [
+        "src/container-runner.ts"
+      ]
+    },
+    {
+      "id": "s053",
+      "depth": 11,
+      "code": 650,
+      "modules": [
+        "src/delivery.ts"
+      ]
+    },
+    {
+      "id": "s054",
+      "depth": 11,
+      "code": 233,
+      "modules": [
+        "src/wake-context.ts",
+        "src/cli/resources/sessions.ts"
+      ]
+    },
+    {
+      "id": "s055",
+      "depth": 12,
+      "code": 666,
+      "modules": [
+        "src/request-wake.ts",
+        "src/cli/resources/tasks.ts"
+      ]
+    },
+    {
+      "id": "s056",
+      "depth": 13,
+      "code": 312,
+      "modules": [
+        "src/container-restart.ts",
+        "src/reconcile-session.ts"
+      ]
+    },
+    {
+      "id": "s057",
+      "depth": 13,
+      "code": 698,
+      "modules": [
+        "src/router.ts",
+        "src/modules/approvals/primitive.ts"
+      ]
+    },
+    {
+      "id": "s058",
+      "depth": 13,
+      "code": 62,
+      "modules": [
+        "src/modules/interactive/index.ts"
+      ]
+    },
+    {
+      "id": "s059",
+      "depth": 14,
+      "code": 453,
+      "modules": [
+        "src/host-sweep.ts",
+        "src/cli/resources/messaging-groups.ts",
+        "src/modules/approvals/finalize.ts"
+      ]
+    },
+    {
+      "id": "s060",
+      "depth": 14,
+      "code": 329,
+      "modules": [
+        "src/modules/permissions/channel-approval.ts"
+      ]
+    },
+    {
+      "id": "s061",
+      "depth": 15,
+      "code": 343,
+      "modules": [
+        "src/modules/approvals/reason-capture.ts",
+        "src/modules/permissions/sender-approval.ts"
+      ]
+    },
+    {
+      "id": "s062",
+      "depth": 16,
+      "code": 106,
+      "modules": [
+        "src/modules/approvals/response-handler.ts"
+      ]
+    },
+    {
+      "id": "s063",
+      "depth": 16,
+      "code": 626,
+      "modules": [
+        "src/modules/permissions/index.ts"
+      ]
+    },
+    {
+      "id": "s064",
+      "depth": 17,
+      "code": 819,
+      "modules": [
+        "src/gateway-approval-coordinator.ts"
+      ]
+    },
+    {
+      "id": "s065",
+      "depth": 17,
+      "code": 6,
+      "modules": [
+        "src/modules/approvals/index.ts"
+      ]
+    },
+    {
+      "id": "s066",
+      "depth": 18,
+      "code": 677,
+      "modules": [
+        "src/cli/dispatch.ts",
+        "src/modules/agent-to-agent/agent-route.ts",
+        "src/modules/self-mod/apply.ts"
+      ]
+    },
+    {
+      "id": "s067",
+      "depth": 18,
+      "code": 188,
+      "modules": [
+        "src/modules/self-mod/request.ts"
+      ]
+    },
+    {
+      "id": "s068",
+      "depth": 19,
+      "code": 359,
+      "modules": [
+        "src/cli/delivery-action.ts",
+        "src/cli/socket-server.ts",
+        "src/modules/agent-to-agent/message-gate.ts",
+        "src/modules/self-mod/index.ts",
+        "src/templates/mcp.ts"
+      ]
+    },
+    {
+      "id": "s069",
+      "depth": 20,
+      "code": 60,
+      "modules": [
+        "src/templates/parse.ts"
+      ]
+    },
+    {
+      "id": "s070",
+      "depth": 21,
+      "code": 283,
+      "modules": [
+        "src/templates/create-agent.ts",
+        "src/templates/library.ts"
+      ]
+    },
+    {
+      "id": "s071",
+      "depth": 22,
+      "code": 294,
+      "modules": [
+        "src/cli/resources/templates.ts",
+        "src/modules/agent-to-agent/create-agent.ts"
+      ]
+    },
+    {
+      "id": "s072",
+      "depth": 22,
+      "code": 438,
+      "modules": [
+        "src/templates/restamp.ts"
+      ]
+    },
+    {
+      "id": "s073",
+      "depth": 23,
+      "code": 664,
+      "modules": [
+        "src/cli/resources/groups.ts",
+        "src/modules/agent-to-agent/index.ts"
+      ]
+    },
+    {
+      "id": "s074",
+      "depth": 24,
+      "code": 21,
+      "modules": [
+        "src/cli/resources/index.ts",
+        "src/modules/index.ts"
+      ]
+    },
+    {
+      "id": "s075",
+      "depth": 25,
+      "code": 4,
+      "modules": [
+        "src/cli/commands/index.ts"
+      ]
+    },
+    {
+      "id": "s076",
+      "depth": 26,
+      "code": 158,
+      "modules": [
+        "src/index.ts"
+      ]
+    }
+  ]
+}

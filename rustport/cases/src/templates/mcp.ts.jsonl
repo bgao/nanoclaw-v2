@@ -1,0 +1,10 @@
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{}],"out":{"ok":[]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":[],"env":{},"cwd":"${PLUGIN_DATA}/"}}],"out":{"ok":[""]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":[],"env":{},"cwd":"${PLUGIN_DATA}/."}}],"out":{"ok":["."]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":[],"env":{},"cwd":"${PLUGIN_DATA}/state"}}],"out":{"ok":["state"]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":[],"env":{},"cwd":"${PLUGIN_DATA}/state/work"}}],"out":{"ok":["state/work"]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":[],"env":{},"cwd":"${PLUGIN_DATA}/state/./work"}}],"out":{"ok":["state/./work"]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"docs":{"type":"http","url":"https://mcp.example.com/mcp"}}],"out":{"ok":[]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":["-y","@hubspot/mcp-server"],"env":{}},"docs":{"type":"http","url":"https://mcp.example.com/mcp"}}],"out":{"ok":[]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":["-y","@hubspot/mcp-server@2"],"env":{}},"search":{"type":"http","url":"https://search.example.com/mcp"}}],"out":{"ok":[]}}
+{"fn":"src/templates/mcp.ts#pluginDataCwdSubpaths","args":[{"hubspot":{"command":"npx","args":["-y","@hubspot/mcp-server"],"env":{},"cwd":"${PLUGIN_DATA}/state"},"search":{"command":"./bin/search","args":[],"env":{}},"docs":{"type":"http","url":"https://mcp.example.com/mcp"}}],"out":{"ok":["state"]}}

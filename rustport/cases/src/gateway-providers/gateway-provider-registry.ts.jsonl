@@ -1,0 +1,5 @@
+{"fn":"src/gateway-providers/gateway-provider-registry.ts#gatewayRuntimeIdentity","args":[{"installSlug":"23192e6b","agentGroupId":"ag-1","sessionId":"sess-1"}],"out":{"ok":"23192e6b/ag-1/sess-1"}}
+{"fn":"src/gateway-providers/gateway-provider-registry.ts#gatewayRuntimeIdentity","args":[{"installSlug":"23192e6b","agentGroupId":"ag-1","sessionId":"session-1"}],"out":{"ok":"23192e6b/ag-1/session-1"}}
+{"fn":"src/gateway-providers/gateway-provider-registry.ts#gatewayRuntimeIdentity","args":[{"installSlug":"test-install","agentGroupId":"ag-1","sessionId":"sess-1"}],"out":{"ok":"test-install/ag-1/sess-1"}}
+{"fn":"src/gateway-providers/gateway-provider-registry.ts#gatewayRuntimeIdentity","args":[{"installSlug":"23192e6b","agentGroupId":"ag-1","sessionId":"fixture-session"}],"out":{"ok":"23192e6b/ag-1/fixture-session"}}
+{"fn":"src/gateway-providers/gateway-provider-registry.ts#gatewayRuntimeIdentity","args":[{"installSlug":"23192e6b","agentGroupId":"ag-1","sessionId":"authority-session"}],"out":{"ok":"23192e6b/ag-1/authority-session"}}

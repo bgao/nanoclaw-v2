@@ -1,0 +1,189 @@
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1781524800000},"UTC"],"out":{"ok":"2026-06-15 12:00"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1798690060000},"UTC"],"out":{"ok":"2026-12-31 04:07"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1793527260000},"UTC"],"out":{"ok":"2026-11-01 10:01"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1793527320000},"UTC"],"out":{"ok":"2026-11-01 10:02"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1801699199900},"UTC"],"out":{"ok":"2027-02-03 23:59"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1798690098357},"UTC"],"out":{"ok":"2026-12-31 04:08"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1780490096789},"UTC"],"out":{"ok":"2026-06-03 12:34"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1780480800000},"UTC"],"out":{"ok":"2026-06-03 10:00"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1780653600000},"UTC"],"out":{"ok":"2026-06-05 10:00"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1780662896789},"UTC"],"out":{"ok":"2026-06-05 12:34"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1798690060730},"UTC"],"out":{"ok":"2026-12-31 04:07"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1798690060731},"UTC"],"out":{"ok":"2026-12-31 04:07"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1798690099047},"UTC"],"out":{"ok":"2026-12-31 04:08"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1798690099049},"UTC"],"out":{"ok":"2026-12-31 04:08"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalStamp","args":[{"$":"Date","v":1798690099050},"UTC"],"out":{"ok":"2026-12-31 04:08"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","GB"],"out":{"ok":"Jan 1, 2030, 12:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","GB"],"out":{"ok":"Jul 1, 2030, 1:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","NZ"],"out":{"ok":"Jan 2, 2030, 1:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","NZ"],"out":{"ok":"Jul 2, 2030, 12:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","CET"],"out":{"ok":"Jan 1, 2030, 1:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","CET"],"out":{"ok":"Jul 1, 2030, 2:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","EET"],"out":{"ok":"Jan 1, 2030, 2:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","EET"],"out":{"ok":"Jul 1, 2030, 3:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","EST"],"out":{"ok":"Jan 1, 2030, 7:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","EST"],"out":{"ok":"Jul 1, 2030, 7:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","UTC"],"out":{"ok":"Jul 1, 2030, 12:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","HST"],"out":{"ok":"Jan 1, 2030, 2:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","HST"],"out":{"ok":"Jul 1, 2030, 2:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","MST"],"out":{"ok":"Jan 1, 2030, 5:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","MST"],"out":{"ok":"Jul 1, 2030, 5:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","PRC"],"out":{"ok":"Jan 1, 2030, 8:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","PRC"],"out":{"ok":"Jul 1, 2030, 8:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","ROK"],"out":{"ok":"Jan 1, 2030, 9:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","ROK"],"out":{"ok":"Jul 1, 2030, 9:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","Cuba"],"out":{"ok":"Jul 1, 2030, 8:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","Iran"],"out":{"ok":"Jan 1, 2030, 3:30 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","Iran"],"out":{"ok":"Jul 1, 2030, 3:30 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","W-SU"],"out":{"ok":"Jan 1, 2030, 3:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","Navajo"],"out":{"ok":"Jul 1, 2030, 6:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2026-12-31T04:07:28.609Z","UTC"],"out":{"ok":"Dec 31, 2026, 4:07 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","CST6CDT"],"out":{"ok":"Jan 1, 2030, 6:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","NZ-CHAT"],"out":{"ok":"Jan 2, 2030, 1:45 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","NZ-CHAT"],"out":{"ok":"Jul 2, 2030, 12:45 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","PST8PDT"],"out":{"ok":"Jan 1, 2030, 4:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2026-12-31T04:08:00.000Z","UTC"],"out":{"ok":"Dec 31, 2026, 4:08 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2026-06-15T12:00:00.000Z","UTC"],"out":{"ok":"Jun 15, 2026, 12:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2026-06-15T15:30:00.000Z","UTC"],"out":{"ok":"Jun 15, 2026, 3:30 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2026-01-05T12:00:00.000Z","UTC"],"out":{"ok":"Jan 5, 2026, 12:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2026-01-04T12:00:00.000Z","UTC"],"out":{"ok":"Jan 4, 2026, 12:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","US/Samoa"],"out":{"ok":"Jan 1, 2030, 1:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","US/Samoa"],"out":{"ok":"Jul 1, 2030, 1:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","Kwajalein"],"out":{"ok":"Jan 2, 2030, 12:00 AM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-01-01T12:00:00Z","Asia/Dacca"],"out":{"ok":"Jan 1, 2030, 6:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2030-07-01T12:00:00Z","Asia/Dacca"],"out":{"ok":"Jul 1, 2030, 6:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#formatLocalTime","args":["2026-01-05T12:00:00.000Z","+02:00"],"out":{"ok":"Jan 5, 2026, 2:00 PM"}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":[null],"out":{"ok":false}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["GB"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["NZ"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["CET"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["EET"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["EST"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["HST"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["MET"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["MST"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["PRC"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["ROC"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["ROK"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["UCT"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["WET"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["UTC"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Cuba"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Eire"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["GMT0"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Iran"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["W-SU"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Zulu"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Egypt"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["GMT+0"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["GMT-0"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Japan"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Libya"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["+03:00"],"out":{"ok":false}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Israel"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Navajo"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Poland"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Turkey"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["CST6CDT"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["EST5EDT"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Etc/UCT"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["GB-Eire"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Iceland"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["Jamaica"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["MST7MDT"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["NZ-CHAT"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isIanaTimezone","args":["PST8PDT"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":[""],"out":{"ok":false}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["UTC"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["IST-2"],"out":{"ok":false}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["XYZ+3"],"out":{"ok":false}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["Asia/Tokyo"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["NotATimezone"],"out":{"ok":false}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["Asia/Istanbul"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["Asia/Jerusalem"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#isValidTimezone","args":["America/New_York"],"out":{"ok":true}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":[""],"out":{"ok":{"$":"undefined"}}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["GB"],"out":{"ok":"Europe/London"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["NZ"],"out":{"ok":"Pacific/Auckland"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["UTC"],"out":{"ok":"UTC"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["CET"],"out":{"ok":"Europe/Brussels"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["EET"],"out":{"ok":"Europe/Athens"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["EST"],"out":{"ok":"America/Panama"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["HST"],"out":{"ok":"Pacific/Honolulu"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["MST"],"out":{"ok":"America/Phoenix"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["PRC"],"out":{"ok":"Asia/Shanghai"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["ROC"],"out":{"ok":"Asia/Taipei"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["ROK"],"out":{"ok":"Asia/Seoul"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["WET"],"out":{"ok":"Europe/Lisbon"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Cuba"],"out":{"ok":"America/Havana"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Eire"],"out":{"ok":"Europe/Dublin"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Iran"],"out":{"ok":"Asia/Tehran"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["W-SU"],"out":{"ok":"Europe/Moscow"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Egypt"],"out":{"ok":"Africa/Cairo"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Japan"],"out":{"ok":"Asia/Tokyo"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Libya"],"out":{"ok":"Africa/Tripoli"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["+02:00"],"out":{"ok":"+02:00"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["+03:00"],"out":{"ok":"+03:00"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Israel"],"out":{"ok":"Asia/Jerusalem"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Navajo"],"out":{"ok":"America/Denver"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Poland"],"out":{"ok":"Europe/Warsaw"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Turkey"],"out":{"ok":"Europe/Istanbul"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["CST6CDT"],"out":{"ok":"America/Chicago"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["EST5EDT"],"out":{"ok":"America/New_York"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Iceland"],"out":{"ok":"Atlantic/Reykjavik"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Jamaica"],"out":{"ok":"America/Jamaica"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["NZ-CHAT"],"out":{"ok":"Pacific/Chatham"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["PST8PDT"],"out":{"ok":"America/Los_Angeles"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Hongkong"],"out":{"ok":"Asia/Hong_Kong"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["US/Samoa"],"out":{"ok":"Pacific/Pago_Pago"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Kwajalein"],"out":{"ok":"Pacific/Kwajalein"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Singapore"],"out":{"ok":"Asia/Singapore"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["US/Pacific"],"out":{"ok":"US/Pacific"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Asia/Dacca"],"out":{"ok":"Asia/Dhaka"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Asia/Macao"],"out":{"ok":"Asia/Macau"}}
+{"fn":"container/agent-runner/src/timezone.ts#normalizeStoredTimezone","args":["Asia/Urumqi"],"out":{"ok":"Asia/Urumqi"}}
+{"fn":"container/agent-runner/src/timezone.ts#parseZonedToUtc","args":["2026-06-15T09:00:00","Asia/Tokyo"],"out":{"ok":{"$":"Date","v":1781481600000}}}
+{"fn":"container/agent-runner/src/timezone.ts#parseZonedToUtc","args":["2026-01-15T09:00:00","NotATimezone"],"out":{"ok":{"$":"Date","v":1768467600000}}}
+{"fn":"container/agent-runner/src/timezone.ts#parseZonedToUtc","args":["2026-01-15T09:00:00","America/New_York"],"out":{"ok":{"$":"Date","v":1768485600000}}}
+{"fn":"container/agent-runner/src/timezone.ts#parseZonedToUtc","args":["2026-01-15T09:00:00+02:00","America/New_York"],"out":{"ok":{"$":"Date","v":1768460400000}}}
+{"fn":"container/agent-runner/src/timezone.ts#parseZonedToUtc","args":["2026-01-15T09:00:00Z","America/New_York"],"out":{"ok":{"$":"Date","v":1768467600000}}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":[""],"out":{"ok":"UTC"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["GB"],"out":{"ok":"Europe/London"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["NZ"],"out":{"ok":"Pacific/Auckland"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["CET"],"out":{"ok":"Europe/Brussels"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["EET"],"out":{"ok":"Europe/Athens"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["EST"],"out":{"ok":"America/Panama"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["HST"],"out":{"ok":"Pacific/Honolulu"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["MST"],"out":{"ok":"America/Phoenix"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["PRC"],"out":{"ok":"Asia/Shanghai"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["ROC"],"out":{"ok":"Asia/Taipei"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["ROK"],"out":{"ok":"Asia/Seoul"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["WET"],"out":{"ok":"Europe/Lisbon"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Cuba"],"out":{"ok":"America/Havana"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Eire"],"out":{"ok":"Europe/Dublin"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Iran"],"out":{"ok":"Asia/Tehran"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["W-SU"],"out":{"ok":"Europe/Moscow"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Egypt"],"out":{"ok":"Africa/Cairo"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Japan"],"out":{"ok":"Asia/Tokyo"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Libya"],"out":{"ok":"Africa/Tripoli"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["+02:00"],"out":{"ok":"+02:00"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["+03:00"],"out":{"ok":"+03:00"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Israel"],"out":{"ok":"Asia/Jerusalem"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Navajo"],"out":{"ok":"America/Denver"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Poland"],"out":{"ok":"Europe/Warsaw"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Turkey"],"out":{"ok":"Europe/Istanbul"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["CST6CDT"],"out":{"ok":"America/Chicago"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["EST5EDT"],"out":{"ok":"America/New_York"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Iceland"],"out":{"ok":"Atlantic/Reykjavik"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Jamaica"],"out":{"ok":"America/Jamaica"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["NZ-CHAT"],"out":{"ok":"Pacific/Chatham"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["PST8PDT"],"out":{"ok":"America/Los_Angeles"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Hongkong"],"out":{"ok":"Asia/Hong_Kong"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["US/Samoa"],"out":{"ok":"Pacific/Pago_Pago"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Kwajalein"],"out":{"ok":"Pacific/Kwajalein"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Singapore"],"out":{"ok":"Asia/Singapore"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Asia/Dacca"],"out":{"ok":"Asia/Dhaka"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Asia/Macao"],"out":{"ok":"Asia/Macau"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["us/pacific"],"out":{"ok":"US/Pacific"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Asia/Urumqi"],"out":{"ok":"Asia/Urumqi"}}
+{"fn":"container/agent-runner/src/timezone.ts#resolveTimezone","args":["Asia/Thimbu"],"out":{"ok":"Asia/Thimphu"}}

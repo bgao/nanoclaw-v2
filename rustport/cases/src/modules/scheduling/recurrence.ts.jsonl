@@ -1,0 +1,8 @@
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[3],"out":{"ok":8}}
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[1,0,[1,2,3,4,5,6,7]],"out":{"ok":2}}
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[2,1,[1,2,3,4,5,6,7]],"out":{"ok":4}}
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[4,3,[1,2,3,4,5,6,7]],"out":{"ok":16}}
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[5,4,[1,2,3,4,5,6,7]],"out":{"ok":32}}
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[6,5,[1,2,3,4,5,6,7]],"out":{"ok":60}}
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[3,2,[1,2,3,4,5,6,7]],"out":{"ok":8}}
+{"fn":"src/modules/scheduling/recurrence.ts#scriptBackoffMinutes","args":[7,6,[1,2,3,4,5,6,7]],"out":{"ok":60}}

@@ -1,0 +1,24 @@
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":[""],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["sdr"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":[".."],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["~/x"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["/etc"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["a\\b"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["../etc"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["sales/"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["sales/-x"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["sales/sdr"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["../escape"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["_drafts/x"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["../../etc"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["local/one"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":[".hidden/x"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["sales/nope"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["sales//sdr"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":[" sales/sdr"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["data/analyst"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["data/no-name"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["sales/../etc"],"out":{"ok":false}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["data/analyst_v2.1"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["data/no-description"],"out":{"ok":true}}
+{"fn":"src/templates/local-dir.ts#isValidTemplateRef","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],"out":{"ok":false}}

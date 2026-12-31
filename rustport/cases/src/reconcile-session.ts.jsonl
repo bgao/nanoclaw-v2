@@ -1,0 +1,5 @@
+{"fn":"src/reconcile-session.ts#shouldCloseTaskSession","args":[null,false,0],"out":{"ok":false}}
+{"fn":"src/reconcile-session.ts#shouldCloseTaskSession","args":["system:tasks:task-1",false,0],"out":{"ok":true}}
+{"fn":"src/reconcile-session.ts#shouldCloseTaskSession","args":["telegram:12345",false,0],"out":{"ok":false}}
+{"fn":"src/reconcile-session.ts#shouldCloseTaskSession","args":["system:tasks:task-1",true,0],"out":{"ok":false}}
+{"fn":"src/reconcile-session.ts#shouldCloseTaskSession","args":["system:tasks:task-1",false,1],"out":{"ok":false}}

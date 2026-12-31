@@ -1,0 +1,40 @@
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR"],"out":{"ok":"sdr"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Gen"],"out":{"ok":"gen"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["ops"],"out":{"ok":"ops"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Alex"],"out":{"ok":"alex"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Team"],"out":{"ok":"team"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Chosen"],"out":{"ok":"chosen"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR TZ"],"out":{"ok":"sdr-tz"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["General"],"out":{"ok":"general"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Mcp"],"out":{"ok":"sdr-mcp"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Analyst"],"out":{"ok":"analyst"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Test"],"out":{"ok":"sdr-test"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Owner DM"],"out":{"ok":"owner-dm"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Team room"],"out":{"ok":"team-room"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Tasks"],"out":{"ok":"sdr-tasks"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Test Chat"],"out":{"ok":"test-chat"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Group Chat"],"out":{"ok":"group-chat"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Skills"],"out":{"ok":"sdr-skills"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Extras"],"out":{"ok":"sdr-extras"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Report"],"out":{"ok":"sdr-report"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Bad TZ"],"out":{"ok":"sdr-bad-tz"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Tester chat"],"out":{"ok":"tester-chat"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Shared Name"],"out":{"ok":"shared-name"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Default chat"],"out":{"ok":"default-chat"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Test Channel"],"out":{"ok":"test-channel"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Threaded chat"],"out":{"ok":"threaded-chat"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Scripted Tasks"],"out":{"ok":"scripted-tasks"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["declchan-mg-dm"],"out":{"ok":"declchan-mg-dm"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["wamock-mg-17986"],"out":{"ok":"wamock-mg-17986"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["SDR Plugin Copy"],"out":{"ok":"sdr-plugin-copy"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Project channel"],"out":{"ok":"project-channel"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["resend-43fa9273"],"out":{"ok":"resend-43fa9273"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["telegram-mg-17986"],"out":{"ok":"telegram-mg-17986"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["telegram-mg-dm-st"],"out":{"ok":"telegram-mg-dm-st"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["declchan-mg-group"],"out":{"ok":"declchan-mg-group"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["stalechan-mg-stale"],"out":{"ok":"stalechan-mg-stale"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["neverchan-mg-never"],"out":{"ok":"neverchan-mg-never"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["Sales Development Rep"],"out":{"ok":"sales-development-rep"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"out":{"ok":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["sdr"],"out":{"ok":"sdr"}}
+{"fn":"src/modules/agent-to-agent/db/agent-destinations.ts#normalizeName","args":["general"],"out":{"ok":"general"}}
