@@ -1,7 +1,7 @@
 // Run: node --test scripts/local-model/*.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { prepare, replyFilter, stripReasoning } from './local-model-proxy.mjs';
+import { prepare, replyFilter, stripReasoning, toolCallFromText } from './local-model-proxy.mjs';
 
 const M = (t) => `<message to="a">${t}</message>`;
 
@@ -104,4 +104,72 @@ test('a queued reaction tells the model how to finish without a message', async 
   const say = async (text) => JSON.parse(await prepare(JSON.stringify({ messages: [result({ type: 'text', text })] }), fakeReader())).messages[0].content[0].content[0].text;
   assert.match(await say('Reaction queued for #2'), /^Reaction queued for #2\. .*<internal>done<\/internal>/);
   assert.equal(await say('Message #2 not found'), 'Message #2 not found');
+});
+
+// Run a whole reply (one text block of `text`) through the filter with the given offered
+// tools, in one-character chunks (the worst case for streaming), and return the events it
+// emitted and the names of any text tool calls it ran.
+const runStream = (text, tools, after = 0) => {
+  const input = [
+    { type: 'message_start', message: { usage: { input_tokens: 5, output_tokens: 0 } } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+    ...[...text].map((c) => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: c } })),
+    { type: 'content_block_stop', index: 0 },
+    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 3 } },
+    { type: 'message_stop' },
+  ].map(sse).join('');
+  let out = '';
+  const names = [];
+  const f = replyFilter((s) => { out += s; }, () => {}, after, new Set(tools), (n) => names.push(n));
+  for (let i = 0; i < input.length; i += 1) f.push(input[i]);
+  f.end();
+  const events = out.trim().split('\n\n').map((e) => JSON.parse(e.split('\n').find((l) => l.startsWith('data:')).slice(5)));
+  const text_deltas = events.filter((e) => e.delta?.type === 'text_delta').map((e) => e.delta.text).join('');
+  const toolUse = events.find((e) => e.type === 'content_block_start' && e.content_block?.type === 'tool_use');
+  const stopReason = events.find((e) => e.type === 'message_delta')?.delta?.stop_reason;
+  return { events, names, text_deltas, toolUse, stopReason };
+};
+
+test('toolCallFromText recognises only a whole-block call for an offered tool', () => {
+  const tools = new Set(['Bash', 'mcp__gmail__send_message']);
+  assert.deepEqual(toolCallFromText('Bash[ARGS]{"command":"echo hi"}', tools), { mode: 'tool', name: 'Bash', input: { command: 'echo hi' } });
+  assert.deepEqual(toolCallFromText('  mcp__gmail__send_message[ARGS]{"to":"a"}', tools), { mode: 'tool', name: 'mcp__gmail__send_message', input: { to: 'a' } });
+  assert.equal(toolCallFromText('Bash[ARGS]{"command":"x"}', new Set()).mode, 'text'); // not offered
+  assert.equal(toolCallFromText('Bash[ARGS][1,2]', tools).mode, 'text'); // input is not an object
+  assert.equal(toolCallFromText('Let me run Bash[ARGS]{}', tools).mode, 'text'); // not the whole block
+  assert.equal(toolCallFromText('Bash[ARGS]{"a":1} and then done', tools).mode, 'maybe'); // trailing text: never completes as a call
+  assert.equal(toolCallFromText('Read the file I sent', tools).mode, 'text');
+  for (const partial of ['', '  ', 'Bas', 'Bash', 'Bash[AR', 'Bash[ARGS]', 'Bash[ARGS]{"command"'])
+    assert.equal(toolCallFromText(partial, tools).mode, 'maybe', partial); // still arriving
+});
+test('a whole-block tool call written as text is run instead of delivered', () => {
+  const { names, text_deltas, toolUse, events, stopReason } = runStream('Bash[ARGS]{"command":"echo hi","run_in_background":true}', ['Bash', 'Read']);
+  assert.deepEqual(names, ['Bash']);
+  assert.equal(toolUse.content_block.name, 'Bash');
+  assert.match(toolUse.content_block.id, /^toolu_/);
+  assert.deepEqual(JSON.parse(events.find((e) => e.delta?.type === 'input_json_delta').delta.partial_json), { command: 'echo hi', run_in_background: true });
+  assert.equal(text_deltas, ''); // nothing delivered as a dead line of text
+  assert.equal(stopReason, 'tool_use'); // the turn ends in the tool, so the agent runs it and continues
+  assert.deepEqual(events.filter((e) => e.type === 'content_block_stop').map((e) => e.index), [0]);
+  assert.equal(events.at(-1).type, 'message_stop');
+});
+test('a text tool call is also run on the non-streamed continuation of a start-up reply', () => {
+  const { names, toolUse, stopReason } = runStream('Read[ARGS]{"file_path":"/workspace/agent/out.txt"}', ['Read'], 1);
+  assert.deepEqual(names, ['Read']);
+  assert.equal(toolUse.index, 1); // shifted past the block the start-up notice already sent
+  assert.equal(stopReason, 'tool_use');
+});
+test('prose, a malformed call, an unoffered tool and a trailing-text call all stay text', () => {
+  for (const [text, tools] of [
+    ['Read the file I sent', ['Read']],
+    ['Bash[ARGS]{"command": "oops"', ['Bash']], // JSON never closes
+    ['Bash[ARGS]{"command":"x"}', ['Read']], // Bash not offered
+    ['Bash[ARGS]{"command":"x"} and then done', ['Bash']], // more than just the call
+  ]) {
+    const { names, text_deltas, toolUse, stopReason } = runStream(text, tools);
+    assert.deepEqual(names, [], text);
+    assert.equal(toolUse, undefined, text);
+    assert.equal(text_deltas, text, text);
+    assert.equal(stopReason, 'end_turn', text);
+  }
 });
