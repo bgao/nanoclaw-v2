@@ -7,7 +7,9 @@ use rusqlite::{Row, params};
 
 text_enum!(
     /// ts: src/types.ts#PENDING_APPROVAL_STATUSES
+    #[derive(Default)]
     ApprovalStatus {
+        #[default]
         Pending = "pending",
         Approved = "approved",
         Rejected = "rejected",
@@ -51,12 +53,6 @@ fn options(row: &Row<'_>) -> rusqlite::Result<Vec<NormalizedOption>> {
     let text: String = row.get("options_json")?;
     serde_json::from_str(&text)
         .map_err(|error| rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, error.into()))
-}
-
-impl Default for ApprovalStatus {
-    fn default() -> Self {
-        Self::Pending
-    }
 }
 
 row!(

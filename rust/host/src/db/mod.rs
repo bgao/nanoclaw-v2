@@ -167,7 +167,7 @@ impl Db {
     /// Rows as JSON objects, for code that does not know the table.
     pub fn json(&self, sql: &str, params: impl Params) -> Result<Vec<Map<String, Value>>> {
         let mut statement = self.conn.prepare(sql)?;
-        let names: Vec<String> = statement.column_names().into_iter().map(String::from).collect();
+        let names: Vec<String> = statement.column_names().map(String::from).collect();
         let rows = statement.query_map(params, |row| {
             let cell = |(at, name): (usize, &String)| Ok((name.clone(), to_json(row.get_ref(at)?)));
             names.iter().enumerate().map(cell).collect::<rusqlite::Result<Map<_, _>>>()

@@ -1,6 +1,7 @@
 //! The host itself: what its parts share, and how it starts and stops.
 use crate::approvals::reasons::AwaitedReasons;
 use crate::channels::Channels;
+use crate::cli;
 use crate::containers::Containers;
 use crate::containers::images::Images;
 use crate::db::{Db, migrations};
@@ -12,9 +13,8 @@ use crate::reconcile::{Limits, Upkeep};
 use crate::registration::Registrations;
 use crate::session_spec::MountPolicy;
 use crate::typing::Typing;
-use crate::{cli, startup};
 use anyhow::Result;
-use jsrt::json;
+use jsrt::{date, json};
 use nanoclaw_core::config::Config;
 use nanoclaw_core::mailbox::SqliteAgentMailbox;
 use nanoclaw_core::{id, log};
@@ -33,6 +33,7 @@ pub struct Host {
     pub install: String,
     /// This run of the host.
     pub instance_id: String,
+    pub(crate) started_at: String,
     pub(crate) awaited_reasons: AwaitedReasons,
     pub(crate) registrations: Registrations,
     pub(crate) typing: Typing,
@@ -72,6 +73,7 @@ impl Host {
             gateway: Rc::new(OneCli::new(&config)?),
             containers: Containers::default(),
             instance_id: id::random_uuid(),
+            started_at: date::now_iso(),
             awaited_reasons: AwaitedReasons::default(),
             registrations: Registrations::default(),
             typing: Typing::default(),
@@ -93,6 +95,8 @@ impl Host {
     }
 
     /// ts: src/index.ts#main
+    ///
+    /// Take messages, for as long as the server is kept.
     pub async fn start(self: &Rc<Self>) -> Result<cli::server::Server> {
         log::info("Central DB ready", json!({"dialect": "sqlite"}));
         self.backfill_container_configs()?;
@@ -116,14 +120,12 @@ impl Host {
     /// ts: src/index.ts#shutdown
     ///
     /// Containers stay, for the next host to take over.
-    pub async fn stop(&self, server: cli::server::Server) {
+    pub async fn stop(&self) {
         self.stop_gateway_approvals().await;
         self.end_lease();
         self.deliveries.stop();
         self.upkeep.stop();
-        server.stop();
         self.channels.stop().await;
-        startup::forget_crashes(&self.config.data_dir());
     }
 }
 
@@ -153,11 +155,14 @@ pub(crate) mod testing {
     }
 
     /// A host with an installation of its own. Nothing of it runs yet.
-    pub struct TestHost(Rc<Host>, Scratch);
+    pub struct TestHost {
+        host: Rc<Host>,
+        _files: Scratch,
+    }
     impl Deref for TestHost {
         type Target = Rc<Host>;
         fn deref(&self) -> &Rc<Host> {
-            &self.0
+            &self.host
         }
     }
     impl TestHost {
@@ -176,6 +181,6 @@ pub(crate) mod testing {
     }
     pub fn host() -> TestHost {
         let scratch = Scratch::new();
-        TestHost(Host::new(Config::at(scratch.path())).unwrap(), scratch)
+        TestHost { host: Host::new(Config::at(scratch.path())).unwrap(), _files: scratch }
     }
 }

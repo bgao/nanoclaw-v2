@@ -107,6 +107,9 @@ enum Event {
         abilities: Vec<String>,
     },
     Ready {},
+    Webhook {
+        status: Value,
+    },
     #[serde(rename_all = "camelCase")]
     Connection {
         key: String,
@@ -256,6 +259,7 @@ impl Sidecar {
                     let _ = ready.send(());
                 }
             }
+            Event::Webhook { status } => host.channels.set_webhook(status),
             Event::Connection { key, connected } => {
                 let mut disconnected = self.disconnected.borrow_mut();
                 if connected {

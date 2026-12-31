@@ -231,7 +231,7 @@ impl Host {
             return Ok(Outcome::Ignored);
         }
         card.accept();
-        match self.apply_approved(&session, &approval, &user).await {
+        match self.apply_approved(&session, &approval).await {
             Ok(()) => {
                 log::info("Approval handled", json!({"approvalId": id, "action": action, "userId": user}));
             }
@@ -248,14 +248,14 @@ impl Host {
     }
 
     /// Do what was approved. The guard is asked again, with the approval as its grant.
-    async fn apply_approved(self: &Rc<Self>, session: &Session, approval: &PendingApproval, user: &str) -> Result<()> {
+    async fn apply_approved(self: &Rc<Self>, session: &Session, approval: &PendingApproval) -> Result<()> {
         let payload: Value = serde_json::from_str(&approval.payload)?;
         match approval.action.as_str() {
             "create_agent" | "install_packages" | "add_mcp_server" => {
                 self.run_guarded_action(&approval.action, payload, session, Some(approval)).await
             }
             crate::agents::messages::GATE_ACTION => self.deliver_approved_message(session, payload, approval).await,
-            "cli_command" => self.run_approved_command(session, payload, approval, user).await,
+            "cli_command" => self.run_approved_command(session, payload, approval).await,
             other => bail!("no handler is installed for {other}"),
         }
     }
