@@ -124,7 +124,7 @@ pub fn prepare(
 /// ts: src/modules/scheduling/recurrence.ts#scriptBackoffMinutes
 ///
 /// How long to wait after a script failed this many times in a row.
-fn backoff_minutes(failures: usize) -> i64 {
+pub(crate) fn backoff_minutes(failures: usize) -> i64 {
     1_i64.checked_shl(failures as u32).unwrap_or(60).min(60)
 }
 const MAX_SCRIPT_FAILURES: usize = 8;

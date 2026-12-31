@@ -2,7 +2,7 @@
 mod dispatch;
 mod guard;
 mod help;
-mod resource;
+pub(crate) mod resource;
 mod resources;
 pub mod server;
 
@@ -28,7 +28,6 @@ impl Args {
     pub fn required(&self, name: &str) -> Result<String> {
         self.text(name).with_context(|| format!("{} is required", flag_name(name)))
     }
-    /// ts: src/cli/resources/tasks.ts#bool
     pub fn is_set(&self, name: &str) -> bool {
         self.get(name).is_some_and(|value| *value == json!(true) || value == "true" || value == "1")
     }

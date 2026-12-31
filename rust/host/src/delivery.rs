@@ -255,7 +255,6 @@ impl Host {
         }
     }
 
-    /// ts: src/delivery.ts#parkOverdueDelivery
     ///
     /// Set a slow message aside. It counts as sent once it arrives, and is not sent twice.
     fn park(self: &Rc<Self>, message: OutboundDelivery, session: &Session, agent: AgentGroup, mut sending: Sending) {
@@ -291,7 +290,6 @@ impl Host {
         });
     }
 
-    /// ts: src/delivery.ts#deliverMessage
     ///
     /// The platform's id for the message, when it gives one.
     async fn deliver_message(
@@ -414,7 +412,6 @@ impl Host {
         Ok(chat)
     }
 
-    /// ts: src/delivery.ts#taskOriginThread
     ///
     /// The thread that a scheduled task was asked for in, if it was in this chat.
     fn task_origin_thread(&self, session: &Session, messaging_group_id: &str) -> Result<Option<String>> {

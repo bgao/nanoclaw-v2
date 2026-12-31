@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import readline from 'node:readline';
+import { ThreadNotFoundError } from './adapter.js';
 import { registerChannelAdapter } from './channel-registry.js';
 
 const folder = path.resolve('data/fake');
@@ -26,7 +27,8 @@ const adapter = (key, channelType, extra) => ({
     const files = message.files?.map(({ filename, data }) => ({ filename, data: Buffer.from(data).toString() }));
     note([key, 'deliver', platformId, threadId, { ...message, files }]);
     const failure = failures()[platformId];
-    if (failure) throw new Error(failure);
+    if (failure === 'no thread' && threadId) throw new ThreadNotFoundError('thread not found');
+    if (failure && failure !== 'no thread') throw new Error(failure);
     return `pm-${++sent}`;
   },
   async openDM(handle) {

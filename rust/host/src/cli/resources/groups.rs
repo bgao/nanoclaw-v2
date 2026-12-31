@@ -149,7 +149,6 @@ fn connect(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value
     })
 }
 
-/// ts: src/cli/resources/groups.ts#parseTimezoneFlag
 ///
 /// `Some(None)` follows the installation.
 fn timezone_flag(args: &Args) -> Result<Option<Option<String>>> {
@@ -327,7 +326,6 @@ fn config(host: &Host, id: &str) -> Result<ContainerConfigRow> {
     host.db.container_config(id)?.with_context(|| format!("No container config for group: {id}"))
 }
 
-/// ts: src/cli/resources/groups.ts#presentConfig
 fn shown(row: &ContainerConfigRow) -> Result<Value> {
     let parse = |text: &str| serde_json::from_str::<Value>(text);
     Ok(json!({
@@ -358,7 +356,6 @@ fn config_get(host: &Rc<Host>, args: &Args, _: &CallerContext) -> Result<Value> 
 /// What a provider can be asked to be: only Claude has a faster mode.
 const CLAUDE_SPEEDS: [&str; 2] = ["standard", "fast"];
 
-/// ts: src/cli/resources/groups.ts#assertDeclaredSpeedTier
 fn check_speed(speed: &str, provider: &str) -> Result<()> {
     if provider != "claude" {
         bail!("provider \"{provider}\" declares no speed tiers; --speed accepts only \"\" (clear)");
@@ -527,7 +524,6 @@ fn mount_paths(args: &Args) -> Result<(String, String, String)> {
     }
 }
 
-/// ts: src/cli/resources/groups.ts#parseMountFlag
 fn mount_flag(args: &Args, name: &str) -> Result<bool> {
     let Some(value) = args.get(name) else { return Ok(false) };
     as_flag(value).filter(|_| !value.is_number()).with_context(|| {

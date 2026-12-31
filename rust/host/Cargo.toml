@@ -12,6 +12,10 @@ name = "nanoclaw_host"
 name = "nanoclaw-host"
 path = "src/main.rs"
 
+[features]
+# Lets the `probe` program reach functions that are private to the host.
+probe = []
+
 [dependencies]
 anyhow.workspace = true
 base64.workspace = true

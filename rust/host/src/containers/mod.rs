@@ -1,7 +1,7 @@
 //! One container for each session that has work: started when a message wakes it, taken over when
 //! the host restarts, and cleaned up after when it ends.
 pub mod images;
-mod spec;
+pub(crate) mod spec;
 
 use crate::db::coordination::{StopIntent, shadow};
 use crate::db::sessions::Session;
@@ -20,7 +20,6 @@ use tokio::sync::watch;
 use tokio::task::spawn_local;
 use tokio::time::sleep;
 
-/// ts: src/container-runner.ts#resolveProviderName
 pub fn provider_name(session: Option<&str>, group: Option<&str>) -> String {
     let set = |name: &&str| !name.is_empty();
     session.filter(set).or(group.filter(set)).unwrap_or("claude").to_lowercase()

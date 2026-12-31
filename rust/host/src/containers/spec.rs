@@ -21,7 +21,7 @@ pub const RUNNER_FOLDER: &str = "container/agent-runner/bin";
 /// ts: src/container-runner.ts#mergeMounts
 ///
 /// The gateway's mounts win over ours with the same target.
-fn merge_mounts(mut ours: Vec<Mount>, theirs: Vec<Mount>) -> Vec<Mount> {
+pub(crate) fn merge_mounts(mut ours: Vec<Mount>, theirs: Vec<Mount>) -> Vec<Mount> {
     ours.retain(|mount| theirs.iter().all(|other| other.container_path != mount.container_path));
     ours.extend(theirs);
     ours
@@ -30,7 +30,7 @@ fn merge_mounts(mut ours: Vec<Mount>, theirs: Vec<Mount>) -> Vec<Mount> {
 /// ts: src/container-runner.ts#parseMemoryMb
 ///
 /// Docker's way to write a size. 0 is no limit.
-fn memory_mb(value: &str) -> Result<Option<u64>, SessionError> {
+pub(crate) fn memory_mb(value: &str) -> Result<Option<u64>, SessionError> {
     static SIZE: LazyLock<Regex> = LazyLock::new(|| regex::literal(r"^(\d+(?:\.\d+)?)\s*([bkmg]?)b?$", "i"));
     let value_text = value.trim();
     if value_text.is_empty() {
@@ -54,7 +54,7 @@ fn memory_mb(value: &str) -> Result<Option<u64>, SessionError> {
 }
 
 /// ts: src/container-runner.ts#parsePidsLimit
-fn pids_limit(value: &str) -> Option<u64> {
+pub(crate) fn pids_limit(value: &str) -> Option<u64> {
     let limit: f64 = value.trim().parse().ok()?;
     (limit.is_finite() && limit > 0.0).then_some(limit as u64)
 }

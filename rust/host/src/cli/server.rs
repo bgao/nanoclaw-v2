@@ -90,7 +90,6 @@ async fn serve(host: Rc<Host>, mut connection: UnixStream) {
     }
 }
 
-/// ts: src/cli/socket-server.ts#isRequestFrame
 fn request(mut frame: Value) -> Result<RequestFrame, String> {
     // A list of arguments has names too: its positions.
     if let Value::Array(items) = &frame["args"] {

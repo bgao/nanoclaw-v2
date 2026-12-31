@@ -9,7 +9,6 @@ use nanoclaw_core::log;
 use std::rc::Rc;
 
 impl Host {
-    /// ts: src/delivery.ts#handleSystemAction
     pub(crate) async fn run_system_action(self: &Rc<Self>, content: Value, session: &Session) -> Result<()> {
         let action = content["action"].as_str().unwrap_or_default().to_string();
         log::info("System action from agent", json!({"sessionId": session.id, "action": action}));

@@ -118,7 +118,27 @@ switch (command) {
     fs.writeFileSync(at('images'), JSON.stringify(images));
     break;
   }
-  case 'network': break;
+  case 'network': {
+    const networks = fs.existsSync(at('networks')) ? JSON.parse(fs.readFileSync(at('networks'), 'utf8')) : {};
+    const save = () => fs.writeFileSync(at('networks'), JSON.stringify(networks));
+    if (networks.broken) fail('Cannot connect to the Docker daemon');
+    if (args[0] === 'create') {
+      networks[args.at(-1)] = { internal: args.includes('--internal') };
+      save();
+    }
+    if (args[0] === 'connect') {
+      const network = networks[args.at(-2)];
+      if (!network || network.stuck) fail('Error response from daemon: it does not fit');
+      network.names = [...(network.names ?? []), args.at(-1)];
+      save();
+    }
+    if (args[0] === 'inspect') {
+      const network = networks[args[1]];
+      if (!network) fail(`Error response from daemon: network ${args[1]} not found`);
+      console.log(args.at(-1) === '{{.Internal}}' ? network.internal : (network.names ?? []).map((name) => `${name} `).join(''));
+    }
+    break;
+  }
   case 'events': {
     let seen = fs.existsSync(at('events')) ? fs.statSync(at('events')).size : 0;
     for (;;) {

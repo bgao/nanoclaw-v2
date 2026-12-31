@@ -302,7 +302,6 @@ pub fn as_flag(value: &Value) -> Option<bool> {
         _ => None,
     }
 }
-/// ts: src/cli/resources/wirings.ts#normalizeThreads
 ///
 /// A flag as the database holds it.
 pub fn stored_flag(name: &str, value: &Value) -> Result<Value> {
@@ -312,7 +311,6 @@ pub fn stored_flag(name: &str, value: &Value) -> Result<Value> {
     Ok(json!(u8::from(flag)))
 }
 
-/// ts: src/cli/crud.ts#{genericList,genericGet,genericCreate,genericUpdate,genericDelete}
 impl Host {
     pub(super) fn run_generic(&self, resource: &Resource, verb: Verb, args: &Args) -> Result<Value> {
         match verb {
@@ -454,7 +452,6 @@ fn row_id(resource: &Resource, args: &Args) -> Result<String> {
     args.text("id").with_context(|| format!("{} id is required", resource.name))
 }
 
-/// ts: src/cli/crud.ts#coerceListFilter
 fn filter_value(column: &Column, value: &Value) -> Result<Value> {
     let flag = flag_name(column.name);
     Ok(match column.kind {

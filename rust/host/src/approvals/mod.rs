@@ -46,7 +46,7 @@ fn channel_of(user_id: &str) -> &str {
 /// ts: src/modules/approvals/primitive.ts#approvalCardThread
 ///
 /// The thread for a card: the conversation's own, if the card goes to the same chat.
-fn card_thread<'a>(session: &'a Session, chat: &MessagingGroup) -> Option<&'a str> {
+pub(crate) fn card_thread<'a>(session: &'a Session, chat: &MessagingGroup) -> Option<&'a str> {
     session.thread_id.as_deref().filter(|_| session.messaging_group_id.as_ref() == Some(&chat.id))
 }
 

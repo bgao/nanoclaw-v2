@@ -36,7 +36,7 @@ fn file_names(content: &Value) -> Vec<&str> {
 }
 
 /// ts: src/modules/agent-to-agent/agent-route.ts#buildGateQuestion
-fn gate_question(from: &str, to: &str, content: &str) -> String {
+pub(crate) fn gate_question(from: &str, to: &str, content: &str) -> String {
     let parsed = serde_json::from_str::<Value>(content);
     let text = match &parsed {
         Ok(parsed) => parsed["text"].as_str().unwrap_or_default(),

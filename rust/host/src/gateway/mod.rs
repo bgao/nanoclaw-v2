@@ -5,7 +5,7 @@
 pub mod approvals;
 pub mod credentials;
 mod files;
-mod login_stub;
+pub(crate) mod login_stub;
 
 use crate::session_spec::{Env, GatewayAddress, Mount, MountClass};
 use anyhow::{Context, Result, anyhow, bail};

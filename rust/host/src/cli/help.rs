@@ -7,7 +7,6 @@ use anyhow::{Context, Result};
 use jsrt::string::pad_end;
 use nanoclaw_core::cli::{flag_name, indent, summary_line};
 
-/// ts: src/cli/help-render.ts#flagLine
 fn flag_line(column: &Column, description: &str, mut tags: Vec<String>) -> String {
     if let Some(default) = column.default() {
         tags.push(format!("default: {}", jsrt::json::to_text(&default)));

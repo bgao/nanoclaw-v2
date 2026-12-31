@@ -1,4 +1,4 @@
-// Runs the channels in src/channels/ for the Rust host. The protocol is in src/channels/sidecar.rs.
+// Runs the channels in src/channels/, and the community portal, for the Rust host. The protocol is in src/channels/sidecar.rs.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createInterface } from 'node:readline';
@@ -105,7 +105,12 @@ async function call({ id, key, method, args }) {
   }
 }
 
+// Reads its own files, and connects once this checkout is signed in at the portal.
+const { startPortalRuntime } = await built('modules/community-portal/runtime.js');
+const portal = startPortalRuntime({ log: (event) => console.log('Community portal', JSON.stringify(event)) });
+
 async function stop() {
+  await portal.stop().catch(() => {});
   await registry.teardownChannelAdapters();
   process.exit(0);
 }

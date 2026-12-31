@@ -17,6 +17,8 @@ mod group_files;
 mod guard;
 pub mod host;
 mod mounts;
+#[cfg(feature = "probe")]
+pub mod probe;
 mod project_doc;
 mod questions;
 pub mod reconcile;

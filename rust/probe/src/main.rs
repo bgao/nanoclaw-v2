@@ -27,6 +27,7 @@ fn main() -> Result<()> {
     cli::register(&mut probe);
     mailbox::register(&mut probe);
     runner::register(&mut probe);
+    nanoclaw_host::probe::register(&mut probe);
     probe.run(finish)?;
     Ok(())
 }

@@ -885,6 +885,7 @@ dependencies = [
  "anyhow",
  "jsrt",
  "nanoclaw-core",
+ "nanoclaw-host",
  "nanoclaw-runner",
  "serde",
 ]

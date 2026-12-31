@@ -59,6 +59,7 @@ async function gateway(world) {
     const input = body ? JSON.parse(body) : undefined;
     const isPoll = pathname === '/v1/approvals/pending';
     if (!isPoll) world.requests.push([request.method, request.url, input, request.headers.authorization]);
+    if (world.broken && pathname.includes(world.broken)) return answer({ error: 'out of order' }, 500);
     if (isPoll) {
       for (let i = 0; i < 40 && !held.some((h) => !request.url.includes(h.id)) && !response.destroyed; i++) await sleep(50);
       return answer({ requests: held.filter((h) => !request.url.includes(h.id)) });
@@ -119,9 +120,9 @@ class World {
     fs.symlinkSync(path.join(here, 'fake-docker.mjs'), path.join(this.home, 'bin/docker'));
   }
 
-  /** Start the host, and wait until it serves. */
-  async start() {
-    const [program, args] = this.kind === 'ts' ? [process.execPath, ['--no-warnings', path.join(this.builds.original, 'index.js')]] : [path.join(repo, 'rust/target/debug/nanoclaw-host'), []];
+  /** Start the host, and wait until it serves. `kind` is for a day on which one host takes over from the other. */
+  async start(kind = this.kind) {
+    const [program, args] = kind === 'ts' ? [process.execPath, ['--no-warnings', path.join(this.builds.original, 'index.js')]] : [path.join(repo, 'rust/target/debug/nanoclaw-host'), []];
     const env = {
       PATH: `${path.join(this.home, 'bin')}:${process.env.PATH}`, HOME: path.join(this.home, 'home'), TZ: 'Europe/Berlin', NANOCLAW_INSTALL_ID: 'parity',
       PARITY_DOCKER: this.docker, LOG_LEVEL: 'debug',
@@ -266,11 +267,11 @@ class World {
     for (const instance of central.host_instances ?? []) delete instance.pid;
     const schema = new DatabaseSync(this.at('data/v2.db'), { readOnly: true }).prepare('SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name').all();
     // Containers run side by side: keep the order within each only.
-    const place = (item) => central.sessions.findIndex(({ id }) => JSON.stringify(item).includes(id));
+    const place = (item) => central.sessions.findIndex(({ id }) => JSON.stringify(item).includes(`ncl-parity-${id}`));
     const bySession = (items) => items.map((item) => [place(item), item]).sort(([a], [b]) => a - b).map(([, item]) => item);
     const docker = this.dockerCalls();
     const result = {
-      log: this.log, chats: this.calls(), heard: bySession(lines(path.join(this.docker, 'heard.jsonl'))), docker: { ...docker, done: bySession(docker.done) },
+      log: this.log, chats: this.calls(), heard: bySession(lines(path.join(this.docker, 'heard.jsonl')).sort((a, b) => a.seq - b.seq)), docker: { ...docker, done: bySession(docker.done) },
       builds: lines(path.join(this.docker, 'builds.jsonl')), gateway: this.requests.filter(([, url]) => !['/v1/health', '/v1/gateway-url'].includes(url)), central, schema,
       sessions: Object.fromEntries(this.sessions(central.sessions.map(({ id }) => id)).map((file) => [path.relative(this.root, file), dump(file)])),
       files,
@@ -290,6 +291,8 @@ class World {
       .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z/g, (iso) => (near(Date.parse(iso)) ? '<now>' : iso))
       .replace(/\bga-[0-9a-f]{20}\b/g, alias('approval'))
       .replace(/,\\+"requestBinding\\+":\\+"[0-9a-f]{64}\\+"/g, '')
+      .replace(/(\\?"pid\\?":)\d+/g, '$1"<pid>"')
+      .replace(/\(in \d+s\) */g, '(soon) ')
       .replace(/  [0-2]s  /g, '  <short>  ')
       .replace(/\b\d{13}\b/g, (ms) => (near(Number(ms)) ? '<ms>' : ms))
       .replace(/\b\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?\b/g, (local) => (near(Date.parse(local)) || near(Date.parse(local) - 3_600_000) ? '<local now>' : local));
@@ -298,8 +301,11 @@ class World {
     const tidied = JSON.parse(text);
     // What the container has done shows on the host's side at its next look.
     for (const [file, tables] of Object.entries(tidied.sessions)) {
-      const done = new Set((tidied.sessions[file.replace('inbound', 'outbound')]?.processing_ack ?? []).filter(({ status }) => status === 'completed').map(({ message_id }) => message_id));
+      const acks = tidied.sessions[file.replace('inbound', 'outbound')]?.processing_ack ?? [];
+      const done = new Set(acks.filter(({ status }) => status === 'completed').map(({ message_id }) => message_id));
       if (file.endsWith('inbound.db')) for (const message of tables.messages_in) if (message.status === 'pending' && done.has(message.id)) message.status = 'completed';
+      const at = ({ message_id }) => tables.messages_in.findIndex(({ id }) => id === message_id);
+      if (file.endsWith('inbound.db')) acks.sort((a, b) => at(a) - at(b));
     }
     const sorted = (value) => Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)));
     return { ...tidied, files: sorted(tidied.files), sessions: sorted(tidied.sessions) };
@@ -339,7 +345,7 @@ try {
         try {
           await world.prepare();
           if (scenario.before) await scenario.before(world);
-          await world.start();
+          await world.start(scenario.first);
           await Promise.resolve(scenario.play(world)).catch((error) => world.note('the script broke off', error.stack.split('\n').slice(0, 2)));
           await world.stop();
           return world.result();
