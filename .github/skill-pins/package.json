@@ -39,7 +39,8 @@
     "spectrum-ts": "11.0.0",
     "vercel": "52.2.1",
     "wechat-ilink-client": "0.1.0",
-    "ws": "8.21.3"
+    "ws": "8.21.3",
+    "zod-to-json-schema": "3.22.5"
   },
   "skillPins": {
     "@anthropic-ai/claude-code": {
@@ -211,7 +212,8 @@
     "mcp-remote": {
       "version": "0.1.38",
       "sources": [
-        ".claude/skills/add-tavily-tool/SKILL.md json block"
+        ".claude/skills/add-tavily-tool/SKILL.md json block",
+        "container/cli-tools.json"
       ]
     },
     "opencode-ai": {
@@ -256,6 +258,12 @@
       "version": "8.21.3",
       "sources": [
         ".claude/skills/add-mattermost/SKILL.md nc:dep"
+      ]
+    },
+    "zod-to-json-schema": {
+      "version": "3.22.5",
+      "sources": [
+        ".claude/skills/add-gmail-tool/SKILL.md code block"
       ]
     }
   }

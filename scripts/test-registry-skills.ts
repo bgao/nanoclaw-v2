@@ -30,7 +30,7 @@ import {
   validate,
 } from './skill-directives.js';
 import { gitFetchBranchCommand } from './git-fetch-branch.js';
-import { refreshInstalledSkills, resolveRegistryRemote } from './update-skills.js';
+import { detectInstalledSkills, refreshInstalledSkills, resolveRegistryRemote } from './update-skills.js';
 import { verifyProviderContracts } from './provider-contract-verifier.js';
 import { parseProviderDescriptor } from '../setup/providers/skill-descriptor.js';
 
@@ -458,6 +458,17 @@ async function testSkill(
   }
 }
 
+const installedSkillNames = (root: string): string[] => detectInstalledSkills(root).map(({ name }) => name);
+
+/**
+ * Refresh every skill that update-skills finds, except those the core carried before the
+ * test, such as a fork's own channel: the test has not provided their registry commit.
+ */
+async function refreshAdded(root: string, carried: string[]) {
+  const added = installedSkillNames(root).filter((name) => !carried.includes(name));
+  return refreshInstalledSkills(root, added, { exec: (cmd, cwd) => command(cmd, cwd) });
+}
+
 async function testCombinedProviders(skills: RegistrySkill[]): Promise<void> {
   const refs = resolveRegistryRefs();
   const selected = selectCombinedProviders(skills, registrySourceCheck(refs));
@@ -473,6 +484,7 @@ async function testCombinedProviders(skills: RegistrySkill[]): Promise<void> {
     git(['checkout', '--quiet', '--detach', git(['rev-parse', 'HEAD'])], root);
     await command('pnpm install --frozen-lockfile --prefer-offline', root);
     await command('bun install --frozen-lockfile', join(root, 'container/agent-runner'));
+    const carried = installedSkillNames(root);
 
     for (const meta of selected) {
       console.log(`\n==> ${meta.skill}`);
@@ -485,9 +497,7 @@ async function testCombinedProviders(skills: RegistrySkill[]): Promise<void> {
     git(['update-ref', 'refs/heads/providers', refs.providers], root);
     git(['remote', 'remove', 'origin'], root);
     git(['remote', 'add', 'skill-ci', '.'], root);
-    const report = await refreshInstalledSkills(root, 'all', {
-      exec: (cmd, cwd) => command(cmd, cwd),
-    });
+    const report = await refreshAdded(root, carried);
     const expected = selected.map(({ provider }) => provider).sort();
     if (JSON.stringify(report.selected) !== JSON.stringify(expected)) {
       throw new Error(`update-skills detected ${report.selected.join(', ') || 'no providers'}`);
@@ -676,15 +686,28 @@ async function testCombinedChannels(skills: RegistrySkill[]): Promise<void> {
   }
 }
 
+/** `ours`, with the lines that only `theirs` has added at the end: how a barrel keeps both sides' imports. */
+export function mergeBarrel(ours: string, theirs: string): string {
+  const lines = ours.trimEnd().split('\n');
+  const added = theirs
+    .trimEnd()
+    .split('\n')
+    .filter((line) => !lines.includes(line));
+  return [...lines, ...added].join('\n') + '\n';
+}
+
 const DEPENDENCY_FILES = new Set(['package.json', 'pnpm-lock.yaml']);
 const CI_GIT = ['-c', 'user.name=skill-ci', '-c', 'user.email=skill-ci@localhost', '-c', 'commit.gpgsign=false'];
 
 /**
  * A stricter stand-in for /update-nanoclaw's default merge. The real updater stops at a
  * conflict for a person to resolve; here a conflict in the dependency files takes the new
- * core's copy and the refresh must restore each adapter's pins. Any other conflict fails.
+ * core's copy and the refresh must restore each adapter's pins. A core that carries one of
+ * the adapters itself, as a fork can, also conflicts in the barrel, which keeps both sides,
+ * and in that adapter's files, which the refresh replaces. Any other conflict fails.
  */
-function mergeCore(root: string, core: string): void {
+function mergeCore(root: string, core: string, installed: RegistrySkill[]): void {
+  const adapterFiles = new Set(installed.flatMap(copySources).map(({ dest }) => dest));
   git([...CI_GIT, 'add', '--all'], root);
   git([...CI_GIT, 'commit', '--quiet', '--no-verify', '-m', 'fork: installed channels'], root);
   const merge = spawnSync('git', [...CI_GIT, 'merge', '--quiet', '--no-edit', '--no-verify', core], {
@@ -693,12 +716,21 @@ function mergeCore(root: string, core: string): void {
   });
   if (merge.status === 0) return;
   const conflicted = git(['diff', '--name-only', '--diff-filter=U'], root).split('\n').filter(Boolean);
-  const other = conflicted.filter((file) => !DEPENDENCY_FILES.has(file));
+  const barrel = conflicted.includes(CHANNEL_BARREL);
+  const replaced = conflicted.filter((file) => DEPENDENCY_FILES.has(file) || adapterFiles.has(file));
+  const other = conflicted.filter((file) => !replaced.includes(file) && file !== CHANNEL_BARREL);
   if (!conflicted.length || other.length) {
     throw new Error(`merging ${core} into the old install conflicts: ${other.join(', ') || merge.stderr}`);
   }
-  console.log(`  merge conflict in ${conflicted.join(', ')}: taking the new core's copy`);
-  git(['checkout', '--theirs', '--', ...conflicted], root);
+  if (replaced.length) {
+    console.log(`  merge conflict in ${replaced.join(', ')}: taking the new core's copy`);
+    git(['checkout', '--theirs', '--', ...replaced], root);
+  }
+  if (barrel) {
+    console.log(`  merge conflict in ${CHANNEL_BARREL}: keeping the imports of both sides`);
+    const side = (stage: number) => git(['show', `:${stage}:${CHANNEL_BARREL}`], root);
+    writeFileSync(join(root, CHANNEL_BARREL), mergeBarrel(side(2), side(3)));
+  }
   git(['add', '--', ...conflicted], root);
   git([...CI_GIT, 'commit', '--quiet', '--no-verify', '--no-edit'], root);
 }
@@ -733,7 +765,7 @@ async function testOldChannelRefresh(commit: string): Promise<void> {
     }
 
     console.log(`\n==> merge ${core} and refresh`);
-    mergeCore(root, core);
+    mergeCore(root, core, oldSkills);
     const skills = pick();
     const problems = await channelRefreshProblems(root, refs, skills);
     await command('pnpm install --frozen-lockfile --prefer-offline', root);
@@ -832,6 +864,7 @@ async function testProviderPayloadSwitch(commit: string): Promise<void> {
     git(['checkout', '--quiet', '--detach', git(['rev-parse', 'HEAD'])], root);
     await command('pnpm install --frozen-lockfile --prefer-offline', root);
     await command('bun install --frozen-lockfile', join(root, 'container/agent-runner'));
+    const carried = installedSkillNames(root);
 
     const moved = discover(join(root, '.claude/skills'))
       .filter((meta) => meta.provider && !meta.branches.length)
@@ -890,9 +923,7 @@ async function testProviderPayloadSwitch(commit: string): Promise<void> {
     // No registry ref or remote is left, so a refresh that still reads the branch fails.
     git(['update-ref', '-d', 'refs/remotes/skill-ci/providers'], root);
     git(['remote', 'remove', 'origin'], root);
-    const report = await refreshInstalledSkills(root, 'all', {
-      exec: (cmd, cwd) => command(cmd, cwd),
-    });
+    const report = await refreshAdded(root, carried);
     const expected = moved.map(({ current }) => current.provider).sort();
     if (JSON.stringify(report.selected) !== JSON.stringify(expected) || !report.success) {
       throw new Error(`payload refresh of a branch install failed: ${JSON.stringify(report)}`);
