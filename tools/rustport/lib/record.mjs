@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { loadTypescript } from './config.mjs';
 import { runOriginal } from './probe.mjs';
-import { mapLimit, run, sha } from './util.mjs';
+import { mapLimit, plainEnv, run, sha } from './util.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CLOCK = Date.UTC(2026, 0, 15, 12, 34, 56, 789);
@@ -30,7 +30,7 @@ export async function recordInputs(config, inventory, { only, log }) {
       fs.writeFileSync(list, JSON.stringify({ typescriptFrom: path.join(base, 'package.json'), modules }));
       const env = { RUSTPORT_RECORD_DIR: dir, RUSTPORT_MODULES: list };
       const command = source.record.kind === 'bun' ? bunCommand(source) : vitestCommand(source, base, list);
-      const result = await run(command.argv, { cwd: base, env, timeoutMs: 1_200_000 });
+      const result = await run(command.argv, { cwd: base, env, plain: true, timeoutMs: 1_200_000 });
       command.cleanup?.();
       const files = fs.readdirSync(dir);
       log(`${source.name}: tests exited ${result.code}, ${files.length} recordings`);
@@ -119,7 +119,19 @@ function choose(cases, limit) {
   return [...distinct, ...rest].slice(0, limit);
 }
 
+/** A second look before anything is written: no case may repeat a long value of this machine's environment. */
+export function refuseSecrets(cases, env = process.env) {
+  const plain = plainEnv();
+  const own = Object.entries(env).filter(([name, value]) => value.length >= 16 && !(name in plain) && !Object.values(plain).includes(value));
+  for (const item of cases) {
+    const text = JSON.stringify(item);
+    const found = own.find(([, value]) => text.includes(JSON.stringify(value).slice(1, -1)));
+    if (found) throw new Error(`A recorded call of ${item.fn} contains the value of ${found[0]} from this machine's environment. Nothing was saved.`);
+  }
+}
+
 export function saveCases(config, inventory, cases, sources) {
+  refuseSecrets(cases);
   const root = config.file('cases');
   const byModule = Map.groupBy(cases, (c) => c.fn.split('#')[0]);
   for (const id of Object.keys(inventory.modules)) {
