@@ -1,0 +1,45 @@
+{ "steps": [
+  { "call": "src/mailbox/model.ts#parseDeliveryRecord", "args": [
+    { "messageOutId": "o", "platformMessageId": null, "status": "delivered", "deliveredAt": "2020-01-01T00:00:00.000Z"
+    }
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseDeliveryRecord", "args": [
+    { "messageOutId": "o", "platformMessageId": "p", "status": "sent", "deliveredAt": "2020-01-01T00:00:00.000Z"
+    }
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseDeliveryRecord", "args": [
+    { "messageOutId": "o", "platformMessageId": "p", "status": "failed", "deliveredAt": "x"
+    }
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseStateRecord", "args": [
+    { "key": "k", "value": "v", "updatedAt": "2020-01-01T00:00:00.000Z"
+    }
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseStateRecord", "args": [
+    { "key": "k", "value": 1, "updatedAt": "2020-01-01T00:00:00.000Z"
+    }
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseStateRecord", "args": [
+    { "key": "k", "value": "v"
+    }
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseStateRecord", "args": [
+    { "key": "k", "value": "v", "updatedAt": "2020-01-01T00:00:00.000Z", "x": 1
+    }
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseStateRecord", "args": [ null
+   ], "throws": true
+  },
+  { "call": "src/mailbox/model.ts#parseStateRecord", "args": [
+    []
+   ], "throws": true
+  }
+ ]
+}

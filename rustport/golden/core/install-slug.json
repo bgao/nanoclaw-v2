@@ -1,0 +1,63 @@
+{
+  "results": [
+    {
+      "ok": "42099b4a"
+    },
+    {
+      "ok": "8c393341"
+    },
+    {
+      "ok": "23c9748d"
+    },
+    {
+      "ok": "com.nanoclaw-v2-42099b4a"
+    },
+    {
+      "ok": "com.nanoclaw-v2-8c393341"
+    },
+    {
+      "ok": "com.nanoclaw-v2-23c9748d"
+    },
+    {
+      "ok": "nanoclaw-v2-42099b4a"
+    },
+    {
+      "ok": "nanoclaw-v2-8c393341"
+    },
+    {
+      "ok": "nanoclaw-v2-23c9748d"
+    },
+    {
+      "ok": "nanoclaw-agent-v2-42099b4a"
+    },
+    {
+      "ok": "nanoclaw-agent-v2-8c393341"
+    },
+    {
+      "ok": "nanoclaw-agent-v2-23c9748d"
+    },
+    {
+      "ok": "nanoclaw-agent-v2-42099b4a:latest"
+    },
+    {
+      "ok": "nanoclaw-agent-v2-8c393341:latest"
+    },
+    {
+      "ok": "nanoclaw-agent-v2-23c9748d:latest"
+    },
+    {
+      "ok": "slack:C1"
+    },
+    {
+      "ok": "slack:C1"
+    },
+    {
+      "ok": "1@s.whatsapp.net"
+    },
+    {
+      "ok": "+1555"
+    }
+  ],
+  "files": {},
+  "sqlite": {}
+}

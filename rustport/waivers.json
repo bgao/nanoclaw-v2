@@ -1,0 +1,33 @@
+[
+  {
+    "symbol": "container/agent-runner/src/timezone.ts#resolveTimezone",
+    "args": [
+      "us/pacific"
+    ],
+    "reason": "Bun and Node name this zone differently. The original's test accepts both US/Pacific and America/Los_Angeles; the port answers as Node does."
+  },
+  {
+    "symbol": "src/mailbox/index.ts#*",
+    "reason": "Swapping the mailbox implementation at start-up is a TypeScript extension point. The port has one implementation, SqliteAgentMailbox."
+  },
+  {
+    "symbol": "src/mailbox/compose.ts#*",
+    "reason": "Registers the SQLite mailbox with the extension point above."
+  },
+  {
+    "symbol": "src/mailbox/model.ts#parseMailboxRecord",
+    "reason": "Only other mailbox implementations use it."
+  },
+  {
+    "symbol": "src/mailbox/sqlite/tasks.ts#insertRecurrence",
+    "reason": "Only its own tests call it. armNextTask does this in one transaction."
+  },
+  {
+    "symbol": "src/cli/socket-client.ts#DEFAULT_SOCKET_PATH",
+    "reason": "The caller joins ncl.sock to the data folder."
+  },
+  {
+    "symbol": "src/config.ts#ASSISTANT_*",
+    "reason": "Only setup scripts read them, and those stay in TypeScript."
+  }
+]

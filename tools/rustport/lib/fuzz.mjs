@@ -79,7 +79,10 @@ export async function fuzz(config, ids, ported, { perFunction = 60, seed = 1, sk
     const expected = original.get(id).results[0];
     // A JavaScript TypeError means the input broke the declared types, which Rust would not accept either.
     if (/is not a function|Cannot (read|convert|destructure)|is not iterable|undefined is not|must be of type|The "\w+" argument/.test(expected.err ?? '')) return void outside++;
-    const found = compareResult(expected, port.get(id).results[0]);
+    const answer = port.get(id).results[0];
+    // The probe refuses arguments the Rust signature has no room for, such as a fraction for a count.
+    if (/^argument \d+/.test(answer.err ?? '')) return void outside++;
+    const found = compareResult(expected, answer);
     if (found) failures.push({ ...c, difference: found });
   });
   return { checked: inputs.length - outside, outside, functions: byFunction.size, failures };

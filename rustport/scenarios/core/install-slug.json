@@ -1,0 +1,60 @@
+{ "steps": [
+  { "call": "src/install-slug.ts#getInstallSlug", "args": [ "/"
+   ]
+  },
+  { "call": "src/install-slug.ts#getInstallSlug", "args": [ "/tmp"
+   ]
+  },
+  { "call": "src/install-slug.ts#getInstallSlug", "args": [ "/a/é/.."
+   ]
+  },
+  { "call": "src/install-slug.ts#getLaunchdLabel", "args": [ "/"
+   ]
+  },
+  { "call": "src/install-slug.ts#getLaunchdLabel", "args": [ "/tmp"
+   ]
+  },
+  { "call": "src/install-slug.ts#getLaunchdLabel", "args": [ "/a/é/.."
+   ]
+  },
+  { "call": "src/install-slug.ts#getSystemdUnit", "args": [ "/"
+   ]
+  },
+  { "call": "src/install-slug.ts#getSystemdUnit", "args": [ "/tmp"
+   ]
+  },
+  { "call": "src/install-slug.ts#getSystemdUnit", "args": [ "/a/é/.."
+   ]
+  },
+  { "call": "src/install-slug.ts#getContainerImageBase", "args": [ "/"
+   ]
+  },
+  { "call": "src/install-slug.ts#getContainerImageBase", "args": [ "/tmp"
+   ]
+  },
+  { "call": "src/install-slug.ts#getContainerImageBase", "args": [ "/a/é/.."
+   ]
+  },
+  { "call": "src/install-slug.ts#getDefaultContainerImage", "args": [ "/"
+   ]
+  },
+  { "call": "src/install-slug.ts#getDefaultContainerImage", "args": [ "/tmp"
+   ]
+  },
+  { "call": "src/install-slug.ts#getDefaultContainerImage", "args": [ "/a/é/.."
+   ]
+  },
+  { "call": "src/platform-id.ts#namespacedPlatformId", "args": [ "slack", "C1"
+   ]
+  },
+  { "call": "src/platform-id.ts#namespacedPlatformId", "args": [ "slack", "slack:C1"
+   ]
+  },
+  { "call": "src/platform-id.ts#namespacedPlatformId", "args": [ "whatsapp", "1@s.whatsapp.net"
+   ]
+  },
+  { "call": "src/platform-id.ts#namespacedPlatformId", "args": [ "imessage", "+1555"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{ "covers": [ "src/mailbox/sqlite/session-db.ts#upsertSessionRouting", "src/mailbox/sqlite/session-db.ts#replaceDestinations", "src/mailbox/sqlite/session-db.ts#nextEvenSeq", "src/mailbox/sqlite/session-db.ts#insertMessage", "src/mailbox/sqlite/session-db.ts#countDueMessages", "src/mailbox/sqlite/session-db.ts#getDueInboundMessages", "src/mailbox/sqlite/session-db.ts#markMessageFailed", "src/mailbox/sqlite/session-db.ts#retryWithBackoff", "src/mailbox/sqlite/session-db.ts#getMessageForRetry", "src/mailbox/sqlite/session-db.ts#getDeliveredIds", "src/mailbox/sqlite/session-db.ts#markDelivered", "src/mailbox/sqlite/session-db.ts#markDeliveryFailed", "src/mailbox/sqlite/session-db.ts#getInboundSourceSessionId", "src/mailbox/sqlite/session-db.ts#getMostRecentPeerSourceSessionId"
+ ], "steps": [
+  { "call": "src/mailbox/sqlite/session-db.ts#ensureSchema", "args": [ "inbound.db", "inbound"
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#ensureSchema", "args": [ "outbound.db", "outbound"
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openInboundDb", "args": [ "inbound.db"
+   ], "as": "idb"
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openOutboundDbRw", "args": [ "outbound.db"
+   ], "as": "odb"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteInbound", "args": [
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "in"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteOutbound", "args": [
+    { "$": "ref", "v": "odb"
+    },
+    { "$": "undefined"
+    },
+    { "$": "undefined"
+    },
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "out"
+  },
+  { "on": "in", "call": "wakeEvidence", "args": []
+  },
+  { "on": "in", "call": "getConversationRoot", "args": []
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "quiet", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"quiet\"}", "processAfter": null, "recurrence": null, "trigger": false
+    }
+   ]
+  },
+  { "on": "in", "call": "wakeEvidence", "args": []
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "m1", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": "t1", "content": "{\"text\":\"m1\"}", "processAfter": null, "recurrence": null
+    }
+   ]
+  },
+  { "on": "in", "call": "wakeEvidence", "args": []
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "later", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"later\"}", "processAfter": "2999-01-01T00:00:00.000Z", "recurrence": null
+    }
+   ]
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "due", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"due\"}", "processAfter": "2021-01-01T00:00:00.000Z", "recurrence": null, "onWake": true
+    }
+   ]
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "peer", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "ag-2", "channelType": "agent", "threadId": null, "content": "{\"text\":\"peer\"}", "processAfter": null, "recurrence": null, "sourceSessionId": "s-9"
+    }
+   ]
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "sys", "kind": "system", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{}", "processAfter": null, "recurrence": null
+    }
+   ]
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "m1", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"m1\"}", "processAfter": null, "recurrence": null
+    }
+   ], "throws": true
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "bad", "kind": "chat", "timestamp": "2020-01-01", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"bad\"}", "processAfter": null, "recurrence": null
+    }
+   ], "throws": true
+  },
+  { "on": "in", "call": "countDueMessages", "args": []
+  },
+  { "on": "in", "call": "getDueInboundMessages", "args": []
+  },
+  { "on": "in", "call": "markMessageFailed", "args": [ "due"
+   ]
+  },
+  { "on": "in", "call": "retryWithBackoff", "args": [ "m1", 90
+   ]
+  },
+  { "on": "in", "call": "getMessageForRetry", "args": [ "m1", "pending"
+   ]
+  },
+  { "on": "in", "call": "getMessageForRetry", "args": [ "m1", "processing"
+   ]
+  },
+  { "on": "in", "call": "getInboundRoute", "args": [ "m1"
+   ]
+  },
+  { "on": "in", "call": "getInboundRoute", "args": [ "sys"
+   ]
+  },
+  { "on": "in", "call": "getInboundSourceSessionId", "args": [ "peer"
+   ]
+  },
+  { "on": "in", "call": "getInboundSourceSessionId", "args": [ "m1"
+   ]
+  },
+  { "on": "in", "call": "getInboundSourceSessionId", "args": [ "none"
+   ]
+  },
+  { "on": "in", "call": "getMostRecentPeerSourceSessionId", "args": [ "ag-2"
+   ]
+  },
+  { "on": "in", "call": "getMostRecentPeerSourceSessionId", "args": [ "ag-3"
+   ]
+  },
+  { "on": "in", "call": "hasMessagesFromOtherAgents", "args": [ "ag-1"
+   ]
+  },
+  { "on": "in", "call": "hasMessagesFromOtherAgents", "args": [ "ag-2"
+   ]
+  },
+  { "on": "in", "call": "applyProcessingAcks", "args": [
+    [
+     { "messageId": "peer", "status": "completed", "statusChanged": "2020-01-01T00:00:00.000Z"
+     },
+     { "messageId": "sys", "status": "script-skip:error", "statusChanged": "2020-01-01T00:00:00.000Z"
+     },
+     { "messageId": "due", "status": "completed", "statusChanged": "2020-01-01T00:00:00.000Z"
+     }
+    ]
+   ]
+  },
+  { "on": "in", "call": "markDelivered", "args": [ "o1", "p1"
+   ]
+  },
+  { "on": "in", "call": "markDelivered", "args": [ "o1", "p2"
+   ]
+  },
+  { "on": "in", "call": "markDeliveryFailed", "args": [ "o2"
+   ]
+  },
+  { "on": "in", "call": "markDelivered", "args": [ "o3", null
+   ]
+  },
+  { "on": "in", "call": "getDeliveredIds", "args": []
+  },
+  { "on": "in", "call": "setRouting", "args": [
+    { "channelType": "slack", "platformId": "C1", "threadId": null
+    }
+   ]
+  },
+  { "on": "in", "call": "setRouting", "args": [
+    { "channelType": "slack", "platformId": "C2", "threadId": "t"
+    }
+   ]
+  },
+  { "on": "in", "call": "replaceDestinations", "args": [
+    [
+     { "name": "a", "displayName": null, "type": "channel", "channelType": "slack", "platformId": "C1", "agentGroupId": null
+     }
+    ]
+   ]
+  },
+  { "on": "in", "call": "replaceDestinations", "args": [
+    [
+     { "name": "b", "displayName": "B", "type": "agent", "channelType": null, "platformId": null, "agentGroupId": "ag-2"
+     },
+     { "name": "c", "displayName": null, "type": "channel", "channelType": "x", "platformId": "y", "agentGroupId": null
+     }
+    ]
+   ]
+  },
+  { "on": "in", "call": "replaceDestinations", "args": [
+    [
+     { "name": "b", "displayName": "B", "type": "agent", "channelType": "slack", "platformId": null, "agentGroupId": "ag-2"
+     }
+    ]
+   ], "throws": true
+  },
+  { "on": "in", "call": "getInboundHistory", "args": [ 3
+   ]
+  },
+  { "on": "in", "call": "getConversationRoot", "args": []
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "e1", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "session-echo", "threadId": null, "content": "{\"text\":\"e1\"}", "processAfter": null, "recurrence": null, "trigger": false
+    }
+   ]
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "e2", "kind": "chat", "timestamp": "2026-01-14T00:00:00.000Z", "platformId": "C1", "channelType": "session-echo", "threadId": null, "content": "{\"text\":\"e2\"}", "processAfter": null, "recurrence": null, "trigger": false
+    }
+   ]
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "e3", "kind": "chat", "timestamp": "2026-01-15T00:00:00.000Z", "platformId": "C1", "channelType": "session-echo", "threadId": null, "content": "{\"text\":\"e3\"}", "processAfter": null, "recurrence": null, "trigger": false
+    }
+   ]
+  },
+  { "call": "src/modules/cross-session-context/prune.ts#pruneEchoBacklog", "args": [
+    { "$": "ref", "v": "in"
+    }
+   ]
+  },
+  { "on": "in", "call": "prunePendingMessages", "args": [ "session-echo", "2020-01-01T00:00:00.000Z", 1
+   ]
+  }
+ ], "observe": { "sqlite": [ "inbound.db", "outbound.db"
+  ]
+ }
+}

@@ -22,6 +22,7 @@ export function loadConfig(start = process.cwd()) {
     generated: {},
     assumePure: [],
     normalize: [],
+    comparisons: [],
     ...raw,
     rust: { dir: 'rust', probe: ['rust/target/debug/probe'], checks: [], ...raw.rust },
     stateDir: path.join(dir, raw.state ?? 'rustport'),

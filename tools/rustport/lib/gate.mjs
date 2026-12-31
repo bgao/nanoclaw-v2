@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import { loadCases } from './record.mjs';
 import { portedFunctions } from './probe.mjs';
-import { indexRust, loadWaivers } from './rust-index.mjs';
+import { expand, indexRust, loadWaivers } from './rust-index.mjs';
 import { loadScenarios, scenarioSymbols, verifyCases, verifyScenarios } from './verify.mjs';
 import { readJson, run, writeJson } from './util.mjs';
 
@@ -51,6 +51,7 @@ export async function gate(config, inventory, ids, { checks = true, log = () => 
   const failed = await verifyScenarios(config, scenarios);
   problems.push(...failed.map((f) => `Scenario ${f.scenario}${f.step === undefined ? '' : ` step ${f.step} ${f.call}`}: ${f.difference}`));
   const played = new Set(scenarios.flatMap(scenarioSymbols));
+  const compared = await runComparisons(config, ids, problems, log);
 
   const evidence = {};
   for (const id of ids) {
@@ -68,6 +69,7 @@ export async function gate(config, inventory, ids, { checks = true, log = () => 
       const proof = [
         cases.functions.has(entry.symbol) && 'replayed',
         [...played].some((s) => s === entry.symbol || s.startsWith(`${entry.symbol}.`)) && 'scenario',
+        compared.has(entry.symbol) && 'compared',
         index.tests.has(entry.symbol) && 'test',
       ].filter(Boolean);
       if (!proof.length && entry.kind !== 'const' && entry.kind !== 'enum') {
@@ -83,6 +85,23 @@ export async function gate(config, inventory, ids, { checks = true, log = () => 
     writeJson(ledgerFile(config), ledger);
   }
   return { ok: !problems.length, problems, evidence, checked: cases.checked, scenarios: scenarios.length };
+}
+
+/**
+ * The project's own programs that run both sides as a whole, such as a command line against its server.
+ * Each names what it exercises in "covers" and exits with 0 when both sides agree.
+ */
+async function runComparisons(config, ids, problems, log) {
+  const covered = new Set();
+  for (const { run: argv, covers } of config.comparisons) {
+    const symbols = covers.flatMap(expand);
+    if (!symbols.some((symbol) => ids.includes(symbol.split('#')[0]))) continue;
+    log(`  ${argv.join(' ')}`);
+    const result = await run(argv, { cwd: config.root });
+    if (result.code === 0) symbols.forEach((symbol) => covered.add(symbol));
+    else problems.push(`${argv.join(' ')} failed:\n${(result.stdout + result.stderr).slice(-6000)}`);
+  }
+  return covered;
 }
 
 /** At most three examples per function, so one bug does not hide the others. */

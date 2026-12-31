@@ -1,0 +1,333 @@
+{
+  "results": [
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": null
+    },
+    {
+      "ok": null
+    },
+    {
+      "ok": null
+    },
+    {
+      "ok": null
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "err": "invalid mailbox field kind: expected string"
+    },
+    {
+      "ok": [
+        {
+          "id": "o1",
+          "kind": "chat",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": null,
+          "content": "{\"text\":\"o1\"}",
+          "inReplyTo": null
+        },
+        {
+          "id": "o2",
+          "kind": "chat",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": null,
+          "content": "{\"text\":\"o2\"}",
+          "inReplyTo": null
+        },
+        {
+          "id": "a",
+          "kind": "chat",
+          "platformId": "ag-2",
+          "channelType": "agent",
+          "threadId": null,
+          "content": "{\"text\":\"a\"}",
+          "inReplyTo": null
+        },
+        {
+          "id": "s",
+          "kind": "system",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": null,
+          "content": "{\"text\":\"s\"}",
+          "inReplyTo": null
+        },
+        {
+          "id": "t",
+          "kind": "chat",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": "slack:C1:",
+          "content": "{\"text\":\"t\"}",
+          "inReplyTo": null
+        },
+        {
+          "id": "u",
+          "kind": "chat",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": "slack:C1:9",
+          "content": "{\"text\":\"u\"}",
+          "inReplyTo": null
+        }
+      ]
+    },
+    {
+      "ok": [
+        {
+          "id": "o2",
+          "kind": "chat",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": null,
+          "content": "{\"text\":\"o2\"}",
+          "inReplyTo": null
+        },
+        {
+          "id": "t",
+          "kind": "chat",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": "slack:C1:",
+          "content": "{\"text\":\"t\"}",
+          "inReplyTo": null
+        },
+        {
+          "id": "u",
+          "kind": "chat",
+          "platformId": "C1",
+          "channelType": "slack",
+          "threadId": "slack:C1:9",
+          "content": "{\"text\":\"u\"}",
+          "inReplyTo": null
+        }
+      ]
+    },
+    {
+      "ok": [
+        {
+          "timestamp": "2026-01-15T12:34:56.789Z",
+          "kind": "chat",
+          "content": "{\"text\":\"u\"}"
+        },
+        {
+          "timestamp": "2026-01-15T12:34:56.789Z",
+          "kind": "chat",
+          "content": "{\"text\":\"t\"}"
+        },
+        {
+          "timestamp": "2026-01-15T12:34:56.789Z",
+          "kind": "system",
+          "content": "{\"text\":\"s\"}"
+        }
+      ]
+    },
+    {
+      "ok": [
+        {
+          "timestamp": "2026-01-15T12:34:56.789Z",
+          "content": "{\"text\":\"t\"}"
+        },
+        {
+          "timestamp": "2026-01-15T12:34:56.789Z",
+          "content": "{\"text\":\"o2\"}"
+        },
+        {
+          "timestamp": "2026-01-15T12:34:56.789Z",
+          "content": "{\"text\":\"o1\"}",
+          "platformMessageId": "p-1"
+        }
+      ]
+    },
+    {
+      "ok": true
+    },
+    {
+      "ok": false
+    },
+    {
+      "ok": null
+    },
+    {
+      "ok": []
+    },
+    {
+      "ok": []
+    },
+    {
+      "ok": 0
+    }
+  ],
+  "files": {},
+  "sqlite": {
+    "inbound.db": {
+      "schema": {
+        "index idx_messages_in_series": "CREATE INDEX idx_messages_in_series ON messages_in(series_id)",
+        "index idx_messages_in_trigger_seq": "CREATE INDEX idx_messages_in_trigger_seq ON messages_in(\"trigger\", seq)",
+        "table delivered": "CREATE TABLE delivered ( message_out_id TEXT PRIMARY KEY, platform_message_id TEXT, status TEXT NOT NULL DEFAULT 'delivered', delivered_at TEXT NOT NULL )",
+        "table destinations": "CREATE TABLE destinations ( name TEXT PRIMARY KEY, display_name TEXT, type TEXT NOT NULL, channel_type TEXT, platform_id TEXT, agent_group_id TEXT )",
+        "table messages_in": "CREATE TABLE messages_in ( id TEXT PRIMARY KEY, seq INTEGER UNIQUE, kind TEXT NOT NULL, timestamp TEXT NOT NULL, status TEXT DEFAULT 'pending', process_after TEXT, recurrence TEXT, series_id TEXT, tries INTEGER DEFAULT 0, trigger INTEGER NOT NULL DEFAULT 1, platform_id TEXT, channel_type TEXT, thread_id TEXT, content TEXT NOT NULL, source_session_id TEXT, on_wake INTEGER NOT NULL DEFAULT 0 )",
+        "table session_routing": "CREATE TABLE session_routing ( id INTEGER PRIMARY KEY CHECK (id = 1), channel_type TEXT, platform_id TEXT, thread_id TEXT )"
+      },
+      "tables": {
+        "delivered": [
+          {
+            "message_out_id": "o1",
+            "platform_message_id": "p-1",
+            "status": "delivered",
+            "delivered_at": "2026-01-15T12:34:56.789Z"
+          }
+        ],
+        "destinations": [],
+        "messages_in": [],
+        "session_routing": []
+      },
+      "userVersion": 0
+    },
+    "outbound.db": {
+      "schema": {
+        "table container_state": "CREATE TABLE container_state ( id INTEGER PRIMARY KEY CHECK (id = 1), current_tool TEXT, tool_declared_timeout_ms INTEGER, tool_started_at TEXT, updated_at TEXT NOT NULL )",
+        "table messages_out": "CREATE TABLE messages_out ( id TEXT PRIMARY KEY, seq INTEGER UNIQUE, in_reply_to TEXT, timestamp TEXT NOT NULL, deliver_after TEXT, recurrence TEXT, kind TEXT NOT NULL, platform_id TEXT, channel_type TEXT, thread_id TEXT, content TEXT NOT NULL )",
+        "table processing_ack": "CREATE TABLE processing_ack ( message_id TEXT PRIMARY KEY, status TEXT NOT NULL, status_changed TEXT NOT NULL )",
+        "table session_state": "CREATE TABLE session_state ( key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL )"
+      },
+      "tables": {
+        "container_state": [],
+        "messages_out": [
+          {
+            "id": "o1",
+            "seq": 2,
+            "in_reply_to": null,
+            "timestamp": "2026-01-15T12:34:56.789Z",
+            "deliver_after": null,
+            "recurrence": null,
+            "kind": "chat",
+            "platform_id": "C1",
+            "channel_type": "slack",
+            "thread_id": null,
+            "content": "{\"text\":\"o1\"}"
+          },
+          {
+            "id": "o2",
+            "seq": 4,
+            "in_reply_to": null,
+            "timestamp": "2026-01-15T12:34:56.789Z",
+            "deliver_after": null,
+            "recurrence": null,
+            "kind": "chat",
+            "platform_id": "C1",
+            "channel_type": "slack",
+            "thread_id": null,
+            "content": "{\"text\":\"o2\"}"
+          },
+          {
+            "id": "a",
+            "seq": 6,
+            "in_reply_to": null,
+            "timestamp": "2026-01-15T12:34:56.789Z",
+            "deliver_after": null,
+            "recurrence": null,
+            "kind": "chat",
+            "platform_id": "ag-2",
+            "channel_type": "agent",
+            "thread_id": null,
+            "content": "{\"text\":\"a\"}"
+          },
+          {
+            "id": "s",
+            "seq": 8,
+            "in_reply_to": null,
+            "timestamp": "2026-01-15T12:34:56.789Z",
+            "deliver_after": null,
+            "recurrence": null,
+            "kind": "system",
+            "platform_id": "C1",
+            "channel_type": "slack",
+            "thread_id": null,
+            "content": "{\"text\":\"s\"}"
+          },
+          {
+            "id": "t",
+            "seq": 10,
+            "in_reply_to": null,
+            "timestamp": "2026-01-15T12:34:56.789Z",
+            "deliver_after": null,
+            "recurrence": null,
+            "kind": "chat",
+            "platform_id": "C1",
+            "channel_type": "slack",
+            "thread_id": "slack:C1:",
+            "content": "{\"text\":\"t\"}"
+          },
+          {
+            "id": "u",
+            "seq": 12,
+            "in_reply_to": null,
+            "timestamp": "2026-01-15T12:34:56.789Z",
+            "deliver_after": null,
+            "recurrence": null,
+            "kind": "chat",
+            "platform_id": "C1",
+            "channel_type": "slack",
+            "thread_id": "slack:C1:9",
+            "content": "{\"text\":\"u\"}"
+          }
+        ],
+        "processing_ack": [],
+        "session_state": []
+      },
+      "userVersion": 0
+    }
+  }
+}

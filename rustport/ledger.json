@@ -1,0 +1,358 @@
+{
+  "modules": {
+    "src/attachment-naming.ts": {
+      "hash": "53c8ca0fb4b9fb9c",
+      "evidence": {
+        "extForMime": "replayed",
+        "deriveAttachmentName": "replayed"
+      }
+    },
+    "src/attachment-safety.ts": {
+      "hash": "deb8fe0991e3bb81",
+      "evidence": {
+        "isSafeAttachmentName": "replayed",
+        "inboxFolderName": "replayed"
+      }
+    },
+    "src/card-text.ts": {
+      "hash": "d43884d181a074d0",
+      "evidence": {
+        "escapeInvisibles": "replayed",
+        "quoteForCard": "replayed",
+        "TRUNCATED_MARK": "const",
+        "fenceForCard": "replayed"
+      }
+    },
+    "src/channels/ask-question.ts": {
+      "hash": "8135d3d7416508a6",
+      "evidence": {
+        "normalizeOption": "replayed",
+        "normalizeOptions": "replayed",
+        "MAX_CARD_QUESTION_LENGTH": "const",
+        "CardTooLongError": "test",
+        "cardQuestionTooLong": "replayed"
+      }
+    },
+    "src/channels/card-parts.ts": {
+      "hash": "426d6110a14ab22a",
+      "evidence": {
+        "isRecord": "replayed",
+        "isCardPart": "replayed",
+        "cardProblems": "replayed"
+      }
+    },
+    "src/channels/telegram-markdown-sanitize.ts": {
+      "hash": "1db909903841706c",
+      "evidence": {
+        "sanitizeTelegramLegacyMarkdown": "replayed"
+      }
+    },
+    "src/cli/args.ts": {
+      "hash": "9a89b95004340d1c",
+      "evidence": {
+        "normalizeArgs": "replayed"
+      }
+    },
+    "src/cli/client.ts": {
+      "hash": "0de892d3653fa501",
+      "evidence": {}
+    },
+    "src/cli/format-tasks.ts": {
+      "hash": "8231c3f4766b2b4e",
+      "evidence": {
+        "formatTasksTable": "replayed"
+      }
+    },
+    "src/cli/format.ts": {
+      "hash": "64920b23cd604577",
+      "evidence": {
+        "localizeIsoTimestamps": "scenario",
+        "formatResponse": "scenario"
+      }
+    },
+    "src/cli/frame.ts": {
+      "hash": "b3bece7e2aebfaf2",
+      "evidence": {}
+    },
+    "src/cli/parse-argv.ts": {
+      "hash": "cb6cb40a165cc2c9",
+      "evidence": {
+        "parseArgv": "replayed"
+      }
+    },
+    "src/cli/socket-client.ts": {
+      "hash": "dc7857cf9b1ba00f",
+      "evidence": {
+        "DEFAULT_SOCKET_PATH": "waived: The caller joins ncl.sock to the data folder.",
+        "SocketTransport": "compared"
+      }
+    },
+    "src/cli/stdin-json.ts": {
+      "hash": "dd0a4b11d20926b6",
+      "evidence": {
+        "MAX_STDIN_JSON_BYTES": "const",
+        "StdinJsonInputError": "compared+test",
+        "readStdinJsonArgs": "compared+test"
+      }
+    },
+    "src/cli/transport-errors.ts": {
+      "hash": "5a3743da97b0a9f9",
+      "evidence": {
+        "formatTransportError": "compared"
+      }
+    },
+    "src/cli/transport.ts": {
+      "hash": "72de0532e62ed187",
+      "evidence": {}
+    },
+    "src/config.ts": {
+      "hash": "7038af16ebe8d194",
+      "evidence": {
+        "ASSISTANT_NAME": "waived: Only setup scripts read them, and those stay in TypeScript.",
+        "DEFAULT_AGENT_PROVIDER": "scenario",
+        "DEFAULT_MODEL": "scenario",
+        "FAST_MODE": "scenario",
+        "ASSISTANT_HAS_OWN_NUMBER": "waived: Only setup scripts read them, and those stay in TypeScript.",
+        "MOUNT_ALLOWLIST_PATH": "scenario",
+        "SENDER_ALLOWLIST_PATH": "scenario",
+        "STORE_DIR": "scenario",
+        "GROUPS_DIR": "scenario",
+        "DATA_DIR": "scenario",
+        "CENTRAL_DB_PATH": "scenario",
+        "TEMPLATES_DIR": "scenario",
+        "CONTAINER_IMAGE_BASE": "scenario",
+        "CONTAINER_IMAGE": "scenario",
+        "INSTALL_SLUG": "const",
+        "CONTAINER_INSTALL_LABEL": "const",
+        "CONTAINER_CPU_LIMIT": "scenario",
+        "CONTAINER_MEMORY_LIMIT": "scenario",
+        "CONTAINER_PIDS_LIMIT": "scenario",
+        "EGRESS_LOCKDOWN": "scenario",
+        "EGRESS_NETWORK": "scenario",
+        "ABSOLUTE_CEILING_MS_RAW": "scenario",
+        "CLAIM_STUCK_MS_RAW": "scenario",
+        "getWebhookPort": "scenario+test",
+        "getWebhookHost": "scenario+test",
+        "TIMEZONE": "scenario"
+      }
+    },
+    "src/env.ts": {
+      "hash": "c12afbe6c7379d95",
+      "evidence": {
+        "readEnvFile": "scenario",
+        "envValue": "scenario"
+      }
+    },
+    "src/gateway-approval-presentation.ts": {
+      "hash": "887596ce5c176d15",
+      "evidence": {
+        "MAX_CARD_TITLE_CHARS": "const",
+        "gatewayApprovalPresentation": "replayed"
+      }
+    },
+    "src/gateway-approval-summary.ts": {
+      "hash": "94a078d211c497d1",
+      "evidence": {
+        "markedCut": "replayed",
+        "normalizeGatewayApprovalSummary": "replayed"
+      }
+    },
+    "src/group-folder.ts": {
+      "hash": "1e15c55716cddcec",
+      "evidence": {
+        "isValidGroupFolder": "replayed",
+        "assertValidGroupFolder": "replayed",
+        "newGroupFolder": "test",
+        "resolveGroupFolderPath": "test",
+        "groupFolderExistsOnDisk": "test"
+      }
+    },
+    "src/install-slug.ts": {
+      "hash": "7bb001ad96f22dce",
+      "evidence": {
+        "getInstallSlug": "scenario",
+        "getLaunchdLabel": "scenario",
+        "getSystemdUnit": "scenario",
+        "getContainerImageBase": "scenario",
+        "getDefaultContainerImage": "scenario"
+      }
+    },
+    "src/log.ts": {
+      "hash": "ce3699d3950baeb6",
+      "evidence": {
+        "log": "test"
+      }
+    },
+    "src/mailbox/compose.ts": {
+      "hash": "19f36aad8f2e4d78",
+      "evidence": {}
+    },
+    "src/mailbox/index.ts": {
+      "hash": "3796a242e43e7abd",
+      "evidence": {
+        "getAgentMailbox": "waived: Swapping the mailbox implementation at start-up is a TypeScript extension point. The port has one implementation, SqliteAgentMailbox.",
+        "registerAgentMailbox": "waived: Swapping the mailbox implementation at start-up is a TypeScript extension point. The port has one implementation, SqliteAgentMailbox.",
+        "resetAgentMailboxForTesting": "waived: Swapping the mailbox implementation at start-up is a TypeScript extension point. The port has one implementation, SqliteAgentMailbox."
+      }
+    },
+    "src/mailbox/model.ts": {
+      "hash": "7323e0c76914db8e",
+      "evidence": {
+        "parseIsoTimestamp": "replayed",
+        "parseInboundWrite": "replayed",
+        "parseInboundRecord": "replayed",
+        "parseOutboundWrite": "replayed",
+        "parseDirectOutboundWrite": "replayed",
+        "parseOutboundRecord": "replayed",
+        "parseOutboundDelivery": "replayed",
+        "parseProcessingAckRecord": "replayed",
+        "parseDeliveryRecord": "scenario",
+        "parseDestinationRecord": "replayed",
+        "parseSessionRoutingRecord": "replayed",
+        "parseStateRecord": "scenario",
+        "parseContainerRecord": "replayed",
+        "parseTaskRecord": "replayed",
+        "parseTaskWrite": "replayed",
+        "createInboundRecord": "replayed",
+        "createTaskInboundRecord": "replayed",
+        "createOutboundRecord": "replayed",
+        "createDirectOutboundRecord": "replayed",
+        "outboundDelivery": "replayed",
+        "parseMailboxRecord": "waived: Only other mailbox implementations use it."
+      }
+    },
+    "src/mailbox/sqlite/index.ts": {
+      "hash": "24a275d8b2eb7a4b",
+      "evidence": {
+        "wrapSqliteInbound": "scenario",
+        "wrapSqliteOutbound": "scenario",
+        "SqliteAgentMailbox": "test"
+      }
+    },
+    "src/mailbox/sqlite/paths.ts": {
+      "hash": "42f2c772908b8161",
+      "evidence": {
+        "sessionMailboxDir": "test",
+        "sessionMailboxPath": "test",
+        "inboundDbPath": "test",
+        "outboundDbPath": "test"
+      }
+    },
+    "src/mailbox/sqlite/schema.ts": {
+      "hash": "172492f0f7e4c0c7",
+      "evidence": {
+        "INBOUND_SCHEMA": "const",
+        "OUTBOUND_SCHEMA": "const"
+      }
+    },
+    "src/mailbox/sqlite/session-db.ts": {
+      "hash": "5936d3cc912b94c9",
+      "evidence": {
+        "ensureSchema": "scenario",
+        "openInboundDb": "scenario",
+        "openOutboundDb": "scenario",
+        "openOutboundDbRw": "scenario",
+        "upsertSessionRouting": "scenario",
+        "replaceDestinations": "scenario",
+        "nextEvenSeq": "scenario",
+        "insertMessage": "scenario",
+        "countDueMessages": "scenario",
+        "getDueInboundMessages": "scenario",
+        "markMessageFailed": "scenario",
+        "retryWithBackoff": "scenario",
+        "getMessageForRetry": "scenario",
+        "syncProcessingAcks": "scenario",
+        "getProcessingClaims": "scenario",
+        "deleteOrphanProcessingClaims": "scenario",
+        "getContainerState": "scenario",
+        "getDueOutboundMessages": "scenario",
+        "getDeliveredIds": "scenario",
+        "markDelivered": "scenario",
+        "markDeliveryFailed": "scenario",
+        "migrateDeliveredTable": "test",
+        "migrateMessagesInTable": "test",
+        "getInboundSourceSessionId": "scenario",
+        "getMostRecentPeerSourceSessionId": "scenario"
+      }
+    },
+    "src/mailbox/sqlite/tasks.ts": {
+      "hash": "e72deab7631ba22d",
+      "evidence": {
+        "insertTaskRow": "scenario",
+        "cancelTask": "scenario",
+        "cancelAllTasks": "scenario",
+        "pauseTask": "scenario",
+        "resumeTask": "scenario",
+        "deleteTask": "scenario",
+        "updateTask": "scenario",
+        "getCompletedRecurring": "scenario",
+        "trailingFailedRuns": "scenario",
+        "insertRecurrence": "waived: Only its own tests call it. armNextTask does this in one transaction.",
+        "clearRecurrence": "scenario",
+        "SUPERSEDED_TASK_CONTENT": "const",
+        "compactSupersededOccurrences": "scenario"
+      }
+    },
+    "src/mailbox/types.ts": {
+      "hash": "5d8f2cee5c9e1c55",
+      "evidence": {}
+    },
+    "src/modules/cross-session-context/config.ts": {
+      "hash": "9fae63f24bda6176",
+      "evidence": {
+        "ECHO_CHANNEL_TYPE": "const",
+        "ECHO_SIBLING_SURFACE": "const",
+        "ECHO_TASK_SURFACE": "const",
+        "ECHO_TEXT_MAX_CHARS": "const",
+        "ECHO_BACKLOG_CAP": "const",
+        "ECHO_MAX_AGE_DAYS": "const",
+        "ECHO_MAX_AGE_MS": "const",
+        "HOT_SESSION_LIMIT": "const",
+        "ECHO_CONCURRENCY": "const",
+        "ECHO_TIMELINE_SURFACE": "const",
+        "ECHO_CHANNEL_TIMELINE_SURFACE": "const"
+      }
+    },
+    "src/modules/cross-session-context/prune.ts": {
+      "hash": "30bee0793cbff86e",
+      "evidence": {
+        "pruneEchoBacklog": "scenario"
+      }
+    },
+    "src/modules/scheduling/task-content.ts": {
+      "hash": "32c8a6f90437e381",
+      "evidence": {
+        "parseTaskContent": "replayed"
+      }
+    },
+    "src/platform-id.ts": {
+      "hash": "cb8d0355f622aca3",
+      "evidence": {
+        "namespacedPlatformId": "scenario"
+      }
+    },
+    "src/slash-command.ts": {
+      "hash": "a7a4e1b33bbd66bc",
+      "evidence": {
+        "commandText": "replayed",
+        "slashCommandName": "replayed",
+        "withoutBotSuffix": "replayed"
+      }
+    },
+    "src/timezone.ts": {
+      "hash": "d409a2b5067e8475",
+      "evidence": {
+        "timezoneLinks": "const",
+        "isIanaTimezone": "replayed",
+        "normalizeStoredTimezone": "replayed",
+        "isValidTimezone": "replayed",
+        "resolveTimezone": "replayed",
+        "isSameTimezone": "replayed",
+        "formatLocalTime": "replayed",
+        "formatLocalStamp": "replayed",
+        "hasExplicitOffset": "replayed",
+        "parseZonedToUtc": "replayed"
+      }
+    }
+  }
+}

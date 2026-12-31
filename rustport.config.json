@@ -27,6 +27,12 @@
     "container/agent-runner/src/cli/stdin-json.ts": "src/cli/stdin-json.ts"
   },
   "assumePure": ["src/log.ts"],
+  "comparisons": [
+    {
+      "run": ["node", "rust/parity/ncl.mjs"],
+      "covers": ["src/cli/socket-client.ts#SocketTransport", "src/cli/transport-errors.ts#formatTransportError", "src/cli/stdin-json.ts#{readStdinJsonArgs,StdinJsonInputError}"]
+    }
+  ],
   "rust": {
     "dir": "rust",
     "probe": ["rust/target/debug/probe"],

@@ -1,0 +1,63 @@
+{ "files": { ".env": "# note\nTZ=\"Asia/Tokyo\"\nDEFAULT_AGENT_PROVIDER=Codex\nNANOCLAW_FAST_MODE=TRUE\nWEBHOOK_PORT=8080 \nWEBHOOK_HOST=::1\nCONTAINER_PIDS_LIMIT=9\nNANOCLAW_DEFAULT_MODEL='m x'\nNANOCLAW_EGRESS_LOCKDOWN=true\nCONTAINER_CPU_LIMIT=\n A = b=c \nnope\n"
+ }, "env": { "TZ": "us/pacific", "DEFAULT_AGENT_PROVIDER": "Cursor", "NANOCLAW_FAST_MODE": "yes", "CONTAINER_PIDS_LIMIT": "", "WEBHOOK_PORT": "70000", "WEBHOOK_HOST": "localhost", "NANOCLAW_TEMPLATES_DIR": "../t/./x", "CONTAINER_IMAGE": "i:1", "CONTAINER_IMAGE_BASE": "b", "NANOCLAW_CLAIM_STUCK_MS": "5"
+ }, "steps": [
+  { "get": "src/config.ts#DEFAULT_AGENT_PROVIDER", "throws": true
+  },
+  { "get": "src/config.ts#DEFAULT_MODEL", "throws": true
+  },
+  { "get": "src/config.ts#FAST_MODE", "throws": true
+  },
+  { "get": "src/config.ts#MOUNT_ALLOWLIST_PATH", "throws": true
+  },
+  { "get": "src/config.ts#SENDER_ALLOWLIST_PATH", "throws": true
+  },
+  { "get": "src/config.ts#STORE_DIR", "throws": true
+  },
+  { "get": "src/config.ts#GROUPS_DIR", "throws": true
+  },
+  { "get": "src/config.ts#DATA_DIR", "throws": true
+  },
+  { "get": "src/config.ts#CENTRAL_DB_PATH", "throws": true
+  },
+  { "get": "src/config.ts#TEMPLATES_DIR", "throws": true
+  },
+  { "get": "src/config.ts#CONTAINER_CPU_LIMIT", "throws": true
+  },
+  { "get": "src/config.ts#CONTAINER_MEMORY_LIMIT", "throws": true
+  },
+  { "get": "src/config.ts#CONTAINER_PIDS_LIMIT", "throws": true
+  },
+  { "get": "src/config.ts#EGRESS_LOCKDOWN", "throws": true
+  },
+  { "get": "src/config.ts#EGRESS_NETWORK", "throws": true
+  },
+  { "get": "src/config.ts#ABSOLUTE_CEILING_MS_RAW", "throws": true
+  },
+  { "get": "src/config.ts#CLAIM_STUCK_MS_RAW", "throws": true
+  },
+  { "get": "src/config.ts#TIMEZONE", "throws": true
+  },
+  { "call": "src/config.ts#getWebhookPort", "throws": true
+  },
+  { "call": "src/config.ts#getWebhookHost", "throws": true
+  },
+  { "call": "src/env.ts#envValue", "args": [ "TZ"
+   ], "throws": true
+  },
+  { "call": "src/env.ts#envValue", "args": [ "A"
+   ], "throws": true
+  },
+  { "call": "src/env.ts#envValue", "args": [ "NONE"
+   ], "throws": true
+  },
+  { "call": "src/env.ts#readEnvFile", "args": [
+    [ "TZ", "A", "nope", "CONTAINER_CPU_LIMIT", "WEBHOOK_PORT"
+    ]
+   ], "throws": true
+  },
+  { "get": "src/config.ts#CONTAINER_IMAGE"
+  },
+  { "get": "src/config.ts#CONTAINER_IMAGE_BASE"
+  }
+ ]
+}

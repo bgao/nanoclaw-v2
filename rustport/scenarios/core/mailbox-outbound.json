@@ -1,0 +1,104 @@
+{ "steps": [
+  { "call": "src/mailbox/sqlite/session-db.ts#ensureSchema", "args": [ "inbound.db", "inbound"
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#ensureSchema", "args": [ "outbound.db", "outbound"
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openInboundDb", "args": [ "inbound.db"
+   ], "as": "idb"
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openOutboundDbRw", "args": [ "outbound.db"
+   ], "as": "odb"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteInbound", "args": [
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "in"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteOutbound", "args": [
+    { "$": "ref", "v": "odb"
+    },
+    { "$": "undefined"
+    },
+    { "$": "undefined"
+    },
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "out"
+  },
+  { "on": "in", "call": "markDelivered", "args": [ "o1", "p-1"
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "o1", "kind": "chat", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"o1\"}"
+    }
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "o2", "kind": "chat", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"o2\"}"
+    }
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "o1", "kind": "chat", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "again"
+    }
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "a", "kind": "chat", "platformId": "ag-2", "channelType": "agent", "threadId": null, "content": "{\"text\":\"a\"}"
+    }
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "s", "kind": "system", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"s\"}"
+    }
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "t", "kind": "chat", "platformId": "C1", "channelType": "slack", "threadId": "slack:C1:", "content": "{\"text\":\"t\"}"
+    }
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "u", "kind": "chat", "platformId": "C1", "channelType": "slack", "threadId": "slack:C1:9", "content": "{\"text\":\"u\"}"
+    }
+   ]
+  },
+  { "on": "out", "call": "writeDirect", "args": [
+    { "id": "z"
+    }
+   ], "throws": true
+  },
+  { "on": "out", "call": "getDueMessages", "args": []
+  },
+  { "on": "out", "call": "getDueMessages", "args": [
+    { "$": "Set", "v": [ "o1", "a", "s"
+     ]
+    }
+   ]
+  },
+  { "on": "out", "call": "getOutboundHistory", "args": [ 3
+   ]
+  },
+  { "on": "out", "call": "getTopLevelOutbound", "args": [ 10
+   ]
+  },
+  { "on": "out", "call": "hasMessagesToOtherAgents", "args": [ "ag-1"
+   ]
+  },
+  { "on": "out", "call": "hasMessagesToOtherAgents", "args": [ "ag-2"
+   ]
+  },
+  { "on": "out", "call": "getContainerState", "args": []
+  },
+  { "on": "out", "call": "getTerminalProcessingAcks", "args": []
+  },
+  { "on": "out", "call": "getProcessingClaims", "args": []
+  },
+  { "on": "out", "call": "deleteOrphanProcessingClaims", "args": []
+  }
+ ], "observe": { "sqlite": [ "inbound.db", "outbound.db"
+  ]
+ }
+}

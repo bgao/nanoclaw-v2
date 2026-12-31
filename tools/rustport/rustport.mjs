@@ -63,7 +63,7 @@ function status(config, inventory, slices) {
     codeLines: { done: sum(done), total: sum(states) },
     stale: states.filter((s) => s.state === 'stale').map((s) => s.m.id),
     evidence: {
-      comparedWithOriginal: proofs.filter((p) => /replayed|scenario/.test(p)).length,
+      comparedWithOriginal: proofs.filter((p) => /replayed|scenario|compared/.test(p)).length,
       rustTestOnly: proofs.filter((p) => p === 'test').length,
       waived: proofs.filter((p) => p.startsWith('waived')).length,
       constants: proofs.filter((p) => p === 'const' || p === 'enum').length,

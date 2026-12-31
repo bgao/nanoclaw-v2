@@ -1,0 +1,11 @@
+[package]
+name = "ncl"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "NanoClaw's admin command line."
+
+[dependencies]
+anyhow.workspace = true
+jsrt.workspace = true
+nanoclaw-core.workspace = true

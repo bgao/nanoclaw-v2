@@ -1,0 +1,18 @@
+[package]
+name = "nanoclaw-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "What the host, the agent runner and ncl share: the mailbox contract, text helpers and time zones."
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+getrandom.workspace = true
+jsrt.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+sha2.workspace = true

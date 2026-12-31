@@ -6,6 +6,7 @@ import { difference } from './codec.mjs';
 import { loadCases } from './record.mjs';
 import { runOriginal, runPort } from './probe.mjs';
 import { CLOCK } from './record.mjs';
+import { loadWaivedInputs } from './rust-index.mjs';
 import { UserError, globToRegExp, mapLimit, readJson, walk, writeJson } from './util.mjs';
 
 /** Compare the port with the stored answers of the original. */
@@ -15,11 +16,12 @@ export async function verifyCases(config, ids, ported, { live = false } = {}) {
   if (!requests.length) return { checked: 0, failures: [], functions: new Set() };
   const port = await runPort(config, requests);
   const original = live ? await runOriginal(config, requests) : null;
+  const waived = loadWaivedInputs(config);
   const failures = [];
   cases.forEach((c, id) => {
     const expected = original ? original.get(id).results[0] : c.out;
     const found = compareResult(expected, port.get(id).results[0]);
-    if (found) failures.push({ fn: c.fn, args: c.args, difference: found });
+    if (found && !waived(c.fn, c.args)) failures.push({ fn: c.fn, args: c.args, difference: found });
   });
   return { checked: cases.length, failures, functions: new Set(cases.map((c) => c.fn)) };
 }
@@ -57,6 +59,14 @@ async function play(config, scenario, side) {
       const file = path.join(cwd, name);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, content);
+    }
+    for (const [name, script] of Object.entries(scenario.sqlite ?? {})) {
+      const file = path.join(cwd, name);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const { DatabaseSync } = await import('node:sqlite');
+      const db = new DatabaseSync(file);
+      db.exec(script);
+      db.close();
     }
     const request = { id: 0, clock: scenario.clock ? Date.parse(scenario.clock) : CLOCK, steps: scenario.steps, source: scenario.source };
     const env = { HOME: cwd, ...scenario.env };
