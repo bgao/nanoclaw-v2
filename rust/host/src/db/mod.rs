@@ -44,15 +44,19 @@ pub trait FromRow: Sized {
     fn from_row(row: &Row<'_>) -> rusqlite::Result<Self>;
 }
 
-/// A struct with one field for each column it reads, by name.
+/// A struct with one field for each column it reads, by name. `= value` is what NULL means.
 macro_rules! row {
-    ($(#[$meta:meta])* $name:ident { $($(#[$field_meta:meta])* $field:ident: $type:ty),+ $(,)? }) => {
+    (@get $row:ident $field:ident) => { $row.get(stringify!($field))? };
+    (@get $row:ident $field:ident $null:expr) => {
+        $row.get::<_, Option<_>>(stringify!($field))?.unwrap_or($null)
+    };
+    ($(#[$meta:meta])* $name:ident { $($(#[$field_meta:meta])* $field:ident: $type:ty $(= $null:expr)?),+ $(,)? }) => {
         $(#[$meta])*
         #[derive(Clone, Debug, PartialEq, serde::Serialize)]
         pub struct $name { $($(#[$field_meta])* pub $field: $type),+ }
         impl $crate::db::FromRow for $name {
             fn from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
-                Ok(Self { $($field: row.get(stringify!($field))?),+ })
+                Ok(Self { $($field: $crate::db::row!(@get row $field $($null)?)),+ })
             }
         }
     };

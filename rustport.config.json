@@ -35,6 +35,10 @@
     {
       "name": "runner",
       "run": ["node", "--no-warnings", "rust/parity/runner.mjs"]
+    },
+    {
+      "name": "host",
+      "run": ["node", "--no-warnings", "rust/parity/host.mjs"]
     }
   ],
   "rust": {

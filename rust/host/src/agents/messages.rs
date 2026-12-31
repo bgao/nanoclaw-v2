@@ -220,7 +220,7 @@ impl Host {
         let Some(to) = text("platform_id").filter(|to| !to.is_empty()) else {
             log::warn("a2a_message_gate apply: missing target", json!({"sessionId": session.id}));
             let what = "Message approved but the target agent group was missing from the request.";
-            return self.notify_agent(session, what).await;
+            return self.leave_note(session, "appr-note", what);
         };
         let message = AgentMessage {
             id: text("id").unwrap_or_else(|| format!("a2a-gate-{}", date::now())),
@@ -234,7 +234,7 @@ impl Host {
             fields["reason"] = json!(reason);
             log::warn("Approved a2a replay refused by the guard", fields);
             let what = format!("Message approved, but not delivered — no longer authorized: {reason}");
-            return self.notify_agent(session, &what).await;
+            return self.leave_note(session, "appr-note", &what);
         }
         log::info("Held agent message delivered after approval", fields);
         Ok(())

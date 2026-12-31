@@ -78,7 +78,7 @@ impl Host {
             title: format!("Create agent: {}", quote_for_card(name)),
             question: format!(
                 "Agent {} wants to create a new sub-agent {} (a new agent group with its own workspace and \
-                 container).{note}",
+                 container).{note} Approve?",
                 quote_for_card(&parent.name),
                 quote_for_card(name)
             ),

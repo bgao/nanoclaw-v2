@@ -35,6 +35,7 @@ const COMBINED_CA_TARGET: &str = "/tmp/onecli-combined-ca.pem";
 const CALL_TIMEOUT: Duration = Duration::from_secs(5);
 const GRANT_TIMEOUT: Duration = Duration::from_secs(10);
 /// The gateway holds a poll open for up to 30 seconds.
+const NOT_OURS_PAUSE: Duration = Duration::from_secs(60);
 const POLL_TIMEOUT: Duration = Duration::from_secs(35);
 const HEALTH_INTERVAL: Duration = Duration::from_secs(5);
 
@@ -83,6 +84,8 @@ pub struct OneCli {
     /// One setup at a time for each agent, so that sessions starting together do not race.
     setups: RefCell<HashMap<(String, String), Setup>>,
     in_flight: RefCell<HashSet<String>>,
+    /// Requests of other installations on the same gateway.
+    not_ours: RefCell<HashSet<String>>,
     monitoring: Cell<bool>,
 }
 
@@ -112,6 +115,7 @@ impl OneCli {
             data_dir: config.data_dir(),
             setups: RefCell::default(),
             in_flight: RefCell::default(),
+            not_ours: RefCell::default(),
             monitoring: Cell::new(false),
         })
     }
@@ -438,6 +442,12 @@ impl OneCli {
                     if let Ok(approved) = answer {
                         let body = json!({"decision": if approved { "approve" } else { "deny" }});
                         let _ = gateway.call(Method::POST, &url, Some(body), CALL_TIMEOUT).await;
+                    } else {
+                        // Not ours to answer. The gateway goes on naming it, so look away for a while.
+                        gateway.in_flight.borrow_mut().remove(&id);
+                        gateway.not_ours.borrow_mut().insert(id.clone());
+                        sleep(NOT_OURS_PAUSE).await;
+                        gateway.not_ours.borrow_mut().remove(&id);
                     }
                     gateway.in_flight.borrow_mut().remove(&id);
                 });
@@ -452,7 +462,7 @@ impl OneCli {
 
     async fn poll_approvals(&self, base: &str) -> Result<Vec<Value>> {
         let mut url = format!("{base}/v1/approvals/pending");
-        let known: Vec<String> = self.in_flight.borrow().iter().cloned().collect();
+        let known: Vec<String> = self.in_flight.borrow().union(&self.not_ours.borrow()).cloned().collect();
         if !known.is_empty() {
             url = format!("{url}?exclude={}", encoded(&known.join(",")));
         }
