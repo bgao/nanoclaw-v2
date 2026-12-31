@@ -43,6 +43,12 @@ impl Args {
             _ => value.as_f64().ok_or_else(|| anyhow!("argument {at} is not a number")),
         }
     }
+    /// A whole number, for functions whose Rust type is an integer.
+    pub fn integer(&self, at: usize) -> Result<i64> {
+        let number = self.number(at)?;
+        let whole = number.fract() == 0.0 && number.abs() <= 9_007_199_254_740_991.0;
+        if whole { Ok(number as i64) } else { Err(anyhow!("argument {at} is not a whole number")) }
+    }
     pub fn flag(&self, at: usize) -> bool {
         self.get(at).is_some_and(crate::json::truthy)
     }

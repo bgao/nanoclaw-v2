@@ -1,0 +1,71 @@
+{ "sqlite": { "outbound.db": "\nCREATE TABLE IF NOT EXISTS messages_out (\n  id             TEXT PRIMARY KEY,\n  seq            INTEGER UNIQUE,\n  in_reply_to    TEXT,\n  timestamp      TEXT NOT NULL,\n  deliver_after  TEXT,\n  recurrence     TEXT,\n  kind           TEXT NOT NULL,\n  platform_id    TEXT,\n  channel_type   TEXT,\n  thread_id      TEXT,\n  content        TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS processing_ack (\n  message_id     TEXT PRIMARY KEY,\n  status         TEXT NOT NULL,\n  status_changed TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS session_state (\n  key        TEXT PRIMARY KEY,\n  value      TEXT NOT NULL,\n  updated_at TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS container_state (\n  id                       INTEGER PRIMARY KEY CHECK (id = 1),\n  current_tool             TEXT,\n  tool_declared_timeout_ms INTEGER,\n  tool_started_at          TEXT,\n  updated_at               TEXT NOT NULL\n);\n\nINSERT INTO processing_ack VALUES ('m1','processing','2020-01-01 10:00:00'),('m2','completed','2020-01-01T10:00:00.000Z'),('m3','script-skip:error','2020-01-01 10:00:00.5'),('m4','odd','x');\nINSERT INTO container_state VALUES (1,'Bash',600000,'2020-01-01 10:00:00','2020-01-01T10:00:01.000Z');\nINSERT INTO messages_out (id,seq,timestamp,deliver_after,kind,content) VALUES ('ok',1,'2020-01-03 10:00:00',NULL,'chat','a'),('later',3,'2020-01-01 10:00:00','2999-01-01T00:00:00.000Z','chat','b'),('due',5,'2020-01-01 10:00:00','2020-01-01 11:00:00','chat','c'),('odd',7,'yesterday',NULL,'chat','d'),('neg',-1,'2020-01-02 10:00:00',NULL,'chat','e');\n"
+ }, "covers": [ "src/mailbox/sqlite/session-db.ts#openOutboundDb", "src/mailbox/sqlite/session-db.ts#getProcessingClaims", "src/mailbox/sqlite/session-db.ts#deleteOrphanProcessingClaims", "src/mailbox/sqlite/session-db.ts#getContainerState", "src/mailbox/sqlite/session-db.ts#getDueOutboundMessages", "src/mailbox/sqlite/session-db.ts#syncProcessingAcks"
+ ], "steps": [
+  { "call": "src/mailbox/sqlite/session-db.ts#ensureSchema", "args": [ "inbound.db", "inbound"
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openInboundDb", "args": [ "inbound.db"
+   ], "as": "idb"
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openOutboundDb", "args": [ "outbound.db"
+   ], "as": "odb"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteInbound", "args": [
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "in"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteOutbound", "args": [
+    { "$": "ref", "v": "odb"
+    },
+    { "$": "undefined"
+    },
+    { "$": "undefined"
+    },
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "out"
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "m2", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"m2\"}", "processAfter": null, "recurrence": null
+    }
+   ]
+  },
+  { "on": "in", "call": "insertMessage", "args": [
+    { "id": "m3", "kind": "chat", "timestamp": "2020-01-01T00:00:00.000Z", "platformId": "C1", "channelType": "slack", "threadId": null, "content": "{\"text\":\"m3\"}", "processAfter": null, "recurrence": null
+    }
+   ]
+  },
+  { "on": "out", "call": "getContainerState", "args": []
+  },
+  { "on": "out", "call": "getProcessingClaims", "args": []
+  },
+  { "on": "out", "call": "getTerminalProcessingAcks", "args": []
+  },
+  { "on": "out", "call": "getDueMessages", "args": []
+  },
+  { "on": "out", "call": "getOutboundHistory", "args": [ 10
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openOutboundDbRw", "args": [ "outbound.db"
+   ], "as": "odb"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteOutbound", "args": [
+    { "$": "ref", "v": "odb"
+    },
+    { "$": "undefined"
+    },
+    { "$": "undefined"
+    },
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "rw"
+  },
+  { "on": "rw", "call": "deleteOrphanProcessingClaims", "args": []
+  },
+  { "on": "out", "call": "getProcessingClaims", "args": []
+  }
+ ], "observe": { "sqlite": [ "inbound.db", "outbound.db"
+  ]
+ }
+}

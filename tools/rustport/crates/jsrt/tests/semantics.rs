@@ -71,5 +71,6 @@ fn regexes_follow_javascript() {
     assert!(hit(r"[\w-]+\/[&&]", "", "a-b/&"));
     assert!(hit(r"^\u00e9\x41$", "", "éA"));
     assert!(hit(r"(a)\1(?!b)", "i", "aAc"));
+    assert!(hit(r"^\p{Lu}[\p{Emoji}]\p{Emoji_Modifier}?$", "u", "É😀"));
     assert!(regex::compile("(", "").is_err());
 }

@@ -4,6 +4,7 @@
 //! cannot, so where that happens the broken half becomes U+FFFD, as `toWellFormed()` does.
 
 pub mod date;
+mod date_parse;
 pub mod json;
 pub mod number;
 pub mod probe;

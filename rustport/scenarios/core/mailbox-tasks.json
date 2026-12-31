@@ -1,0 +1,183 @@
+{ "covers": [ "src/mailbox/sqlite/tasks.ts#insertTaskRow", "src/mailbox/sqlite/tasks.ts#cancelTask", "src/mailbox/sqlite/tasks.ts#cancelAllTasks", "src/mailbox/sqlite/tasks.ts#pauseTask", "src/mailbox/sqlite/tasks.ts#resumeTask", "src/mailbox/sqlite/tasks.ts#deleteTask", "src/mailbox/sqlite/tasks.ts#updateTask", "src/mailbox/sqlite/tasks.ts#getCompletedRecurring", "src/mailbox/sqlite/tasks.ts#trailingFailedRuns", "src/mailbox/sqlite/tasks.ts#clearRecurrence", "src/mailbox/sqlite/tasks.ts#compactSupersededOccurrences"
+ ], "steps": [
+  { "call": "src/mailbox/sqlite/session-db.ts#ensureSchema", "args": [ "inbound.db", "inbound"
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#ensureSchema", "args": [ "outbound.db", "outbound"
+   ]
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openInboundDb", "args": [ "inbound.db"
+   ], "as": "idb"
+  },
+  { "call": "src/mailbox/sqlite/session-db.ts#openOutboundDbRw", "args": [ "outbound.db"
+   ], "as": "odb"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteInbound", "args": [
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "in"
+  },
+  { "call": "src/mailbox/sqlite/index.ts#wrapSqliteOutbound", "args": [
+    { "$": "ref", "v": "odb"
+    },
+    { "$": "undefined"
+    },
+    { "$": "undefined"
+    },
+    { "$": "ref", "v": "idb"
+    }
+   ], "as": "out"
+  },
+  { "on": "in", "call": "insertTask", "args": [
+    { "id": "daily-a1b2", "seriesId": "daily-a1b2", "processAfter": "2999-01-01T00:00:00.000Z", "recurrence": "0 9 * * *", "content": "{\"prompt\":\"daily-a1b2\",\"script\":null}"
+    }
+   ]
+  },
+  { "on": "in", "call": "insertTask", "args": [
+    { "id": "once", "seriesId": "once", "processAfter": "2020-01-01T00:00:00.000Z", "recurrence": null, "content": "{\"prompt\":\"once\",\"script\":null}"
+    }
+   ]
+  },
+  { "on": "in", "call": "insertTask", "args": [
+    { "id": "p", "seriesId": "p", "processAfter": null, "recurrence": null, "content": "{\"prompt\":\"p\",\"script\":null}", "status": "paused"
+    }
+   ]
+  },
+  { "on": "in", "call": "insertTask", "args": [
+    { "id": "x", "seriesId": "x", "processAfter": "2999-01-01T00:00:00.000Z", "recurrence": null, "content": "{\"prompt\":\"x\",\"script\":null}", "status": "done"
+    }
+   ], "throws": true
+  },
+  { "on": "in", "call": "listLiveTasks", "args": []
+  },
+  { "on": "in", "call": "listLiveTasks", "args": [ "paused"
+   ]
+  },
+  { "on": "in", "call": "countLiveTasks", "args": []
+  },
+  { "on": "in", "call": "getTask", "args": [ "once"
+   ]
+  },
+  { "on": "in", "call": "getTask", "args": [ "none"
+   ]
+  },
+  { "on": "in", "call": "updateTask", "args": [ "daily-a1b2",
+    { "prompt": "new \"é\"", "script": "echo 1", "scheduleTimezone": "Asia/Tokyo"
+    }
+   ]
+  },
+  { "on": "in", "call": "updateTask", "args": [ "daily-a1b2",
+    { "script": null, "recurrence": null, "processAfter": "2998-01-01T00:00:00.000Z"
+    }
+   ]
+  },
+  { "on": "in", "call": "updateTask", "args": [ "daily-a1b2",
+    { "recurrence": "0 8 * * *"
+    }
+   ]
+  },
+  { "on": "in", "call": "updateTask", "args": [ "once",
+    { "prompt": "too late"
+    }
+   ]
+  },
+  { "on": "in", "call": "updateTask", "args": [ "p",
+    {}
+   ]
+  },
+  { "on": "in", "call": "pauseTask", "args": [ "daily-a1b2"
+   ]
+  },
+  { "on": "in", "call": "pauseTask", "args": [ "daily-a1b2"
+   ]
+  },
+  { "on": "in", "call": "resumeTask", "args": [ "daily-a1b2"
+   ]
+  },
+  { "on": "in", "call": "applyProcessingAcks", "args": [
+    [
+     { "messageId": "daily-a1b2", "status": "completed", "statusChanged": "2020-01-01T00:00:00.000Z"
+     }
+    ]
+   ]
+  },
+  { "on": "in", "call": "getCompletedRecurring", "args": []
+  },
+  { "on": "in", "call": "armNextTask", "args": [ "daily-a1b2",
+    { "id": "t2", "seriesId": "daily-a1b2", "processAfter": "2020-01-01T00:00:00.000Z", "recurrence": "0 8 * * *", "content": "{\"prompt\":\"t2\",\"script\":null}"
+    }
+   ]
+  },
+  { "on": "in", "call": "applyProcessingAcks", "args": [
+    [
+     { "messageId": "t2", "status": "script-skip:error", "statusChanged": "2020-01-01T00:00:00.000Z"
+     }
+    ]
+   ]
+  },
+  { "on": "in", "call": "armNextTask", "args": [ "t2",
+    { "id": "t3", "seriesId": "daily-a1b2", "processAfter": "2021-01-01T00:00:00.000Z", "recurrence": "0 8 * * *", "content": "{\"prompt\":\"t3\",\"script\":null}"
+    }
+   ]
+  },
+  { "on": "in", "call": "applyProcessingAcks", "args": [
+    [
+     { "messageId": "t3", "status": "script-skip:error", "statusChanged": "2020-01-01T00:00:00.000Z"
+     }
+    ]
+   ]
+  },
+  { "on": "in", "call": "armNextTask", "args": [ "t3",
+    { "id": "t2", "seriesId": "t2", "processAfter": "2999-01-01T00:00:00.000Z", "recurrence": null, "content": "{\"prompt\":\"t2\",\"script\":null}"
+    }
+   ], "throws": true
+  },
+  { "on": "in", "call": "trailingFailedRuns", "args": [ "daily-a1b2"
+   ]
+  },
+  { "on": "in", "call": "getTaskStats", "args": [ "daily-a1b2"
+   ]
+  },
+  { "on": "in", "call": "getTaskStats", "args": [ "none"
+   ]
+  },
+  { "on": "in", "call": "armNextTask", "args": [ "t3",
+    { "id": "t4", "seriesId": "daily-a1b2", "processAfter": "2999-01-01T00:00:00.000Z", "recurrence": "0 8 * * *", "content": "{\"prompt\":\"t4\",\"script\":null}"
+    }
+   ]
+  },
+  { "on": "in", "call": "insertTask", "args": [
+    { "id": "t5", "seriesId": "daily-a1b2", "processAfter": "2020-01-01T00:00:00.000Z", "recurrence": null, "content": "{\"prompt\":\"t5\",\"script\":null}"
+    }
+   ]
+  },
+  { "on": "in", "call": "getTask", "args": [ "daily-a1b2"
+   ]
+  },
+  { "on": "in", "call": "listLiveTasks", "args": [ "pending"
+   ]
+  },
+  { "on": "in", "call": "findTaskBySeriesSlug", "args": [ "daily"
+   ]
+  },
+  { "on": "in", "call": "findTaskBySeriesSlug", "args": [ "once"
+   ]
+  },
+  { "on": "in", "call": "clearRecurrence", "args": [ "t4"
+   ]
+  },
+  { "on": "in", "call": "cancelTask", "args": [ "daily-a1b2"
+   ]
+  },
+  { "on": "in", "call": "deleteTask", "args": [ "once"
+   ]
+  },
+  { "on": "in", "call": "cancelTask", "args": []
+  },
+  { "on": "in", "call": "getTask", "args": [ "daily-a1b2"
+   ]
+  }
+ ], "observe": { "sqlite": [ "inbound.db", "outbound.db"
+  ]
+ }
+}

@@ -165,7 +165,14 @@ fn escape(out: &mut String, chars: &[char], i: &mut usize, next: char, in_class:
             }
             None => out.push('u'),
         },
-        'n' | 'r' | 't' | 'f' | 'p' | 'P' | 'k' => {
+        'p' | 'P' if chars.get(*i) == Some(&'{') => {
+            let end = chars[*i..].iter().position(|c| *c == '}').map_or(chars.len(), |n| *i + n + 1);
+            out.push('\\');
+            out.push(next);
+            out.extend(&chars[*i..end]);
+            *i = end;
+        }
+        'n' | 'r' | 't' | 'f' | 'k' => {
             out.push('\\');
             out.push(next);
         }

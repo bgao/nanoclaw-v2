@@ -52,8 +52,15 @@ function itemAfter(lines, from) {
   return text.replace(/\s*[{;]\s*$/, '').trim();
 }
 
+/** Inputs whose answer depends on the original's JavaScript engine, listed one by one with "args". */
+export function loadWaivedInputs(config) {
+  const list = readJson(config.file('waivers.json'), []).filter((waiver) => waiver.args);
+  const keys = new Set(list.map((waiver) => JSON.stringify([waiver.symbol, waiver.args])));
+  return (symbol, args) => keys.has(JSON.stringify([symbol, args]));
+}
+
 export function loadWaivers(config) {
   const list = readJson(config.file('waivers.json'), []);
   for (const waiver of list) if (!waiver.symbol || !waiver.reason) throw new Error('Every waiver needs "symbol" and "reason"');
-  return (symbol) => list.find((waiver) => globToRegExp(waiver.symbol).test(symbol));
+  return (symbol) => list.find((waiver) => !waiver.args && globToRegExp(waiver.symbol).test(symbol));
 }

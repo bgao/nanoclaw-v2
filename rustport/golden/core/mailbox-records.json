@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "ok": {
+        "messageOutId": "o",
+        "platformMessageId": null,
+        "status": "delivered",
+        "deliveredAt": "2020-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "err": "invalid mailbox field status: unexpected value"
+    },
+    {
+      "err": "invalid mailbox field deliveredAt: expected ISO-8601 UTC timestamp"
+    },
+    {
+      "ok": {
+        "key": "k",
+        "value": "v",
+        "updatedAt": "2020-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "err": "invalid mailbox field value: expected string"
+    },
+    {
+      "err": "invalid mailbox field updatedAt: expected string"
+    },
+    {
+      "err": "invalid StateRecord: unknown field x"
+    },
+    {
+      "err": "invalid StateRecord: expected object"
+    },
+    {
+      "err": "invalid StateRecord: expected object"
+    }
+  ],
+  "files": {},
+  "sqlite": {}
+}

@@ -1,0 +1,59 @@
+{ "files": { ".env": "# note\nTZ=\"Asia/Tokyo\"\nDEFAULT_AGENT_PROVIDER=Codex\nNANOCLAW_FAST_MODE=TRUE\nWEBHOOK_PORT=8080 \nWEBHOOK_HOST=::1\nCONTAINER_PIDS_LIMIT=9\nNANOCLAW_DEFAULT_MODEL='m x'\nNANOCLAW_EGRESS_LOCKDOWN=true\nCONTAINER_CPU_LIMIT=\n A = b=c \nnope\n"
+ }, "env": { "TZ": ""
+ }, "steps": [
+  { "get": "src/config.ts#DEFAULT_AGENT_PROVIDER"
+  },
+  { "get": "src/config.ts#DEFAULT_MODEL"
+  },
+  { "get": "src/config.ts#FAST_MODE"
+  },
+  { "get": "src/config.ts#MOUNT_ALLOWLIST_PATH"
+  },
+  { "get": "src/config.ts#SENDER_ALLOWLIST_PATH"
+  },
+  { "get": "src/config.ts#STORE_DIR"
+  },
+  { "get": "src/config.ts#GROUPS_DIR"
+  },
+  { "get": "src/config.ts#DATA_DIR"
+  },
+  { "get": "src/config.ts#CENTRAL_DB_PATH"
+  },
+  { "get": "src/config.ts#TEMPLATES_DIR"
+  },
+  { "get": "src/config.ts#CONTAINER_CPU_LIMIT"
+  },
+  { "get": "src/config.ts#CONTAINER_MEMORY_LIMIT"
+  },
+  { "get": "src/config.ts#CONTAINER_PIDS_LIMIT"
+  },
+  { "get": "src/config.ts#EGRESS_LOCKDOWN"
+  },
+  { "get": "src/config.ts#EGRESS_NETWORK"
+  },
+  { "get": "src/config.ts#ABSOLUTE_CEILING_MS_RAW"
+  },
+  { "get": "src/config.ts#CLAIM_STUCK_MS_RAW"
+  },
+  { "get": "src/config.ts#TIMEZONE"
+  },
+  { "call": "src/config.ts#getWebhookPort"
+  },
+  { "call": "src/config.ts#getWebhookHost"
+  },
+  { "call": "src/env.ts#envValue", "args": [ "TZ"
+   ]
+  },
+  { "call": "src/env.ts#envValue", "args": [ "A"
+   ]
+  },
+  { "call": "src/env.ts#envValue", "args": [ "NONE"
+   ]
+  },
+  { "call": "src/env.ts#readEnvFile", "args": [
+    [ "TZ", "A", "nope", "CONTAINER_CPU_LIMIT", "WEBHOOK_PORT"
+    ]
+   ]
+  }
+ ]
+}

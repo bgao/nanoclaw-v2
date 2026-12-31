@@ -1,0 +1,90 @@
+{
+  "results": [
+    {
+      "ok": "cursor"
+    },
+    {
+      "ok": "m x"
+    },
+    {
+      "ok": false
+    },
+    {
+      "ok": "<cwd>/.config/nanoclaw/mount-allowlist.json"
+    },
+    {
+      "ok": "<cwd>/.config/nanoclaw/sender-allowlist.json"
+    },
+    {
+      "ok": "<cwd>/store"
+    },
+    {
+      "ok": "<cwd>/groups"
+    },
+    {
+      "ok": "<cwd>/data"
+    },
+    {
+      "ok": "<cwd>/data/v2.db"
+    },
+    {
+      "ok": "/tmp/t/x"
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": true
+    },
+    {
+      "ok": "nanoclaw-egress"
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": "5"
+    },
+    {
+      "ok": "America/Los_Angeles"
+    },
+    {
+      "err": "Invalid WEBHOOK_PORT \"70000\": expected an integer from 1 to 65535"
+    },
+    {
+      "err": "Invalid WEBHOOK_HOST \"localhost\": expected an IP address such as 127.0.0.1 or 0.0.0.0"
+    },
+    {
+      "ok": "Asia/Tokyo"
+    },
+    {
+      "ok": "b=c"
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "TZ": "Asia/Tokyo",
+        "WEBHOOK_PORT": "8080",
+        "A": "b=c"
+      }
+    },
+    {
+      "ok": "i:1"
+    },
+    {
+      "ok": "b"
+    }
+  ],
+  "files": {},
+  "sqlite": {}
+}

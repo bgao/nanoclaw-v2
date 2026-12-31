@@ -20,4 +20,4 @@ Write Rust that behaves like the original below. The gate compares both sides, s
 
 **Change** what only exists because of JavaScript: module cycles, `undefined` next to `null` where nothing can tell them apart, defensive checks a Rust type already makes. Do not improve behavior. Report a bug you find in the original and copy it.
 
-**Never** leave `todo!()`, edit recorded cases or golden files by hand, or make a difference disappear with a waiver.
+**Never** leave `todo!()`, edit recorded cases or golden files by hand, or make a difference disappear with a waiver. The one exception is an answer that comes from the original's JavaScript engine rather than its code, and that its own tests leave open: list that exact input in `waivers.json` with `args` and the reason.

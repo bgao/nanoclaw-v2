@@ -89,3 +89,18 @@ pub fn pad_end(s: &str, width: usize, fill: char) -> String {
 pub fn compare(a: &str, b: &str) -> std::cmp::Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
+
+/// The first `units` UTF-16 units, without the half a cut through a surrogate pair would leave.
+pub fn head(s: &str, units: usize) -> &str {
+    if s.len() <= units {
+        return s;
+    }
+    let mut left = units;
+    for (at, c) in s.char_indices() {
+        match left.checked_sub(c.len_utf16()) {
+            Some(rest) => left = rest,
+            None => return &s[..at],
+        }
+    }
+    s
+}

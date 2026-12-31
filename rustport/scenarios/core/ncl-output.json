@@ -1,0 +1,84 @@
+{ "env": { "TZ": "America/New_York"
+ }, "steps": [
+  { "call": "src/cli/format.ts#localizeIsoTimestamps", "args": [
+    { "a": "2026-07-05T14:30Z", "b": [ "2026-01-05T14:30:59.5Z", 1
+     ], "c": "at 2026-01-05T14:30:00Z", "d": null, "e": "2026-01-05T14:30:00+01:00"
+    }
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": [
+      { "id": "a", "name": "漢字😀", "n": 1, "at": "2026-01-05T14:30:00.000Z", "x": null, "b": true
+      },
+      { "id": "long-id", "name": "", "n": 2.5, "at": "soon", "x": "y"
+      }
+     ]
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": [
+      { "id": "a", "name": "漢字😀", "n": 1, "at": "2026-01-05T14:30:00.000Z", "x": null, "b": true
+      },
+      { "id": "long-id", "name": "", "n": 2.5, "at": "soon", "x": "y"
+      }
+     ], "human": "x"
+    }, "json"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": []
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": null
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": "2026-01-05T14:30:00Z"
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": [ 1, "a"
+     ]
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": { "a": { "b": []
+      }, "c": "2026-01-05T14:30:00Z", "d": {}
+     }
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": [
+      { "a": { "b": 1
+       }
+      }
+     ]
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": true, "data": 7
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": false, "error": { "code": "forbidden", "message": "no\nway"
+     }
+    }, "human"
+   ]
+  },
+  { "call": "src/cli/format.ts#formatResponse", "args": [
+    { "id": "1", "ok": false, "error": { "code": "forbidden", "message": "no"
+     }
+    }, "json"
+   ]
+  }
+ ]
+}

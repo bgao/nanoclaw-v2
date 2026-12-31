@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "ok": "codex"
+    },
+    {
+      "ok": "m x"
+    },
+    {
+      "ok": true
+    },
+    {
+      "ok": "<cwd>/.config/nanoclaw/mount-allowlist.json"
+    },
+    {
+      "ok": "<cwd>/.config/nanoclaw/sender-allowlist.json"
+    },
+    {
+      "ok": "<cwd>/store"
+    },
+    {
+      "ok": "<cwd>/groups"
+    },
+    {
+      "ok": "<cwd>/data"
+    },
+    {
+      "ok": "<cwd>/data/v2.db"
+    },
+    {
+      "ok": "<cwd>/templates"
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": "9"
+    },
+    {
+      "ok": true
+    },
+    {
+      "ok": "nanoclaw-egress"
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": ""
+    },
+    {
+      "ok": "Asia/Tokyo"
+    },
+    {
+      "ok": 8080
+    },
+    {
+      "ok": "::1"
+    },
+    {
+      "ok": "Asia/Tokyo"
+    },
+    {
+      "ok": "b=c"
+    },
+    {
+      "ok": {
+        "$": "undefined"
+      }
+    },
+    {
+      "ok": {
+        "TZ": "Asia/Tokyo",
+        "WEBHOOK_PORT": "8080",
+        "A": "b=c"
+      }
+    }
+  ],
+  "files": {},
+  "sqlite": {}
+}
