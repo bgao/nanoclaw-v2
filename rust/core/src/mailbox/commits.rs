@@ -7,7 +7,7 @@
 //! other systems, or when the kernel has no watches left. So everyone who waits here also looks
 //! at the mailbox now and then.
 use super::paths::Side;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 #[cfg(target_os = "linux")]
@@ -57,11 +57,17 @@ mod watch {
                 is_wanted
             });
             let known: HashSet<String> = folders.values().cloned().collect();
+            drop(folders);
             for (name, folder) in wanted.into_iter().filter(|(name, _)| !known.contains(name)) {
-                // A folder that cannot be watched is left to the regular checks.
-                if let Ok(watch) = inotify::add_watch(inotify, &folder, WatchFlags::DELETE | WatchFlags::ONLYDIR) {
-                    folders.insert(watch, name);
-                }
+                self.watch(name, &folder);
+            }
+        }
+
+        /// Watch this mailbox folder too. One that cannot be watched is left to the regular checks.
+        pub fn watch(&self, name: String, folder: &Path) {
+            let Some(inotify) = &self.inotify else { return };
+            if let Ok(watch) = inotify::add_watch(inotify, folder, WatchFlags::DELETE | WatchFlags::ONLYDIR) {
+                self.folders.borrow_mut().insert(watch, name);
             }
         }
 
@@ -130,6 +136,7 @@ mod watch {
             Self
         }
         pub fn watch_only(&self, _: impl IntoIterator<Item = (String, PathBuf)>) {}
+        pub fn watch(&self, _: String, _: &Path) {}
         pub async fn next(&self) -> HashSet<String> {
             std::future::pending().await
         }

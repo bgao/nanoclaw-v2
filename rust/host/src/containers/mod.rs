@@ -261,6 +261,7 @@ impl Host {
             self.finish(&session.id, &running, None).await;
             return Err(error);
         }
+        self.watch_outbox(session);
         self.watch_gateway();
         Ok(())
     }
