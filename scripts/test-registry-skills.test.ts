@@ -12,6 +12,7 @@ import {
   guardedDirectives,
   formatUnavailable,
   matrixSkills,
+  mergeBarrel,
   missingRegistrySources,
   partitionRegistryAvailability,
   selectCombinedChannels,
@@ -303,5 +304,17 @@ describe('self-contained provider discovery', () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('mergeBarrel', () => {
+  const barrel = (...names: string[]) =>
+    ['// Barrel.', '', ...names.map((name) => `import './${name}.js';`), ''].join('\n');
+
+  it('keeps the imports of both sides, each once', () => {
+    expect(mergeBarrel(barrel('cli', 'slack', 'telegram'), barrel('cli', 'telegram'))).toBe(
+      barrel('cli', 'slack', 'telegram'),
+    );
+    expect(mergeBarrel(barrel('cli', 'slack'), barrel('cli', 'telegram'))).toBe(barrel('cli', 'slack', 'telegram'));
   });
 });
