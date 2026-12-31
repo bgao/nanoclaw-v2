@@ -113,6 +113,9 @@ fn question(
     format!("{who} {event}.{note} {ACCESS_WARNING} How would you like to handle {thing}?")
 }
 
+/// Works on the cards that are open.
+type WithCards<'a> = &'a dyn Fn(&dyn Fn(&mut Cards));
+
 impl Host {
     /// Those of the agents that this approver administers.
     fn agents_of(&self, approver: &str) -> Result<Vec<AgentGroup>> {
@@ -377,7 +380,7 @@ impl Host {
         row: &PendingChannelApproval,
         response: &Response,
         approver: &str,
-        with_cards: &dyn Fn(&dyn Fn(&mut Cards)),
+        with_cards: WithCards<'_>,
     ) -> Result<Outcome> {
         let chat_id = &row.messaging_group_id;
         let fields = |error| json!({"messagingGroupId": chat_id, "err": log::err(error)});

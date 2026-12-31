@@ -241,12 +241,21 @@ pub struct Channels {
     active: RefCell<IndexMap<String, Rc<Channel>>>,
     /// What each known channel declares, also when it did not start.
     declared: RefCell<IndexMap<String, Option<ChannelDefaults>>>,
+    /// Where platforms call this host, if they do.
+    webhook: RefCell<Value>,
 }
 
 /// ts: src/channels/channel-registry.ts#{registerChannelAdapter,getChannelAdapterExact,getChannelAdapter,getChannelDefaults,hasDeclaredChannelDefaults,getActiveAdapters,getRegisteredChannelNames}
 impl Channels {
     pub fn declare(&self, name: &str, defaults: Option<ChannelDefaults>) {
         self.declared.borrow_mut().insert(name.into(), defaults);
+    }
+
+    pub fn webhook(&self) -> Value {
+        self.webhook.borrow().clone()
+    }
+    pub(crate) fn set_webhook(&self, webhook: Value) {
+        self.webhook.replace(webhook);
     }
 
     pub(crate) fn add(&self, channel: Channel) {

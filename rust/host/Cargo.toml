@@ -8,6 +8,10 @@ description = "Takes messages from chats to agents in containers, and their answ
 [lib]
 name = "nanoclaw_host"
 
+[[bin]]
+name = "nanoclaw-host"
+path = "src/main.rs"
+
 [dependencies]
 anyhow.workspace = true
 base64.workspace = true

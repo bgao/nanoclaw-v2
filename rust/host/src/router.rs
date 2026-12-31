@@ -219,7 +219,7 @@ impl Host {
             }
             Gate::Deny(command) => {
                 if wakes {
-                    let instance = Some(chat.instance.as_str()).filter(|_| event.reply_to.is_none());
+                    let instance = event.reply_to.is_none().then_some(chat.instance.as_str());
                     self.refuse_command(&command, &reply_to, instance, user, &agent.id).await;
                 }
                 return Ok(());

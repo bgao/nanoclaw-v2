@@ -299,7 +299,8 @@ impl<'a> Restamp<'a> {
         let plugin = &self.new.name;
         let live: serde_json::Map<String, Value> = serde_json::from_str(stored)?;
         let (new, old) = (self.new.owned_servers(), self.old.owned_servers());
-        let is_same = |a: Option<&Value>, b: &Value| a.is_some_and(|a| a.to_string() == b.to_string());
+        let is_same =
+            |a: Option<&Value>, b: &Value| a.is_some_and(|a| jsrt::json::stringify(a) == jsrt::json::stringify(b));
         let mut next = live.clone();
         let mut is_changed = false;
         for (name, server) in &new {

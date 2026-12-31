@@ -81,10 +81,13 @@ pub struct OneCli {
     vault: Vault,
     data_dir: PathBuf,
     /// One setup at a time for each agent, so that sessions starting together do not race.
-    setups: RefCell<HashMap<(String, String), Weak<Mutex<()>>>>,
+    setups: RefCell<HashMap<(String, String), Setup>>,
     in_flight: RefCell<HashSet<String>>,
     monitoring: Cell<bool>,
 }
+
+/// Held while an agent is set up.
+type Setup = Weak<Mutex<()>>;
 
 impl OneCli {
     pub fn new(config: &Config) -> Result<Self> {

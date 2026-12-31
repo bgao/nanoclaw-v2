@@ -73,6 +73,9 @@ pub fn warn(message: &str, data: Value) {
 pub fn error(message: &str, data: Value) {
     emit(Level::Error, message, data);
 }
+pub fn fatal(message: &str, data: Value) {
+    emit(Level::Fatal, message, data);
+}
 
 /// An error as log data, with its causes.
 pub fn err(error: &anyhow::Error) -> Value {

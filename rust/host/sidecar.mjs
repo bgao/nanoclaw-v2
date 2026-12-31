@@ -59,6 +59,14 @@ await registry.initChannelAdapters((adapter) => {
   };
 });
 
+const { getWebhookStatus } = await built('webhook-server.js');
+let webhook = 'null';
+const sendWebhook = () => {
+  const now = JSON.stringify(getWebhookStatus());
+  if (now !== webhook) send({ event: 'webhook', status: JSON.parse(now) });
+  webhook = now;
+};
+
 const connected = new Map();
 for (const adapter of registry.getActiveAdapters()) {
   const key = adapter.instance ?? adapter.channelType;
@@ -78,7 +86,9 @@ setInterval(() => {
     if (now !== before) send({ event: 'connection', key, connected: now });
     connected.set(key, now);
   }
+  sendWebhook();
 }, 1000).unref();
+sendWebhook();
 send({ event: 'ready' });
 
 async function call({ id, key, method, args }) {
