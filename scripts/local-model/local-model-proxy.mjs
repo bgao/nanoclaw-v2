@@ -8,7 +8,10 @@
 //
 // Replies: removes reasoning the model writes into its answer. llama.cpp separates
 // thinking only at the start of a reply, and NanoClaw would deliver a <message> block
-// quoted inside the rest.
+// quoted inside the rest. It also runs a tool the model wrote as plain text instead of
+// calling: when a whole reply block is `Name[ARGS]{json}` for a tool that was offered and
+// the JSON is a valid object, the block is turned into a real tool_use call so the job
+// actually runs, rather than being delivered as a dead line of text.
 //
 // While the model server loads (2-3 min), a chat message gets a notice at once and its
 // answer in the same reply when the model is ready. Everything else just waits.
@@ -104,24 +107,81 @@ export function stripReasoning(text) {
   return out === text ? text : dropRepeats(out);
 }
 
+// The model sometimes writes a tool call as text, `Name[ARGS]{json}`, instead of calling
+// the tool; llama.cpp fails to parse it, so it arrives as a plain text block and nothing
+// runs. These recognise such a block so the proxy can turn it into a real call.
+const TOOL_NAME = /^[A-Za-z_]\w*/;
+const ARGS_MARK = '[ARGS]';
 /**
- * Rewrites a reply stream event by event, holding each text block until it is complete.
- * `after` is how many blocks this reply already sent; the stream then continues it.
+ * Classifies the text of one reply block, given the tools that were offered:
+ *   'tool'  — the whole block is `Name[ARGS]{json}` for an offered tool (name + input).
+ *   'text'  — ordinary prose; it is not, and cannot become, such a call.
+ *   'maybe' — still could become a 'tool' as more of the block streams in.
+ * Only a block that is entirely the call converts; trailing prose keeps it as text.
  */
-export function replyFilter(write, onStrip = () => {}, after = 0) {
+export function toolCallFromText(text, toolNames) {
+  const s = text.replace(/^\s+/, '');
+  if (s === '') return { mode: 'maybe' };
+  const name = TOOL_NAME.exec(s)?.[0];
+  if (!name) return { mode: 'text' };
+  const after = s.slice(name.length);
+  if (after === '') return { mode: 'maybe' };
+  if (!after.startsWith(ARGS_MARK)) return { mode: ARGS_MARK.startsWith(after) ? 'maybe' : 'text' };
+  const rest = after.slice(ARGS_MARK.length).trim();
+  if (rest === '') return { mode: 'maybe' };
+  let input;
+  try { input = JSON.parse(rest); } catch { return { mode: 'maybe' }; } // JSON still arriving, or malformed
+  if (!input || typeof input !== 'object' || Array.isArray(input) || !toolNames.has(name)) return { mode: 'text' };
+  return { mode: 'tool', name, input };
+}
+
+/**
+ * Rewrites a reply stream event by event, holding each text block until it is complete so
+ * leaked reasoning can be stripped and a tool call written as text can be run instead of
+ * delivered. `after` is how many blocks this reply already sent; the stream then continues
+ * it. `toolNames` are the tools the request offered; `onConvert(name)` reports a conversion.
+ */
+export function replyFilter(write, onStrip = () => {}, after = 0, toolNames = new Set(), onConvert = () => {}) {
   let rest = '';
-  const held = new Map();
+  const held = new Map(); // index -> { text, mode: 'buffer' | 'text', startRaw }
   let usage;
-  const send = (d) => write(`event: ${d.type}\ndata: ${JSON.stringify(d)}\n\n`);
+  let convertedAny = false;
+  const serialize = (d) => `event: ${d.type}\ndata: ${JSON.stringify(d)}`;
+  const send = (d) => write(serialize(d) + '\n\n');
   const delta = (index, text) => send({ type: 'content_block_delta', index, delta: { type: 'text_delta', text } });
-  const flush = (index) => {
-    const text = held.get(index);
-    held.delete(index);
-    const clean = stripReasoning(text);
-    if (clean !== text) onStrip(text.length - clean.length);
+  const emitToolUse = (index, name, input) => {
+    const id = `toolu_${randomUUID().replace(/-/g, '')}`;
+    send({ type: 'content_block_start', index, content_block: { type: 'tool_use', id, name, input: {} } });
+    send({ type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: JSON.stringify(input) } });
+    send({ type: 'content_block_stop', index });
+  };
+  const asText = (index, st) => {
+    if (st.startRaw) write(st.startRaw + '\n\n'); // the start was held; emit it now
+    const clean = stripReasoning(st.text);
+    if (clean !== st.text) onStrip(st.text.length - clean.length);
     if (clean) delta(index, clean);
   };
-  const event = (raw) => {
+  // Returns true when it emitted its own stop, so the original stop event is dropped.
+  const flush = (index) => {
+    const st = held.get(index);
+    held.delete(index);
+    if (!st) return false;
+    if (st.mode === 'buffer') {
+      const call = toolCallFromText(st.text, toolNames);
+      if (call.mode === 'tool') {
+        emitToolUse(index, call.name, call.input);
+        convertedAny = true;
+        onConvert(call.name);
+        return true;
+      }
+      asText(index, st);
+      return false;
+    }
+    asText(index, { ...st, startRaw: null }); // 'text': start already emitted on the first delta
+    return false;
+  };
+  const event = (incoming) => {
+    let raw = incoming;
     const data = raw.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5)).join('\n');
     let d;
     try { d = JSON.parse(data); } catch { return write(raw + '\n\n'); }
@@ -129,14 +189,30 @@ export function replyFilter(write, onStrip = () => {}, after = 0) {
       if (d.type === 'message_start') { usage = d.message?.usage; return; }
       if (typeof d.index === 'number') d.index += after;
       if (d.type === 'message_delta') d.usage = { ...usage, ...d.usage };
-      raw = `event: ${d.type}\ndata: ${JSON.stringify(d)}`;
+      raw = serialize(d);
     }
-    if (d.type === 'content_block_start' && d.content_block?.type === 'text') held.set(d.index, '');
+    // A converted call ends the turn in a tool, not a reply; let the agent run it and continue.
+    if (convertedAny && d.type === 'message_delta' && d.delta?.stop_reason && d.delta.stop_reason !== 'tool_use') {
+      d.delta.stop_reason = 'tool_use';
+      raw = serialize(d);
+    }
+    if (d.type === 'content_block_start' && d.content_block?.type === 'text') {
+      held.set(d.index, { text: '', mode: 'buffer', startRaw: raw });
+      return; // hold the start until the block is known to be text or a tool call
+    }
     if (d.type === 'content_block_delta' && d.delta?.type === 'text_delta' && held.has(d.index)) {
-      held.set(d.index, held.get(d.index) + d.delta.text);
-      return delta(d.index, ''); // shows the agent is alive; NanoClaw stops silent ones
+      const st = held.get(d.index);
+      st.text += d.delta.text;
+      if (st.mode === 'buffer' && toolCallFromText(st.text, toolNames).mode === 'text') {
+        st.mode = 'text';
+        if (st.startRaw) write(st.startRaw + '\n\n'); // decided prose: release the held start
+        st.startRaw = null;
+      }
+      // Hold the real text until the block completes; an empty delta shows the agent is
+      // alive (NanoClaw stops silent ones). Stay quiet while the block might be a tool call.
+      return st.mode === 'buffer' ? undefined : delta(d.index, '');
     }
-    if (d.type === 'content_block_stop' && held.has(d.index)) flush(d.index);
+    if (d.type === 'content_block_stop' && held.has(d.index) && flush(d.index)) return;
     write(raw + '\n\n');
   };
   return {
@@ -223,8 +299,12 @@ export function forward(req, res) {
     const raw = Buffer.concat(chunks).toString('utf8');
     const already = req.url.startsWith('/v1/messages') ? await waitForModel(raw, res) : 0;
     if (already === null) return;
-    const body = Buffer.from(await prepare(raw));
+    const prepared = await prepare(raw);
+    const body = Buffer.from(prepared);
     if (res.destroyed) return; // the agent gave up while Claude was reading
+    // The tools the request offered, so a tool call written as text is only run for a real one.
+    let toolNames = new Set();
+    try { const p = JSON.parse(prepared); if (Array.isArray(p.tools)) toolNames = new Set(p.tools.map((t) => t.name)); } catch { /* not a reply request */ }
     // Once a reply has begun, a failure has to be reported inside it.
     const fail = (message) => {
       if (already) return res.end(`event: error\ndata: ${JSON.stringify({ type: 'error', error: { type: 'api_error', message } })}\n\n`);
@@ -235,12 +315,14 @@ export function forward(req, res) {
     delete headers['accept-encoding'];
     const up = http.request({ ...TARGET, method: req.method, path: req.url, headers }, (r) => {
       let stripped = 0;
-      const done = () => console.log(`${req.method} ${req.url} ${r.statusCode} ${Date.now() - t0}ms ${body.length}B${stripped ? ` removed ${stripped} chars of leaked reasoning` : ''}`);
+      const ran = [];
+      const done = () => console.log(`${req.method} ${req.url} ${r.statusCode} ${Date.now() - t0}ms ${body.length}B${stripped ? ` removed ${stripped} chars of leaked reasoning` : ''}${ran.length ? ` ran a text tool call: ${ran.join(', ')}` : ''}`);
       const onStrip = (n) => { stripped += n; };
+      const onConvert = (name) => { ran.push(name); };
       const type = r.headers['content-type'] ?? '';
       if (r.statusCode === 200 && type.includes('text/event-stream')) {
         if (!already) res.writeHead(200, r.headers);
-        const filter = replyFilter((s) => res.write(s), onStrip, already);
+        const filter = replyFilter((s) => res.write(s), onStrip, already, toolNames, onConvert);
         r.setEncoding('utf8');
         r.on('data', (c) => filter.push(c));
         r.on('end', () => { filter.end(); res.end(); done(); });
@@ -256,8 +338,21 @@ export function forward(req, res) {
           let out = reply;
           try {
             const d = JSON.parse(reply);
-            for (const b of d.content ?? []) if (b.type === 'text') { const t = stripReasoning(b.text); onStrip(b.text.length - t.length); b.text = t; }
-            if (stripped) out = JSON.stringify(d);
+            let converted = false;
+            d.content = (d.content ?? []).map((b) => {
+              if (b.type !== 'text') return b;
+              const call = toolCallFromText(b.text, toolNames);
+              if (call.mode === 'tool') {
+                converted = true;
+                onConvert(call.name);
+                return { type: 'tool_use', id: `toolu_${randomUUID().replace(/-/g, '')}`, name: call.name, input: call.input };
+              }
+              const t = stripReasoning(b.text);
+              onStrip(b.text.length - t.length);
+              return { ...b, text: t };
+            });
+            if (converted) d.stop_reason = 'tool_use'; // let the agent run it and continue
+            if (stripped || converted) out = JSON.stringify(d);
           } catch { /* not a reply; pass it on unchanged */ }
           const { 'content-length': _len, 'transfer-encoding': _te, ...rest } = r.headers;
           res.writeHead(200, { ...rest, 'content-length': Buffer.byteLength(out) });

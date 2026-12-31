@@ -36,4 +36,6 @@ The live main agent has run on the local model since 2026-12-29.
 
 ## From Telegram testing
 
+- [ ] **16. Promised work that never started.** 2026-12-30: the bot said it was making a smaller PDF, but had typed the command as text (`Bash[ARGS]{...}`) instead of running it. NanoClaw only asked it to resend its message, so it repeated the promise, and later said the job was still running without checking.
+  - 6 cases in about 2,800 tool calls since 2026-12-28, tests included. Proposed fix: the proxy turns such a block into a real tool call when it is the whole block, the JSON is valid and the tool was offered.
 - [ ]
