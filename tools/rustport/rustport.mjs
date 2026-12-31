@@ -39,6 +39,7 @@ const { values: flags, positionals } = parseArgs({
     source: { type: 'string' }, scenarios: { type: 'boolean' }, json: { type: 'boolean' }, live: { type: 'boolean' },
     fast: { type: 'boolean' }, seed: { type: 'string' }, count: { type: 'string' }, worker: { type: 'string' },
     slices: { type: 'string' }, attempts: { type: 'string' }, commit: { type: 'boolean' }, help: { type: 'boolean' },
+    'allow-failures': { type: 'boolean' },
   },
 });
 const [command, ...names] = positionals;
