@@ -232,6 +232,16 @@ test('nothing of this machine gets into the recorded cases', () => {
   assert.ok(!('API_TOKEN' in plainEnv()) && plainEnv({ A: '1' }).A === '1' && 'PATH' in plainEnv());
 });
 
+test('the command line accepts every option its help names', async () => {
+  const cli = fileURLToPath(new URL('../rustport.mjs', import.meta.url));
+  const help = await run(['node', cli, '--help'], { cwd: os.tmpdir() });
+  const options = [...new Set(help.stdout.match(/--[a-z][a-z-]*/g))];
+  assert.ok(options.includes('--allow-failures'));
+  // `1` is the value of an option that takes one, and a plain word after any other.
+  const results = await Promise.all(options.map((option) => run(['node', cli, option, '1', '--help'], { cwd: os.tmpdir() })));
+  assert.deepEqual(options.filter((_, i) => results[i].code !== 0), []);
+});
+
 test('small helpers', () => {
   assert.deepEqual(expand('a.ts#{x, y}, b.ts#z'), ['a.ts#x', 'a.ts#y', 'b.ts#z']);
   assert.ok(globToRegExp('src/**/*.ts').test('src/a.ts') && globToRegExp('**/*.test.ts').test('a/b.test.ts'));
