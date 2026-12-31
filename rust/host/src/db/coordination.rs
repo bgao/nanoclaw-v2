@@ -50,10 +50,11 @@ row!(WakeSignal {
 /// ts: src/db/coordination.ts#shadowWrite
 ///
 /// A record of what was done, for other hosts. Losing one must not undo the work itself.
-pub fn shadow(label: &str, write: Result<impl Sized>) {
-    if let Err(error) = write {
-        log::warn("Coordination shadow write failed", jsrt::json!({ "label": label, "err": log::err(&error) }));
-    }
+pub fn shadow<T>(label: &str, write: Result<T>) -> Option<T> {
+    let report = |error: &anyhow::Error| {
+        log::warn("Coordination shadow write failed", jsrt::json!({ "label": label, "err": log::err(error) }));
+    };
+    write.inspect_err(report).ok()
 }
 
 /// ts: src/db/coordination.ts#{registerHostInstance,renewHostInstanceLease,markHostInstanceStopped,getLiveHostInstance,listLiveHostInstances}

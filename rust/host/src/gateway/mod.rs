@@ -2,6 +2,7 @@
 //!
 //! Neither this program nor an agent ever sees a secret. An agent group is known to the gateway
 //! by its id, and gets the credentials an operator granted it there.
+pub mod approvals;
 pub mod credentials;
 mod files;
 mod login_stub;
@@ -439,6 +440,11 @@ impl OneCli {
                 });
             }
         }
+    }
+
+    /// Whether a request still waits for its decision, or the gateway for our answer.
+    pub fn is_deciding(&self) -> bool {
+        !self.in_flight.borrow().is_empty()
     }
 
     async fn poll_approvals(&self, base: &str) -> Result<Vec<Value>> {

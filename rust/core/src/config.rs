@@ -142,6 +142,12 @@ impl Config {
         Ok(format!("nanoclaw-install={}", self.install_slug()?))
     }
 
+    /// Run the Rust agent runner in containers, from `container/agent-runner/bin/agent-runner`,
+    /// and not the TypeScript one.
+    pub fn uses_rust_runner(&self) -> bool {
+        self.setting("NANOCLAW_AGENT_RUNNER").as_deref() == Some("rust")
+    }
+
     /// ts: src/config.ts#CONTAINER_CPU_LIMIT
     ///
     /// Empty means no flag, so existing workloads are not limited unless the operator opts in.

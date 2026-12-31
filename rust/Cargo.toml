@@ -23,10 +23,11 @@ rusqlite = { version = "0.44", features = ["bundled"] }
 rustix = { version = "1", features = ["fs", "process", "system"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml_ng = "0.10"
 sha1 = "0.11"
 sha2 = "0.11"
 libc = "0.2"
-tokio = { version = "1", features = ["io-std", "io-util", "macros", "process", "rt", "sync", "time"] }
+tokio = { version = "1", features = ["io-std", "io-util", "macros", "net", "process", "rt", "signal", "sync", "time"] }
 url = "2"
 
 # The host was written for one thread, so blocking on SQLite is fine; keep its queries fast even in debug builds.
