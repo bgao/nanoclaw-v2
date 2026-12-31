@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["core", "ncl", "probe", "runner"]
+members = ["core", "host", "ncl", "probe", "runner"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,10 +13,14 @@ base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 chrono-tz = { version = "0.10", features = ["case-insensitive"] }
 getrandom = "0.3"
+indexmap = { version = "2", features = ["serde"] }
 jsrt = { path = "../tools/rustport/crates/jsrt" }
 nanoclaw-core = { path = "core" }
+nanoclaw-host = { path = "host" }
 nanoclaw-runner = { path = "runner" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 rusqlite = { version = "0.44", features = ["bundled"] }
+rustix = { version = "1", features = ["fs", "process", "system"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha1 = "0.11"

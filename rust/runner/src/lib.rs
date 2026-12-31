@@ -25,13 +25,6 @@ pub mod session;
 pub mod task_script;
 pub mod upload_trace;
 
-/// `<prefix>-<ms>-<6 random letters and digits>`
-fn base36_id(prefix: &str) -> String {
-    let random = nanoclaw_core::id::random_bytes::<6>();
-    let random: String = random.iter().map(|byte| char::from_digit(u32::from(*byte) % 36, 36).unwrap_or('0')).collect();
-    format!("{prefix}-{}-{random}", jsrt::date::now())
-}
-
 pub(crate) fn message_id() -> String {
-    base36_id("msg")
+    nanoclaw_core::id::stamped("msg")
 }

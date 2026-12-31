@@ -1,5 +1,12 @@
 //! Random identifiers.
 
+/// `<prefix>-<ms>-<6 random letters and digits>`
+pub fn stamped(prefix: &str) -> String {
+    let digit = |byte: &u8| char::from_digit(u32::from(*byte) % 36, 36).unwrap_or('0');
+    let random: String = random_bytes::<6>().iter().map(digit).collect();
+    format!("{prefix}-{}-{random}", jsrt::date::now())
+}
+
 /// `N` random bytes from the operating system.
 pub fn random_bytes<const N: usize>() -> [u8; N] {
     let mut bytes = [0; N];
