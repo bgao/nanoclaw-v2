@@ -124,7 +124,9 @@ test('a command that takes too long ends with all it started', async () => {
   // Also when it shares our terminal.
   const { dir } = project();
   const note = path.join(dir, 'pid');
-  await run(['sh', '-c', `sleep 60 & echo $! > ${note}; wait`], { timeoutMs: 300, inherit: true });
+  const started = Date.now();
+  const shared = await run(['sh', '-c', `sleep 60 & echo $! > ${note}; wait`], { timeoutMs: 300, inherit: true });
+  assert.ok(shared.timedOut && shared.code !== 0 && Date.now() - started < 10_000);
   await isGone(fs.readFileSync(note, 'utf8').trim());
 });
 
@@ -135,9 +137,7 @@ test('instrumented code records calls and keeps line numbers', () => {
   assert.match(out, /export const b = \(globalThis/);
   assert.match(out, /;c = /);
   assert.equal(instrument(ts, 'export const x = 1;', 'm.js', 'm.js'), null);
-  for (const nameless of ['(x) => x + 1', 'async function (x) { return x + 1; }']) {
-    assert.match(instrument(ts, `export default ${nameless};`, 'm.js', 'm.js'), /export default \(globalThis.*"m\.js#default"/);
-  }
+  assert.match(instrument(ts, 'export default (x) => x + 1;', 'm.js', 'm.js'), /export default \(globalThis.*"m\.js#default"/);
   const wrapped = instrument(ts, 'export const label = () => label.name;', 'm.js', 'm.js').replace('export ', '');
   assert.equal(new Function(`${wrapped}\nreturn label();`)(), 'label');
 });
@@ -260,13 +260,44 @@ test('the command line accepts every option its help names', async () => {
   assert.deepEqual(options.filter((_, i) => results[i].code !== 0), []);
 });
 
+test('a wrapped default function can still be called before its module has run', async () => {
+  const { dir } = project();
+  const text = "import './early.js';\nexport default/* note */function () { return 1; }\n(() => {})();\n";
+  fs.writeFileSync(path.join(dir, 'src/late.js'), instrument(ts, text, 'late.js', 'late.js'));
+  fs.writeFileSync(path.join(dir, 'src/early.js'), "import late from './late.js';\nif (late() !== 1) throw new Error('not 1');\n");
+  const seen = [];
+  globalThis.__rustportWrap = (id, fn) => (seen.push([id, fn.name]), fn);
+  try {
+    const { default: late } = await import(path.join(dir, 'src/late.js'));
+    assert.equal(late(), 1);
+  } finally {
+    delete globalThis.__rustportWrap;
+  }
+  assert.deepEqual(seen, [['late.js#default', 'default']]);
+});
+
 test('a function that changes its arguments is not proven by its answers', async () => {
   const { dir, config } = project();
-  fs.writeFileSync(path.join(dir, 'src/grow.js'), 'export function grow(list) { list.push(1); }\nexport default () => 5;\n');
+  const source = `export function grow(list) { list.push(1); }
+export function hide(x) { x.hidden = undefined; }
+export function link(x) { x.a = x.b; }
+const state = { armed: false };
+export function late(list, arm) { if (arm) state.armed = true; else if (state.armed && !list.length) list.push(1); return 0; }
+export function look(x) { return x.a; }
+export default () => 5;
+`;
+  fs.writeFileSync(path.join(dir, 'src/grow.js'), source);
   const inventory = scan(config);
   assert.ok(inventory.modules['src/grow.js'].exports.every((e) => e.replayable));
-  const { cases } = await buildCases(config, inventory, [{ fn: 'src/grow.js#grow', args: [[]] }, { fn: 'src/grow.js#default', args: [] }]);
-  assert.deepEqual(cases.map((c) => [c.fn, c.out]), [['src/grow.js#default', { ok: 5 }]]);
+  const call = (name, ...args) => ({ fn: `src/grow.js#${name}`, args });
+  const recorded = [
+    call('grow', []), call('hide', {}), call('link', { a: {}, b: {} }),
+    // Only the second replay, in the opposite order, sees this one change its list.
+    call('late', [], false), call('late', [9], false), call('late', [], true),
+    call('look', { a: [1] }), call('default'),
+  ];
+  const { cases } = await buildCases(config, inventory, recorded);
+  assert.deepEqual(cases.map((c) => [c.fn, c.out]), [['src/grow.js#look', { ok: [1] }], ['src/grow.js#default', { ok: 5 }]]);
 });
 
 test('small helpers', () => {

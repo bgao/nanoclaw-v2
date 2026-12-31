@@ -31,13 +31,30 @@ function exportedAs(file, name) {
   return text.match(new RegExp(`\\bexport\\s*\\{[^}]*\\b${name}\\s+as\\s+(\\w+)`))?.[1];
 }
 
-const picture = (args) => {
-  try {
-    return JSON.stringify(encode(args));
-  } catch {
-    return null;
-  }
-};
+/** Describes the arguments, and everything in them, each time it is called. What `encode` leaves out counts here. */
+function camera(args) {
+  const ids = new Map();
+  const id = (object) => ids.get(object) ?? ids.set(object, ids.size).get(object);
+  return () => {
+    const seen = new Map();
+    const see = (value) => {
+      if (value === null || !['object', 'function'].includes(typeof value)) return `${typeof value} ${Object.is(value, -0) ? '-0' : String(value)}`;
+      if (seen.has(value)) return id(value);
+      seen.set(value, null);
+      const fields = Reflect.ownKeys(value).map((key) => {
+        const property = Object.getOwnPropertyDescriptor(value, key);
+        return [String(key), property.get ? id(property.get) : see(property.value)];
+      });
+      let inside = null;
+      if (value instanceof Map) inside = [...value].map((entry) => entry.map(see));
+      if (value instanceof Set) inside = [...value].map(see);
+      if (value instanceof RealDate) inside = value.getTime();
+      seen.set(value, [fields, inside]);
+      return id(value);
+    };
+    return JSON.stringify([args.map(see), [...seen].map(([object, content]) => [id(object), content])]);
+  };
+}
 
 async function lookup(symbol) {
   const [file, name] = symbol.split('#');
@@ -68,11 +85,12 @@ for (const line of fs.readFileSync(process.env.RUSTPORT_REQUESTS, 'utf8').split(
       else if (step.get) value = await lookup(step.get);
       else {
         const fn = await lookup(step.call);
-        const before = request.watch && picture(args);
+        const picture = request.watch ? camera(args) : () => null;
+        const before = picture();
         try {
           value = await fn(...args);
         } finally {
-          changes = request.watch && before !== picture(args);
+          changes = before !== picture();
         }
       }
       if (step.as) refs[step.as] = value;
