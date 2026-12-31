@@ -2,7 +2,7 @@
 pub mod files;
 pub mod upkeep;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use jsrt::json;
 use std::io::{ErrorKind, Write};
 use std::path::Path;
@@ -59,12 +59,12 @@ pub fn ensure_scaffold(base: &Path) -> Result<()> {
         };
     }
     let memory = base.join("memory");
-    std::fs::create_dir_all(memory.join("system"))?;
+    std::fs::create_dir_all(memory.join("system")).with_context(|| format!("Cannot create {}", memory.display()))?;
     for (name, content) in [template!("index.md"), template!("system/index.md"), template!("system/definition.md")] {
         match std::fs::File::create_new(memory.join(name)) {
             Ok(mut file) => file.write_all(content.as_bytes())?,
             Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
-            Err(error) => return Err(error.into()),
+            Err(error) => return Err(error).with_context(|| format!("Cannot write {}", memory.join(name).display())),
         }
     }
     Ok(())

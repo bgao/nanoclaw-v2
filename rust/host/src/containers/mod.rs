@@ -7,6 +7,7 @@ use crate::db::coordination::{StopIntent, shadow};
 use crate::db::sessions::Session;
 use crate::docker::{Container, Ended, NetworkCheck};
 use crate::host::Host;
+use crate::reconcile::SWEEP;
 use crate::session_spec::{SessionError, SessionKey};
 use anyhow::{Context, Result, anyhow, bail};
 use indexmap::IndexMap;
@@ -23,6 +24,18 @@ use tokio::time::sleep;
 pub fn provider_name(session: Option<&str>, group: Option<&str>) -> String {
     let set = |name: &&str| !name.is_empty();
     session.filter(set).or(group.filter(set)).unwrap_or("claude").to_lowercase()
+}
+
+const START_FAILED: &str = "start-failed";
+
+/// A container that failed to start, or broke down soon after, would do so again at once: its
+/// session waits for the next sweep. One that we stopped, or that ended well, does not.
+fn is_worth_a_new_start(stop_reason: Option<&str>, ended: Option<Ended>, age_ms: i64) -> bool {
+    let has_failed = match stop_reason {
+        Some(reason) => reason == START_FAILED,
+        None => ended.is_some_and(|ended| ended != Ended::Stopped),
+    };
+    !has_failed || age_ms >= SWEEP.as_millis() as i64
 }
 
 struct Running {
@@ -244,7 +257,7 @@ impl Host {
             self.db.set_session_container(&session.id, "running")
         };
         if let Err(error) = start() {
-            running.stop_reason.borrow_mut().get_or_insert_with(|| "start-failed".into());
+            running.stop_reason.borrow_mut().get_or_insert_with(|| START_FAILED.into());
             self.finish(&session.id, &running, None).await;
             return Err(error);
         }
@@ -290,17 +303,25 @@ impl Host {
         let is_done = self.try_finish(session_id, running, ended).await;
         running.finished.send_replace(true);
         if is_done {
-            return self.reconcile_soon(session_id);
+            return self.look_again(session_id, running, ended);
         }
         let (host, session_id, running) = (self.clone(), session_id.to_string(), running.clone());
         spawn_local(async move {
             loop {
                 sleep(FINISH_RETRY).await;
                 if host.try_finish(&session_id, &running, ended).await {
-                    return host.reconcile_soon(&session_id);
+                    return host.look_again(&session_id, &running, ended);
                 }
             }
         });
+    }
+
+    /// Whoever wrote while the container ended still wants an answer.
+    fn look_again(self: &Rc<Self>, session_id: &str, running: &Running, ended: Option<Ended>) {
+        let age_ms = date::now() - running.started_at;
+        if is_worth_a_new_start(running.stop_reason.borrow().as_deref(), ended, age_ms) {
+            self.reconcile_soon(session_id);
+        }
     }
 
     /// Whether our claim on the session is no longer the latest. `None` when that can't be read.
@@ -672,5 +693,19 @@ impl Host {
                 host.stop_all("Gateway session became unavailable; stopping agent runtime", &reason);
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_container_that_breaks_down_at_once_waits_for_the_sweep() {
+        assert!(!is_worth_a_new_start(None, Some(Ended::Died(Some(1))), 500));
+        assert!(!is_worth_a_new_start(Some(START_FAILED), None, 500));
+        assert!(is_worth_a_new_start(None, Some(Ended::Died(Some(1))), 60_000));
+        assert!(is_worth_a_new_start(None, Some(Ended::Stopped), 500));
+        assert!(is_worth_a_new_start(Some("restart"), None, 500));
     }
 }
