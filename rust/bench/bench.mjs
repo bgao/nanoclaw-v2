@@ -200,7 +200,7 @@ function containerUse() {
   const folder = `/sys/fs/cgroup${read(`/proc/${pid}/cgroup`).trim().split('::').at(-1)}`;
   const number = (file, key) => Number(read(path.join(folder, file)).match(new RegExp(`^${key} (\\d+)`, 'm'))?.[1] ?? NaN);
   const pids = read(path.join(folder, 'cgroup.procs')).split('\n').filter(Boolean);
-  return { anonMb: number('memory.stat', 'anon') / 2 ** 20, cpuMs: number('cpu.stat', 'usage_usec') / 1000, processes: pids.map(processUse) };
+  return { cpuMs: number('cpu.stat', 'usage_usec') / 1000, processes: pids.map(processUse) };
 }
 // The runner and its tool server. Everything else in the container is Claude Code and its shells.
 const isRunner = (use) => /^(\/app\/bin\/agent-runner|bun (run )?\/app\/src\/|\/\S*bun (run )?\/app\/src\/)/.test(use.command);
@@ -370,7 +370,7 @@ function summary(results) {
     row('host memory after the messages, MB (PSS)', (r) => [mb(r.idle.host)]);
     row('host memory after the messages, MB (RSS)', (r) => [mb(r.idle.host, 'rssMb')]);
     row('runner memory, MB (RSS)', (r) => [mb(r.idle.container.processes.filter(isRunner), 'rssMb')]);
-    row('whole container memory, MB', (r) => [r.idle.container.anonMb]);
+    row('whole container memory, MB (PSS)', (r) => [mb(r.idle.container.processes)]);
     row('host CPU while idle, ms per s', (r) => [r.idle.hostCpuMsPerS]);
     row('runner CPU while idle, ms per s', (r) => [r.idle.runnerCpuMsPerS]);
   }
