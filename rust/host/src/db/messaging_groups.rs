@@ -239,3 +239,31 @@ impl Db {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::db::Number;
+
+    // verifies: src/db/messaging-groups.ts#getMessagingGroupAgents
+    #[test]
+    fn a_priority_may_have_a_fraction() {
+        let host = crate::host::testing::host();
+        host.db
+            .exec(
+                "INSERT INTO messaging_groups (id, channel_type, platform_id, instance, created_at)
+                 VALUES ('chat', 'cli', 'local', 'cli', '2026-01-01T00:00:00.000Z')",
+            )
+            .unwrap();
+        for (agent, priority) in [("a", 1.0), ("b", 1.5), ("c", 0.0)] {
+            host.create_test_group(agent);
+            let sql = "INSERT INTO messaging_group_agents
+                       (id, messaging_group_id, agent_group_id, engage_mode, sender_scope,
+                        ignored_message_policy, session_mode, priority, created_at)
+                       VALUES (?1, 'chat', ?1, 'mention', 'all', 'drop', 'shared', ?2, '2026-01-01T00:00:00.000Z')";
+            host.db.run(sql, (agent, priority)).unwrap();
+        }
+        let wirings = host.db.wirings_of("chat").unwrap();
+        let found = wirings.iter().map(|wiring| (wiring.id.as_str(), wiring.priority)).collect::<Vec<_>>();
+        assert_eq!(found, [("b", Number(1.5)), ("a", Number(1.0)), ("c", Number(0.0))]);
+    }
+}

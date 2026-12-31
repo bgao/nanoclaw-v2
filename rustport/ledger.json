@@ -1199,7 +1199,7 @@
         "isMessagingGroupDetached": "waived: Only the original's tests use it.",
         "createMessagingGroupAgent": "compared",
         "ensureAgentDestinationForWiring": "compared",
-        "getMessagingGroupAgents": "compared",
+        "getMessagingGroupAgents": "compared+test",
         "getMessagingGroupAgentByPair": "compared",
         "getMessagingGroupAgent": "waived: Only the original's tests use it.",
         "updateMessagingGroupAgent": "waived: Only the original's tests use it.",

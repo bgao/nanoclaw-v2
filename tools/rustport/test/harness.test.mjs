@@ -90,6 +90,9 @@ test('values survive the trip between languages', () => {
 test('what a copy would change is not recorded', () => {
   assert.equal(JSON.stringify(encode(JSON.parse('{"__proto__":1}'))), '{"__proto__":1}');
   assert.throws(() => encode(Object.assign(new Error('missing'), { code: 'ENOENT' })), /fields/);
+  assert.throws(() => encode(Object.defineProperty(new Error('missing'), 'code', { value: 'ENOENT' })), /fields/);
+  assert.throws(() => encode(new Error('missing', { cause: 1 })), /fields/);
+  assert.deepEqual(encode(new TypeError('missing')), { $: 'Error', v: 'missing' });
   const shared = {};
   assert.throws(() => encodeArguments([shared, { shared }]), /shared/);
   const list = [];
@@ -104,7 +107,7 @@ test('what a copy would change is not recorded', () => {
 
 test('the original is found under any name and has a working clock', async () => {
   const { dir, config } = project();
-  fs.writeFileSync(path.join(dir, 'src/names.js'), 'function local(x) { return x + 1; }\nexport { local as other };\nexport default function main() { return [Date().slice(0, 15), Date.now(), new Date() instanceof Date, new Date(5).getTime()]; }\n');
+  fs.writeFileSync(path.join(dir, 'src/names.js'), 'function local(x) { return x + 1; }\nexport { local /* that is */ as other }; // renamed\nexport default function main() { return [Date().slice(0, 15), Date.now(), new Date() instanceof Date, new Date(5).getTime()]; }\n');
   const steps = [{ call: 'src/names.js#local', args: [2] }, { advance: 0 }, { call: 'src/names.js#main', args: [] }];
   const { results } = (await runOriginal(config, [{ id: 0, clock: 86_400_000, steps }])).get(0);
   assert.deepEqual(results, [{ ok: 3 }, { ok: ['Fri Jan 02 1970', 86_400_000, true, 5] }]);
