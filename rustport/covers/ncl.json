@@ -1,0 +1,18 @@
+[
+  "src/cli/format.ts#formatResponse",
+  "src/cli/format.ts#localizeIsoTimestamps",
+  "src/cli/parse-argv.ts#parseArgv",
+  "src/cli/socket-client.ts#SocketTransport",
+  "src/cli/stdin-json.ts#StdinJsonInputError",
+  "src/cli/stdin-json.ts#readStdinJsonArgs",
+  "src/cli/transport-errors.ts#formatTransportError",
+  "src/env.ts#readEnvFile",
+  "src/install-slug.ts#getContainerImageBase",
+  "src/install-slug.ts#getDefaultContainerImage",
+  "src/install-slug.ts#getInstallSlug",
+  "src/install-slug.ts#getLaunchdLabel",
+  "src/install-slug.ts#getSystemdUnit",
+  "src/timezone.ts#formatLocalStamp",
+  "src/timezone.ts#normalizeStoredTimezone",
+  "src/timezone.ts#resolveTimezone"
+]

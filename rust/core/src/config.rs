@@ -215,7 +215,7 @@ impl Config {
 }
 
 /// The machine's zone, from the link or name in /etc.
-fn system_timezone() -> Option<String> {
+pub fn system_timezone() -> Option<String> {
     let link = std::fs::read_link("/etc/localtime").ok();
     let from_link = link.and_then(|path| path.to_str()?.split_once("zoneinfo/").map(|(_, name)| name.to_string()));
     from_link.or_else(|| std::fs::read_to_string("/etc/timezone").ok().map(|name| name.trim().to_string()))

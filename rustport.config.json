@@ -29,8 +29,12 @@
   "assumePure": ["src/log.ts"],
   "comparisons": [
     {
-      "run": ["node", "rust/parity/ncl.mjs"],
-      "covers": ["src/cli/socket-client.ts#SocketTransport", "src/cli/transport-errors.ts#formatTransportError", "src/cli/stdin-json.ts#{readStdinJsonArgs,StdinJsonInputError}"]
+      "name": "ncl",
+      "run": ["node", "rust/parity/ncl.mjs"]
+    },
+    {
+      "name": "runner",
+      "run": ["node", "--no-warnings", "rust/parity/runner.mjs"]
     }
   ],
   "rust": {

@@ -1,0 +1,196 @@
+//! Scripts that run before a task and decide whether it needs the agent at all.
+use crate::mailbox::SkipReason;
+use crate::paths::touch_heartbeat;
+use jsrt::{Value, json, string};
+use nanoclaw_core::mailbox::{InboundKind, InboundRecord};
+use std::os::unix::process::ExitStatusExt;
+use std::process::Stdio;
+use std::time::Duration;
+use tokio::io::{AsyncRead, AsyncReadExt};
+use tokio::process::Command;
+use tokio::time::{Instant, sleep, timeout};
+
+const TIMEOUT: Duration = Duration::from_secs(30);
+const MAX_OUTPUT: usize = 1024 * 1024;
+/// After SIGTERM, so a script can trap it and drop a lock or a temp folder.
+const KILL_GRACE: Duration = Duration::from_secs(2);
+/// SIGKILL is not synchronous: how long to wait for the group to vanish.
+const KILL_REAP: Duration = Duration::from_secs(1);
+
+fn log(message: &str) {
+    eprintln!("[task-script] {message}");
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ScriptResult {
+    pub wake_agent: bool,
+    pub data: Option<Value>,
+}
+
+/// Bash forks the last command of a script file instead of replacing itself with it, so
+/// killing bash alone would leave that child running and its side effects would still land.
+/// The script has a process group of its own, and the whole group is stopped.
+struct Group(i32);
+
+impl Group {
+    fn signal(&self, signal: i32) -> bool {
+        // SAFETY: kill has no memory effects. The group is the script's: it is signalled only
+        // while a member may be alive, so its id has not been given to another.
+        unsafe { libc::kill(-self.0, signal) == 0 }
+    }
+    async fn gone(&self, within: Duration) -> bool {
+        let deadline = Instant::now() + within;
+        while self.signal(0) {
+            if Instant::now() >= deadline {
+                return false;
+            }
+            sleep(Duration::from_millis(100).min(within)).await;
+        }
+        true
+    }
+    async fn stop(&self, task_id: &str) {
+        if !self.signal(libc::SIGTERM) || self.gone(KILL_GRACE).await {
+            return;
+        }
+        self.signal(libc::SIGKILL);
+        if !self.gone(KILL_REAP).await {
+            log(&format!("[{task_id}] process group still alive {}ms after SIGKILL; moving on", KILL_REAP.as_millis()));
+        }
+    }
+}
+
+/// Reads to the end, or fails with the stream's name when a script prints too much.
+async fn collect(mut from: impl AsyncRead + Unpin, into: &mut Vec<u8>, name: &'static str) -> Result<(), &'static str> {
+    let mut chunk = [0; 8192];
+    while let Ok(n @ 1..) = from.read(&mut chunk).await {
+        into.extend_from_slice(&chunk[..n]);
+        if into.len() > MAX_OUTPUT {
+            return Err(name);
+        }
+    }
+    Ok(())
+}
+
+/// ts: container/agent-runner/src/scheduling/task-script.ts#runScript
+///
+/// Runs one script. Its last line of output must be JSON with a `wakeAgent` boolean; anything
+/// else is an error, which is logged and answered with `None`.
+pub async fn run_script(script: &str, task_id: &str, limit: Duration) -> Option<ScriptResult> {
+    let path = std::path::Path::new("/tmp").join(format!("task-script-{task_id}.sh"));
+    let result = match std::fs::write(&path, script) {
+        Ok(()) => run_file(&path, task_id, limit).await,
+        Err(error) => Err(format!("error: {error}")),
+    };
+    let _ = std::fs::remove_file(&path);
+    result.map_err(|problem| log(&format!("[{task_id}] {problem}"))).ok()
+}
+
+async fn run_file(path: &std::path::Path, task_id: &str, limit: Duration) -> Result<ScriptResult, String> {
+    let mut child = Command::new("bash")
+        .arg(path)
+        .process_group(0)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| format!("error: {error}"))?;
+    let group = child.id().map(|id| Group(id as i32));
+    let (Some(out), Some(err)) = (child.stdout.take(), child.stderr.take()) else {
+        return Err("error: no output pipes".into());
+    };
+
+    let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
+    // Background children of the script can hold the pipes open, so the limit covers them too.
+    let both = async { tokio::try_join!(collect(out, &mut stdout, "stdout"), collect(err, &mut stderr, "stderr")) };
+    let ended = timeout(limit, both).await;
+    let stop = async |child: &mut tokio::process::Child| {
+        if let Some(group) = &group {
+            // Reaped alongside: the group lasts until its leader has been waited for.
+            tokio::join!(group.stop(task_id), async { drop(child.wait().await) });
+        }
+    };
+    let printed = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
+    let show_errors = |stderr: &[u8]| {
+        if !stderr.is_empty() {
+            log(&format!("[{task_id}] stderr: {}", string::head(&printed(stderr), 500)));
+        }
+    };
+    let status = match ended {
+        Ok(Ok(_)) => child.wait().await.map_err(|error| format!("error: {error}"))?,
+        Ok(Err(stream)) => {
+            stop(&mut child).await;
+            show_errors(&stderr);
+            return Err(format!("error: {stream} maxBuffer length exceeded"));
+        }
+        Err(_) => {
+            stop(&mut child).await;
+            show_errors(&stderr);
+            // Told apart from a script that failed on its own.
+            return Err(format!("timed out after {}ms and was killed; output discarded", limit.as_millis()));
+        }
+    };
+    show_errors(&stderr);
+    if !status.success() {
+        let cause = match (status.code(), status.signal()) {
+            (Some(code), _) => format!("exit code {code}"),
+            (None, signal) => format!("signal {}", signal.unwrap_or_default()),
+        };
+        return Err(format!("error: Command failed ({cause}): bash {}", path.display()));
+    }
+    parse_output(&printed(&stdout))
+}
+
+fn parse_output(stdout: &str) -> Result<ScriptResult, String> {
+    let last = string::trim(stdout).rsplit('\n').next().unwrap_or("");
+    if last.is_empty() {
+        return Err("no output".into());
+    }
+    let shown = || string::head(last, 200);
+    let result = json::parse(last).map_err(|_| format!("output is not valid JSON: {}", shown()))?;
+    let Some(wake_agent) = result["wakeAgent"].as_bool() else {
+        return Err(format!("output missing wakeAgent boolean: {}", shown()));
+    };
+    Ok(ScriptResult { wake_agent, data: result.get("data").cloned() })
+}
+
+/// ts: container/agent-runner/src/scheduling/task-script.ts#applyPreTaskScripts
+///
+/// Runs the scripts of any tasks that have one, one after the other. A script that wakes the
+/// agent has its data put in the task's content; one that doesn't, or that breaks, skips its
+/// own task only. Everything else passes through unchanged.
+pub async fn apply_pre_task_scripts(messages: Vec<InboundRecord>) -> (Vec<InboundRecord>, Vec<(String, SkipReason)>) {
+    let mut keep = Vec::new();
+    let mut skipped = Vec::new();
+    for mut message in messages {
+        let content = (message.kind == InboundKind::Task).then(|| json::parse(&message.content).ok()).flatten();
+        let script = content.as_ref().and_then(|c| c["script"].as_str()).filter(|script| !script.is_empty());
+        let (Some(content), Some(script)) = (&content, script) else {
+            keep.push(message);
+            continue;
+        };
+        let id = &message.id;
+        log(&format!("running script for task {id}"));
+        touch_heartbeat();
+        let result = run_script(script, id, TIMEOUT).await;
+        touch_heartbeat();
+        let reason = match result {
+            Some(ScriptResult { wake_agent: true, data }) => {
+                log(&format!("task {id} wakeAgent=true, enriching prompt"));
+                let mut content = content.clone();
+                content["scriptOutput"] = data.unwrap_or_default();
+                message.content = json::stringify(&content);
+                keep.push(message);
+                continue;
+            }
+            Some(_) => SkipReason::Gated,
+            None => SkipReason::Error,
+        };
+        let why = match reason {
+            SkipReason::Gated => "wakeAgent=false",
+            SkipReason::Error => "script error, timeout, or no output",
+        };
+        log(&format!("task {id} skipped: {why}"));
+        skipped.push((message.id, reason));
+    }
+    (keep, skipped)
+}

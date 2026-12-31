@@ -3,6 +3,7 @@ import path from 'node:path';
 import { loadCases } from './record.mjs';
 import { portedFunctions } from './probe.mjs';
 import { expand, indexRust, loadWaivers } from './rust-index.mjs';
+import { coversOf } from './trace.mjs';
 import { loadScenarios, scenarioSymbols, verifyCases, verifyScenarios } from './verify.mjs';
 import { readJson, run, writeJson } from './util.mjs';
 
@@ -89,12 +90,13 @@ export async function gate(config, inventory, ids, { checks = true, log = () => 
 
 /**
  * The project's own programs that run both sides as a whole, such as a command line against its server.
- * Each names what it exercises in "covers" and exits with 0 when both sides agree.
+ * `rustport trace` measures what each exercises. It exits with 0 when both sides agree.
  */
 async function runComparisons(config, ids, problems, log) {
   const covered = new Set();
-  for (const { run: argv, covers } of config.comparisons) {
-    const symbols = covers.flatMap(expand);
+  for (const comparison of config.comparisons) {
+    const argv = comparison.run;
+    const symbols = coversOf(config, comparison).flatMap(expand);
     if (!symbols.some((symbol) => ids.includes(symbol.split('#')[0]))) continue;
     log(`  ${argv.join(' ')}`);
     const result = await run(argv, { cwd: config.root });
