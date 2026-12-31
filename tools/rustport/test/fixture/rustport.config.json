@@ -1,0 +1,4 @@
+{
+  "sources": [{ "name": "main", "include": ["src/*.js"], "runner": ["node"] }],
+  "rust": { "dir": "port", "probe": ["node", "probe.mjs"], "build": [], "checks": [] }
+}

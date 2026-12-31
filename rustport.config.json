@@ -1,0 +1,40 @@
+{
+  "state": "rustport",
+  "sliceLines": 700,
+  "sources": [
+    {
+      "name": "host",
+      "root": ".",
+      "tsconfig": "tsconfig.json",
+      "include": ["src/**/*.ts"],
+      "exclude": ["**/*.test.ts", "**/test-setup.ts", "**/testing/**", "**/fixtures/**", "**/*.d.ts", "**/fake-cli.ts", "**/spec-fixture.ts"],
+      "runner": ["node", "--import", "tsx"],
+      "record": { "kind": "vitest", "config": "vitest.config.ts", "filter": ["src/"] }
+    },
+    {
+      "name": "runner",
+      "root": "container/agent-runner",
+      "tsconfig": "tsconfig.json",
+      "include": ["src/**/*.ts"],
+      "exclude": ["**/*.test.ts", "**/*.d.ts", "**/test-*.ts"],
+      "runner": ["bun"],
+      "record": { "kind": "bun", "filter": ["src/"] }
+    }
+  ],
+  "generated": {
+    "container/agent-runner/src/mailbox/model.generated.ts": "src/mailbox/model.ts",
+    "container/agent-runner/src/slash-command.generated.ts": "src/slash-command.ts",
+    "container/agent-runner/src/cli/stdin-json.ts": "src/cli/stdin-json.ts"
+  },
+  "assumePure": ["src/log.ts"],
+  "rust": {
+    "dir": "rust",
+    "probe": ["rust/target/debug/probe"],
+    "build": [["cargo", "build", "--workspace", "--quiet"]],
+    "checks": [
+      ["cargo", "fmt", "--all", "--check"],
+      ["cargo", "clippy", "--workspace", "--all-targets", "--quiet", "--", "-D", "warnings"],
+      ["cargo", "test", "--workspace", "--quiet"]
+    ]
+  }
+}

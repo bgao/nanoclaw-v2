@@ -1,0 +1,51 @@
+{"fn":"src/guard/types.ts#ALLOW","args":["ok"],"out":{"ok":{"effect":"allow","reason":"ok"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["self-send"],"out":{"ok":{"effect":"allow","reason":"self-send"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["open command"],"out":{"ok":{"effect":"allow","reason":"open command"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["destination grant exists"],"out":{"ok":{"effect":"allow","reason":"destination grant exists"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["host caller (trusted socket)"],"out":{"ok":{"effect":"allow","reason":"host caller (trusted socket)"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["trusted global-scope agent group"],"out":{"ok":{"effect":"allow","reason":"trusted global-scope agent group"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-1"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-1"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-t1"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-t1"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-ca-1"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-ca-1"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-a2a-1"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-a2a-1"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-tpl-1"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-tpl-1"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-ca-race"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-ca-race"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-current"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-current"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["delivered approver or anchor-group admin"],"out":{"ok":{"effect":"allow","reason":"delivered approver or anchor-group admin"}}}
+{"fn":"src/guard/types.ts#ALLOW","args":["hold satisfied by approval appr-ca-taken"],"out":{"ok":{"effect":"allow","reason":"hold satisfied by approval appr-ca-taken"}}}
+{"fn":"src/guard/types.ts#DENY","args":["revoked since"],"out":{"ok":{"effect":"deny","reason":"revoked since"}}}
+{"fn":"src/guard/types.ts#DENY","args":["structurally unauthorized"],"out":{"ok":{"effect":"deny","reason":"structurally unauthorized"}}}
+{"fn":"src/guard/types.ts#DENY","args":["guard failure (failing closed)"],"out":{"ok":{"effect":"deny","reason":"guard failure (failing closed)"}}}
+{"fn":"src/guard/types.ts#DENY","args":["CLI access is scoped to this agent group."],"out":{"ok":{"effect":"deny","reason":"CLI access is scoped to this agent group."}}}
+{"fn":"src/guard/types.ts#DENY","args":["CLI access is disabled for this agent group."],"out":{"ok":{"effect":"deny","reason":"CLI access is disabled for this agent group."}}}
+{"fn":"src/guard/types.ts#DENY","args":["not an eligible channel-registration approver"],"out":{"ok":{"effect":"deny","reason":"not an eligible channel-registration approver"}}}
+{"fn":"src/guard/types.ts#DENY","args":["replay carried an invalid or mismatched grant"],"out":{"ok":{"effect":"deny","reason":"replay carried an invalid or mismatched grant"}}}
+{"fn":"src/guard/types.ts#DENY","args":["Cannot change cli_scope from a group-scoped agent."],"out":{"ok":{"effect":"deny","reason":"Cannot change cli_scope from a group-scoped agent."}}}
+{"fn":"src/guard/types.ts#DENY","args":["install_packages is a container-originated action."],"out":{"ok":{"effect":"deny","reason":"install_packages is a container-originated action."}}}
+{"fn":"src/guard/types.ts#DENY","args":["unknown sender declined (decline-and-notify policy)"],"out":{"ok":{"effect":"deny","reason":"unknown sender declined (decline-and-notify policy)"}}}
+{"fn":"src/guard/types.ts#DENY","args":["guard consulted with an undefined action (failing closed)"],"out":{"ok":{"effect":"deny","reason":"guard consulted with an undefined action (failing closed)"}}}
+{"fn":"src/guard/types.ts#DENY","args":["unauthorized agent-to-agent: ag-A has no destination for ag-B"],"out":{"ok":{"effect":"deny","reason":"unauthorized agent-to-agent: ag-A has no destination for ag-B"}}}
+{"fn":"src/guard/types.ts#DENY","args":["CLI access is scoped to this agent group. Cannot access \"test\"."],"out":{"ok":{"effect":"deny","reason":"CLI access is scoped to this agent group. Cannot access \"test\"."}}}
+{"fn":"src/guard/types.ts#DENY","args":["CLI access is scoped to this agent group. Cannot access \"wirings\"."],"out":{"ok":{"effect":"deny","reason":"CLI access is scoped to this agent group. Cannot access \"wirings\"."}}}
+{"fn":"src/guard/types.ts#DENY","args":["\"status\" is operator-only and cannot be run from inside a container."],"out":{"ok":{"effect":"deny","reason":"\"status\" is operator-only and cannot be run from inside a container."}}}
+{"fn":"src/guard/types.ts#DENY","args":["Group-scoped wiring updates may only change engage_mode or engage_pattern."],"out":{"ok":{"effect":"deny","reason":"Group-scoped wiring updates may only change engage_mode or engage_pattern."}}}
+{"fn":"src/guard/types.ts#DENY","args":["\"host-only-cmd\" is operator-only and cannot be run from inside a container."],"out":{"ok":{"effect":"deny","reason":"\"host-only-cmd\" is operator-only and cannot be run from inside a container."}}}
+{"fn":"src/guard/types.ts#DENY","args":["install_packages needs an image rebuild and the session runtime does not declare the 'imageBuild' capability — packages cannot be installed on this runtime (image changes are built and imported out of band)"],"out":{"ok":{"effect":"deny","reason":"install_packages needs an image rebuild and the session runtime does not declare the 'imageBuild' capability — packages cannot be installed on this runtime (image changes are built and imported out of band)"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["b"],"out":{"ok":{"effect":"hold","reason":"b"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["needs approval"],"out":{"ok":{"effect":"hold","reason":"needs approval"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["policy row","telegram:dana"],"out":{"ok":{"effect":"hold","reason":"policy row","approverUserId":"telegram:dana"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["agent-initiated create_agent requires admin approval"],"out":{"ok":{"effect":"hold","reason":"agent-initiated create_agent requires admin approval"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["agent-initiated \"wirings-update\" requires admin approval"],"out":{"ok":{"effect":"hold","reason":"agent-initiated \"wirings-update\" requires admin approval"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["unknown sender requires admin approval on messaging group mg-1"],"out":{"ok":{"effect":"hold","reason":"unknown sender requires admin approval on messaging group mg-1"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["unknown sender requires admin approval on messaging group mg-chat"],"out":{"ok":{"effect":"hold","reason":"unknown sender requires admin approval on messaging group mg-chat"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["a2a message policy ag-A→ag-B holds for telegram:dana","telegram:dana"],"out":{"ok":{"effect":"hold","reason":"a2a message policy ag-A→ag-B holds for telegram:dana","approverUserId":"telegram:dana"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["agent-initiated \"approval-context-command\" requires admin approval"],"out":{"ok":{"effect":"hold","reason":"agent-initiated \"approval-context-command\" requires admin approval"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["add_mcp_server always requires admin approval from the container path"],"out":{"ok":{"effect":"hold","reason":"add_mcp_server always requires admin approval from the container path"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["install_packages always requires admin approval from the container path"],"out":{"ok":{"effect":"hold","reason":"install_packages always requires admin approval from the container path"}}}
+{"fn":"src/guard/types.ts#HOLD","args":["unknown sender requires admin approval on messaging group mg-dm-stranger"],"out":{"ok":{"effect":"hold","reason":"unknown sender requires admin approval on messaging group mg-dm-stranger"}}}
+{"fn":"src/guard/types.ts#isUnguarded","args":[{"reason":"test fixture"}],"out":{"ok":false}}
+{"fn":"src/guard/types.ts#isUnguarded","args":[{"reason":"test — registry mechanics only"}],"out":{"ok":false}}
+{"fn":"src/guard/types.ts#isUnguarded","args":[{"reason":"transport envelope — every inner command is guarded at dispatch"}],"out":{"ok":false}}
+{"fn":"src/guard/types.ts#unguarded","args":["test fixture"],"out":{"ok":{"reason":"test fixture"}}}
+{"fn":"src/guard/types.ts#unguarded","args":["test — registry mechanics only"],"out":{"ok":{"reason":"test — registry mechanics only"}}}
+{"fn":"src/guard/types.ts#unguarded","args":["transport envelope — every inner command is guarded at dispatch"],"out":{"ok":{"reason":"transport envelope — every inner command is guarded at dispatch"}}}

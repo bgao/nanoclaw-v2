@@ -1,0 +1,24 @@
+{"fn":"src/channels/chat-sdk-bridge.ts#appContextEntities","args":[{"channelId":"D1","threadId":"D1:171","threadTs":"171","userId":"U1","context":{"channelId":"C0DESIGN","teamId":"T1"}}],"out":{"ok":[{"type":"channel","id":"C0DESIGN"}]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#appContextEntities","args":[{"channelId":"D1","userId":"U1","context":{"channelId":"C0DESIGN","entities":[{"type":"thread","id":"C0DESIGN:171"},{"type":"canvas","id":"F0CANVAS"},{"type":"bogus"}]}}],"out":{"ok":[{"type":"thread","id":"C0DESIGN:171"},{"type":"canvas","id":"F0CANVAS"}]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#appendRawText","args":[{"text":"not yet"},{"ts":"m2"},{"$":"undefined"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/channels/chat-sdk-bridge.ts#appendRawText","args":[{"text":"hello"},{"anything":true},{"$":"undefined"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/channels/chat-sdk-bridge.ts#appendRawText","args":[{"text":"standup in 5"},{"ts":"m3"},{"$":"undefined"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/channels/chat-sdk-bridge.ts#appendRawText","args":[{"text":"is the build green?"},{"ts":"m1"},{"$":"undefined"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/channels/chat-sdk-bridge.ts#appendRawText","args":[{"_type":"chat:Message","id":"m1","threadId":"github:R1:T1","text":"first secret","formatted":{"type":"root","children":[]},"raw":{},"author":{"userId":"U1","userName":"human","fullName":"A Human","isBot":false,"isMe":false},"metadata":{"dateSent":"2026-01-01T00:00:00.000Z","edited":false},"attachments":[],"isMention":false},{},{"$":"undefined"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/channels/chat-sdk-bridge.ts#appendRawText","args":[{"_type":"chat:Message","id":"m3","threadId":"github:R1:T1","text":"third secret","formatted":{"type":"root","children":[]},"raw":{},"author":{"userId":"U1","userName":"human","fullName":"A Human","isBot":false,"isMe":false},"metadata":{"dateSent":"2026-01-01T00:00:00.000Z","edited":false},"attachments":[],"isMention":false},{},{"$":"undefined"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/channels/chat-sdk-bridge.ts#attachmentBytesToBase64","args":[{"$":"bytes","v":"74656c656772616d206174746163686d656e74"}],"out":{"ok":"dGVsZWdyYW0gYXR0YWNobWVudA=="}}
+{"fn":"src/channels/chat-sdk-bridge.ts#normalizeDmThreadId","args":["slack:D0123ABC:",""],"out":{"ok":"slack:D0123ABC:"}}
+{"fn":"src/channels/chat-sdk-bridge.ts#normalizeDmThreadId","args":["slack:D0123ABC:","1724264405.531769"],"out":{"ok":"slack:D0123ABC:1724264405.531769"}}
+{"fn":"src/channels/chat-sdk-bridge.ts#normalizeDmThreadId","args":["slack:D0123ABC:","ephemeral:1724:url"],"out":{"ok":"slack:D0123ABC:"}}
+{"fn":"src/channels/chat-sdk-bridge.ts#normalizeDmThreadId","args":["slack:D0123ABC:1724264405.531769","1724264999.000100"],"out":{"ok":"slack:D0123ABC:1724264405.531769"}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["😀😀",1],"out":{"ok":["�","�","�","�"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["short text",100],"out":{"ok":["short text"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["one two three",10],"out":{"ok":["one two","three"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["first\n\nsecond\n\nthird",10],"out":{"ok":["first","second","third"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["first part\n\nsecond part\n\nthird part",12],"out":{"ok":["first part","second part","third part"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["alpha\nbravo\ncharlie\ndelta\necho\nfoxtrot",15],"out":{"ok":["alpha\nbravo","charlie\ndelta","echo\nfoxtrot"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["one two\n\nthree\nfour five six xxxxxxxxxxxxxxxxxxxxxxxxx",16],"out":{"ok":["one two","three","four five six","xxxxxxxxxxxxxxxx","xxxxxxxxx"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["part one\n\npart two\n\npart three\n\npart four\n\npart five",10],"out":{"ok":["part one","part two","part three","part four","part five"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["para one line one\npara one line two\n\npara two line one\npara two line two",40],"out":{"ok":["para one line one\npara one line two","para two line one\npara two line two"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",30],"out":{"ok":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaa"]}}
+{"fn":"src/channels/chat-sdk-bridge.ts#splitForLimit","args":["a😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",30],"out":{"ok":["a😀😀😀😀😀😀😀😀😀😀😀😀😀😀","😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀","😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀","😀😀😀😀😀😀"]}}

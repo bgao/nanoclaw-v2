@@ -1,0 +1,80 @@
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["global"],"out":{"err":"Invalid group folder \"global\" — reserved"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["../../etc"],"out":{"err":"Invalid group folder \"../../etc\" — at most 63 characters of [A-Za-z0-9_-], alphanumeric at both ends (the folder is carried verbatim as a runtime label)"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"out":{"err":"Invalid group folder \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" — too long: 70 characters, at most 63"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],"out":{"err":"Invalid group folder \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\" — too long: 70 characters, at most 63"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["ddddddddddddddddddddddddddddddddddddddddddddddddddddddd-5d8e8dcc","ddddddddddddddddddddddddddddddddddddddddddddddddddddddd"],"out":{"err":"Invalid group folder \"ddddddddddddddddddddddddddddddddddddddddddddddddddddddd-5d8e8dcc\" — too long: 64 characters, at most 63 (\"ddddddddddddddddddddddddddddddddddddddddddddddddddddddd\" is already taken)"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-2","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"out":{"err":"Invalid group folder \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-2\" — too long: 64 characters, at most 63 (\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\" is already taken)"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-2","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"],"out":{"err":"Invalid group folder \"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-2\" — too long: 64 characters, at most 63 (\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\" is already taken)"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2d8733fa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"out":{"err":"Invalid group folder \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2d8733fa\" — too long: 69 characters, at most 63 (\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" is already taken)"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["ops"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["bare"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["fresh"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["scout"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["chosen"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-tz"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["linked"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["steady"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-mcp"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["analyst"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-test"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["recycled"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-tasks"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-skills"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-extras"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-report"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-bad-tz"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["family-chat"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-32f42d04"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["bravo","bravo"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["scout","scout"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["scripted-tasks"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["scout-approved"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["newbie","newbie"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["global","global"],"out":{"err":"Invalid group folder \"global\" — reserved"}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-plugin-copy"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["scout-2","scout"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sdr-32f42d04","sdr"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["quiettest","quiettest"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["my-agent-2","my-agent"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#assertValidGroupFolder","args":["sales-development-rep"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":[""],"out":{"ok":false}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["ops"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["bare"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["main"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["/tmp"],"out":{"ok":false}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["bravo"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["fresh"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["scout"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["newbie"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["global"],"out":{"ok":false}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["chosen"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-tz"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["linked"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["steady"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-mcp"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["analyst"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["scout-2"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["Team_42"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["my-agent"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-test"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["recycled"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["quiettest"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-tasks"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["../../etc"],"out":{"ok":false}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["my-agent-2"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-skills"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-extras"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-report"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-bad-tz"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["family-chat"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-32f42d04"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["scripted-tasks"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["scout-approved"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sdr-plugin-copy"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["analyst-fe82d4e5"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["sales-development-rep"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["ddddddddddddddddddddddddddddddddddddddddddddddddddddddd"],"out":{"ok":true}}
+{"fn":"src/group-folder.ts#isValidGroupFolder","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"out":{"ok":true}}

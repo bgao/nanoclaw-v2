@@ -1,0 +1,10 @@
+{
+  "name": "rustport",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Port a TypeScript or JavaScript codebase to Rust slice by slice, with the original as the oracle.",
+  "bin": { "rustport": "./rustport.mjs" },
+  "engines": { "node": ">=22.13" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

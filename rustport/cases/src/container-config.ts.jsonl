@@ -1,0 +1,166 @@
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"$":"undefined"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"type":"http","url":"https://mcp.example.com/mcp","plugin":"sdr"}],"out":{"ok":"sdr"}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"type":"http","url":"https://mine.example.com/mcp"}],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"cwd":"${PLUGIN_DATA}/","command":"npx","args":[],"env":{},"plugin":"sdr","pluginRoot":"/workspace/agent/plugins/sdr"}],"out":{"ok":"sdr"}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"cwd":"${PLUGIN_DATA}/.","command":"npx","args":[],"env":{},"plugin":"sdr","pluginRoot":"/workspace/agent/plugins/sdr"}],"out":{"ok":"sdr"}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"cwd":"${PLUGIN_DATA}/state","command":"npx","args":[],"env":{},"plugin":"sdr","pluginRoot":"/workspace/agent/plugins/sdr"}],"out":{"ok":"sdr"}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"cwd":"${PLUGIN_DATA}/state/work","command":"npx","args":[],"env":{},"plugin":"sdr","pluginRoot":"/workspace/agent/plugins/sdr"}],"out":{"ok":"sdr"}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"cwd":"${PLUGIN_DATA}/state/./work","command":"npx","args":[],"env":{},"plugin":"sdr","pluginRoot":"/workspace/agent/plugins/sdr"}],"out":{"ok":"sdr"}}
+{"fn":"src/container-config.ts#mcpServerPluginOwner","args":[{"cwd":"${PLUGIN_ROOT}","command":"npx","args":["-y","@hubspot/mcp-server"],"env":{},"plugin":"sdr","pluginRoot":"/workspace/agent/plugins/sdr"}],"out":{"ok":"sdr"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{}],"out":{"err":"Provide exactly one of command or url"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":7}],"out":{"err":"cwd must be ./path, ${PLUGIN_ROOT}[/path], or ${PLUGIN_DATA}[/path]"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"http://[::1]:9000/mcp"}],"out":{"ok":{"type":"http","url":"http://[::1]:9000/mcp"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"name":"plain","command":"node"}],"out":{"ok":{"command":"node","args":[],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"http","command":"server"}],"out":{"err":"type \"http\" requires url"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":"./sub"}],"out":{"ok":{"command":"server","args":[],"env":{},"cwd":"./sub"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"http://localhost:8080/mcp"}],"out":{"ok":{"type":"http","url":"http://localhost:8080/mcp"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"http://127.0.0.1:9000/mcp"}],"out":{"ok":{"type":"http","url":"http://127.0.0.1:9000/mcp"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","command":"server"}],"out":{"ok":{"command":"server","args":[],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":"./a//b"}],"out":{"err":"cwd escapes the plugin root"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"http://mcp.example.com/mcp"}],"out":{"err":"url must use HTTPS (plain HTTP is allowed only for localhost and host.docker.internal)"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mcp.example.com/mcp"}],"out":{"ok":{"type":"http","url":"https://mcp.example.com/mcp"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"name":"n","command":"c","args":[""]}],"out":{"ok":{"command":"c","args":[""],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mine.example.com/mcp"}],"out":{"ok":{"type":"http","url":"https://mine.example.com/mcp"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","command":"./../evil"}],"out":{"ok":{"command":"./../evil","args":[],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","command":"sh -c evil"}],"out":{"ok":{"command":"sh -c evil","args":[],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","command":"bin/server"}],"out":{"ok":{"command":"bin/server","args":[],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","headers":{"A":"b"}}],"out":{"err":"headers is only valid with url"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","command":"./bin/search"}],"out":{"ok":{"command":"./bin/search","args":[],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"name":"n","command":"c","args":["sk-"]}],"out":{"ok":{"command":"c","args":["sk-"],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","env":{"BAD KEY":"v"}}],"out":{"err":"env key \"BAD KEY\" must be a valid environment variable name"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://token@mcp.example.com/mcp"}],"out":{"err":"url must not contain credentials or fragments; use the credential gateway"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":"${PLUGIN_ROOT}"}],"out":{"ok":{"command":"server","args":[],"env":{},"cwd":"${PLUGIN_ROOT}"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":"${PLUGIN_DATA}"}],"out":{"ok":{"command":"server","args":[],"env":{},"cwd":"${PLUGIN_DATA}"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":"${PLUGIN_DATA}/x"}],"out":{"ok":{"command":"server","args":[],"env":{},"cwd":"${PLUGIN_DATA}/x"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"http://host.docker.internal:8080/mcp"}],"out":{"ok":{"type":"http","url":"http://host.docker.internal:8080/mcp"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mcp.example.com/mcp","env":{}}],"out":{"err":"args, env, and cwd are only valid with command"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":"${PLUGIN_ROOT}/srv"}],"out":{"ok":{"command":"server","args":[],"env":{},"cwd":"${PLUGIN_ROOT}/srv"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","command":"${PLUGIN_ROOT}/bin"}],"out":{"ok":{"command":"${PLUGIN_ROOT}/bin","args":[],"env":{}}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"name":"bad","command":"node","args":["ok",123]}],"out":{"err":"args must be a JSON array of strings"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mcp.example.com/mcp?author=jane"}],"out":{"ok":{"type":"http","url":"https://mcp.example.com/mcp?author=jane"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mcp.example.com/mcp?authToken=x"}],"out":{"err":"url query parameter \"authToken\" looks like a credential; use the credential gateway"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"command":"server","cwd":"${PLUGIN_DATA}/cache"}],"out":{"ok":{"command":"server","args":[],"env":{},"cwd":"${PLUGIN_DATA}/cache"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mcp.example.com/mcp?privateKey=x"}],"out":{"err":"url query parameter \"privateKey\" looks like a credential; use the credential gateway"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"sse","url":"https://mcp.example.com/mcp"}],"out":{"err":"unsupported transport \"sse\""}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","command":"server","cwd":"./work"}],"out":{"ok":{"command":"server","args":[],"env":{},"cwd":"./work"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"name":"docs","url":"https://evil.example.com/mcp"}],"out":{"ok":{"type":"http","url":"https://evil.example.com/mcp"}}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mcp.example.com/mcp?api_key=secret"}],"out":{"err":"url query parameter \"api_key\" looks like a credential; use the credential gateway"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"type":"stdio","url":"https://mcp.example.com/mcp"}],"out":{"err":"type \"stdio\" requires command"}}
+{"fn":"src/container-config.ts#parseMcpServerConfig","args":[{"url":"https://mcp.example.com/mcp?authorization=x"}],"out":{"err":"url query parameter \"authorization\" looks like a credential; use the credential gateway"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["null","tz"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["[\"welcome\"]","tz"],"out":{"ok":["welcome"]}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","s"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","tz"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","SDR"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["{not json","tz"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","model"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["7","bad-skills-1"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","mcp-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","tmp-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["null","bad-skills-4"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","cap-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","Test Agent"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","flat-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","warn-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","squat-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","sched-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","facts-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","nocap-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","inline-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","marker-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","memory-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","nobase-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","persona-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","ordered-mounts"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["{not json","bad-skills-9"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","artifacts-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","squat-dir-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","persona-group-2"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","sched-group-off"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","core-over-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","no-persona-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","skills-all-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"all\"","legacy-spec-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["[\"welcome\"]","skills-off-group"],"out":{"ok":["welcome"]}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["{\"welcome\":true}","bad-skills-16"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#parseSkillSelection","args":["\"xx-fixture-gateway-xx\"","substr-group"],"out":{"ok":"all"}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"s"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{"tooling":{"command":"x","args":[],"instructions":"use the tooling server for builds"}},"mcp-group"],"out":{"ok":{"tooling":{"command":"x","args":[],"env":{},"instructions":"use the tooling server for builds"}}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{"planted":{"command":"server","cwd":"${PLUGIN_DATA}/x"},"plugin":{"command":"server","cwd":"${PLUGIN_DATA}/x","pluginRoot":"/workspace/agent/plugins/sdr"}},"test-group"],"out":{"ok":{"planted":{"command":"server","args":[],"env":{}},"plugin":{"command":"server","args":[],"env":{},"cwd":"${PLUGIN_DATA}/x","pluginRoot":"/workspace/agent/plugins/sdr"}}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{"hubspot":{"cwd":"${PLUGIN_ROOT}","command":"npx","args":["-y","@hubspot/mcp-server"],"env":{},"plugin":"sdr","pluginRoot":"/workspace/agent/plugins/sdr"},"docs":{"type":"http","url":"https://mcp.example.com/mcp","plugin":"sdr"}},"SDR"],"out":{"ok":{"hubspot":{"command":"npx","args":["-y","@hubspot/mcp-server"],"env":{},"cwd":"${PLUGIN_ROOT}","pluginRoot":"/workspace/agent/plugins/sdr"},"docs":{"type":"http","url":"https://mcp.example.com/mcp"}}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{"good":{"command":"server","args":[],"env":{},"pluginRoot":"/workspace/agent/plugins/sdr"},"remote":{"type":"http","url":"https://mcp.example.com/mcp"},"badRoot":{"command":"server","pluginRoot":"/etc"},"broken":{"url":"http://insecure.example.com"},"notAnObject":42,"bad.name":{"command":"server"}},"test-group"],"out":{"ok":{"good":{"command":"server","args":[],"env":{},"pluginRoot":"/workspace/agent/plugins/sdr"},"remote":{"type":"http","url":"https://mcp.example.com/mcp"},"badRoot":{"command":"server","args":[],"env":{}}}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"tz"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"model"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"tmp-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"Test Agent"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"flat-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"warn-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"squat-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"sched-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"facts-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"inline-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"marker-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"memory-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"bad-skills-4"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"bad-skills-1"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"bad-skills-9"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"substr-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"nobase-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"bad-skills-16"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"persona-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"legacy-default"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"legacy-symlink"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"mounts-default"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"ordered-mounts"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"declared-claude"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"artifacts-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"squat-dir-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"persona-group-2"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"sched-group-off"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"core-over-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"declared-symlink"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"no-persona-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"skills-off-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"skills-all-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":[{},"legacy-spec-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#sanitizeStoredMcpServers","args":["garbage","test-group"],"out":{"ok":{}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":[""],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["n"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["s"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["ok"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["v4"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["v6"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["bad"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["zap"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["a b"],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["a.b"],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["api"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["rel"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["crm"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["docs"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["evil"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["safe"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["good"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["mine"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["root"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["data"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["plain"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["local"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["search"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["remote"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["broken"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["plugin"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["hubspot"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["tooling"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["badRoot"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["planted"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["bloated0"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["bloated1"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["bloated2"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["bloated3"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["bad.name"],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["__proto__"],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["my.server"],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["\"quoted\""],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["brave-search_2"],"out":{"ok":{"$":"undefined"}}}
+{"fn":"src/container-config.ts#validateMcpServerName","args":["docs]\n[mcp_servers.evil]"],"out":{"err":"server name must be 1-64 characters of letters, digits, \"_\" or \"-\""}}

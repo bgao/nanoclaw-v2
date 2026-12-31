@@ -1,0 +1,11 @@
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{}],"out":{"ok":null}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"rejected","resetsAt":1700000000}],"out":{"ok":{"message":"Rate limit (resets 2023-11-14T22:13:20.000Z)","classification":"rate_limit"}}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"rejected","rateLimitType":"five_hour"}],"out":{"ok":{"message":"Rate limit [five_hour]","classification":"rate_limit"}}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"rejected","errorCode":"credits_required"}],"out":{"ok":{"message":"Out of credits","classification":"quota"}}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"$":"undefined"}],"out":{"ok":null}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"allowed"}],"out":{"ok":null}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"rejected","resetsAt":1700000000000}],"out":{"ok":{"message":"Rate limit (resets 2023-11-14T22:13:20.000Z)","classification":"rate_limit"}}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"allowed_warning","utilization":0.91}],"out":{"ok":null}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"rejected","overageDisabledReason":"out_of_credits"}],"out":{"ok":{"message":"Out of credits","classification":"quota"}}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"allowed","utilization":0.42,"rateLimitType":"five_hour"}],"out":{"ok":null}}
+{"fn":"container/agent-runner/src/providers/claude.ts#classifyRateLimitEvent","args":[{"status":"allowed","resetsAt":1786921200,"rateLimitType":"five_hour","overageStatus":"allowed","overageResetsAt":1788220800,"isUsingOverage":false}],"out":{"ok":null}}

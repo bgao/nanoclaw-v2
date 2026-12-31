@@ -1,0 +1,10 @@
+{"fn":"src/channels/adapter.ts#isThreadNotFoundError","args":[{"$":"Error","v":"x"}],"out":{"ok":false}}
+{"fn":"src/channels/adapter.ts#isThreadNotFoundError","args":[{"$":"Error","v":"thread_not_found"}],"out":{"ok":false}}
+{"fn":"src/channels/adapter.ts#isThreadNotFoundError","args":[{"$":"Error","v":"thread not found"}],"out":{"ok":false}}
+{"fn":"src/channels/adapter.ts#isThreadNotFoundError","args":[{"$":"Error","v":"channel_not_found"}],"out":{"ok":false}}
+{"fn":"src/channels/adapter.ts#isThreadNotFoundError","args":[{"$":"Error","v":"An API error occurred: thread_not_found"}],"out":{"ok":false}}
+{"fn":"src/channels/adapter.ts#isThreadNotFoundError","args":[{"$":"Error","v":"An API error occurred: channel_not_found"}],"out":{"ok":false}}
+{"fn":"src/channels/adapter.ts#markThreadNotFound","args":["gone"],"out":{"ok":{"$":"Error","v":"thread not found"}}}
+{"fn":"src/channels/adapter.ts#markThreadNotFound","args":[{"$":"Error","v":"x"}],"out":{"ok":{"$":"Error","v":"x"}}}
+{"fn":"src/channels/adapter.ts#markThreadNotFound","args":[{"$":"Error","v":"thread_not_found"}],"out":{"ok":{"$":"Error","v":"thread_not_found"}}}
+{"fn":"src/channels/adapter.ts#markThreadNotFound","args":[{"$":"Error","v":"An API error occurred: thread_not_found"}],"out":{"ok":{"$":"Error","v":"An API error occurred: thread_not_found"}}}

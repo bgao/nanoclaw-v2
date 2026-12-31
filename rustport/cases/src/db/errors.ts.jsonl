@@ -1,0 +1,4 @@
+{"fn":"src/db/errors.ts#isUniqueViolation","args":[{"$":"Error","v":"SQLITE_BUSY: database is locked"}],"out":{"ok":false}}
+{"fn":"src/db/errors.ts#isUniqueViolation","args":[{"$":"Error","v":"UNIQUE constraint failed: messages_in.id"}],"out":{"ok":true}}
+{"fn":"src/db/errors.ts#isUniqueViolation","args":[{"$":"Error","v":"UNIQUE constraint failed: agent_destinations.agent_group_id, agent_destinations.local_name"}],"out":{"ok":true}}
+{"fn":"src/db/errors.ts#isUniqueViolation","args":[{"$":"Error","v":"UNIQUE constraint failed: messaging_groups.channel_type, messaging_groups.platform_id, messaging_groups.instance"}],"out":{"ok":true}}

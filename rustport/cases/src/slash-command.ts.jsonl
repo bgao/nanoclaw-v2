@@ -1,0 +1,93 @@
+{"fn":"src/slash-command.ts#commandText","args":["not json"],"out":{"ok":"not json"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"clear\"}"],"out":{"ok":"clear"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"hello\"}"],"out":{"ok":"hello"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear\"}"],"out":{"ok":"/clear"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/CLEAR\"}"],"out":{"ok":"/CLEAR"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clearx\"}"],"out":{"ok":"/clearx"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear.\"}"],"out":{"ok":"/clear."}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear-\"}"],"out":{"ok":"/clear-"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear@\"}"],"out":{"ok":"/clear@"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/upload\"}"],"out":{"ok":"/upload"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/CLEAR@Bot\"}"],"out":{"ok":"/CLEAR@Bot"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear_all\"}"],"out":{"ok":"/clear_all"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/Reset@bot\"}"],"out":{"ok":"/Reset@bot"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear@bot.\"}"],"out":{"ok":"/clear@bot."}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear\\tnow\"}"],"out":{"ok":"/clear\tnow"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear\\nnow\"}"],"out":{"ok":"/clear\nnow"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear@bot/x\"}"],"out":{"ok":"/clear@bot/x"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"hello /clear\"}"],"out":{"ok":"hello /clear"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"  /clear now \"}"],"out":{"ok":"/clear now"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/upload-trace\"}"],"out":{"ok":"/upload-trace"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/UPLOAD-TRACE\"}"],"out":{"ok":"/UPLOAD-TRACE"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear@somebot\"}"],"out":{"ok":"/clear@somebot"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/upload-tracex\"}"],"out":{"ok":"/upload-tracex"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/upload-trace.\"}"],"out":{"ok":"/upload-trace."}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"from session one\"}"],"out":{"ok":"from session one"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"from session two\"}"],"out":{"ok":"from session two"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/compact@somebot\"}"],"out":{"ok":"/compact@somebot"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/myskill@bot run\"}"],"out":{"ok":"/myskill@bot run"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/UPLOAD-TRACE now\"}"],"out":{"ok":"/UPLOAD-TRACE now"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"sender\":\"A\",\"text\":\"hi\"}"],"out":{"ok":"hi"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"  /upload-trace now \"}"],"out":{"ok":"/upload-trace now"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/clear@somebot please\"}"],"out":{"ok":"/clear@somebot please"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/upload-trace@somebot\"}"],"out":{"ok":"/upload-trace@somebot"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"sender\":\"A\",\"text\":\"late\"}"],"out":{"ok":"late"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"text\":\"/a/b@2026/c.md explain\"}"],"out":{"ok":"/a/b@2026/c.md explain"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"sender\":\"Bob\",\"text\":\"World\"}"],"out":{"ok":"World"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"sender\":\"Alice\",\"text\":\"old\"}"],"out":{"ok":"old"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"sender\":\"Alice\",\"text\":\"new\"}"],"out":{"ok":"new"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"sender\":\"Admin\",\"text\":\"ask:q\"}"],"out":{"ok":"ask:q"}}
+{"fn":"src/slash-command.ts#commandText","args":["{\"sender\":\"Admin\",\"text\":\"ask:a\"}"],"out":{"ok":"ask:a"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["hi"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/help"],"out":{"ok":"/help"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clear"],"out":{"ok":"/clear"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clearx"],"out":{"ok":"/clearx"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clear."],"out":{"ok":"/clear."}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clear-"],"out":{"ok":"/clear-"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clear@"],"out":{"ok":"/clear@"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/upload"],"out":{"ok":"/upload"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/compact"],"out":{"ok":"/compact"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/context"],"out":{"ok":"/context"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clear_all"],"out":{"ok":"/clear_all"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/Reset@bot"],"out":{"ok":"/reset"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clear@bot."],"out":{"ok":"/clear@bot."}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/mycmd hello"],"out":{"ok":"/mycmd"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/clear@bot/x"],"out":{"ok":"/clear@bot/x"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/other-admin"],"out":{"ok":"/other-admin"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/upload-trace"],"out":{"ok":"/upload-trace"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/upload-tracex"],"out":{"ok":"/upload-tracex"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/upload-trace."],"out":{"ok":"/upload-trace."}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/other-filtered"],"out":{"ok":"/other-filtered"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/myskill@bot run"],"out":{"ok":"/myskill"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/a/b@2026/c.md explain"],"out":{"ok":"/a/b@2026/c.md"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["old"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["new"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["late"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["clear"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["hello"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:q"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:a"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:b"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:c"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["Hello"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["World"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["first"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["/CLEAR"],"out":{"ok":"/clear"}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:m0"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:m3"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:m4"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["ask:m5"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#slashCommandName","args":["second"],"out":{"ok":null}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/help"],"out":{"ok":"/help"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/clear"],"out":{"ok":"/clear"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/compact"],"out":{"ok":"/compact"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/context"],"out":{"ok":"/context"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/Reset@bot"],"out":{"ok":"/Reset"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/mycmd hello"],"out":{"ok":"/mycmd hello"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/other-admin"],"out":{"ok":"/other-admin"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/upload-trace"],"out":{"ok":"/upload-trace"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/other-filtered"],"out":{"ok":"/other-filtered"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/myskill@bot run"],"out":{"ok":"/myskill run"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/a/b@2026/c.md explain"],"out":{"ok":"/a/b@2026/c.md explain"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/compact@SomeBot keep the plan"],"out":{"ok":"/compact keep the plan"}}
+{"fn":"src/slash-command.ts#withoutBotSuffix","args":["/compact@somebot"],"out":{"ok":"/compact"}}
