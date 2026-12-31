@@ -2,18 +2,18 @@
 //!
 //! All of it runs on one thread, and a query takes no longer than a file read, so nothing
 //! here waits. A transaction must not span an `await`: its closure cannot, being synchronous.
-mod agent_groups;
-mod container_configs;
+pub mod agent_groups;
+pub mod container_configs;
 pub mod coordination;
-mod destinations;
-mod dropped_messages;
-mod members;
-mod messaging_groups;
+pub mod destinations;
+pub mod dropped_messages;
+pub mod members;
+pub mod messaging_groups;
 pub mod migrations;
-mod pending;
+pub mod pending;
 mod roles;
-mod sessions;
-mod users;
+pub mod sessions;
+pub mod users;
 
 pub use agent_groups::AgentGroup;
 pub use container_configs::{ContainerConfigRow, JsonColumn, ScalarColumn};

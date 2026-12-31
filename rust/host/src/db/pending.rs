@@ -53,7 +53,15 @@ fn options(row: &Row<'_>) -> rusqlite::Result<Vec<NormalizedOption>> {
         .map_err(|error| rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, error.into()))
 }
 
-row!(PendingApproval {
+impl Default for ApprovalStatus {
+    fn default() -> Self {
+        Self::Pending
+    }
+}
+
+row!(
+    #[derive(Default)]
+    PendingApproval {
     approval_id: String,
     session_id: Option<String>,
     request_id: String,
@@ -72,7 +80,8 @@ row!(PendingApproval {
     question: String,
     options_json: String,
     approver_user_id: Option<String>,
-});
+}
+);
 
 row!(
     /// A chat no agent serves asked for one.
