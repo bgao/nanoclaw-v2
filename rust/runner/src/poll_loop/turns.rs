@@ -15,7 +15,7 @@ use crate::mailbox::Mailbox;
 use crate::paths::touch_heartbeat;
 use crate::provider::{Event, Exchange, ExchangeStatus, Query, QueryHandle, TextDelivery, TurnResult};
 use crate::session;
-use crate::task_script::has_script;
+use crate::task_script::{Finished, has_script};
 use anyhow::{Error, Result};
 use jsrt::string;
 use nanoclaw_core::mailbox::{InboundRecord, ProcessingStatus};
@@ -122,7 +122,9 @@ pub async fn process_query(
 /// Follow-ups whose scripts are running.
 type Scripts = JoinHandle<Result<Vec<InboundRecord>>>;
 
-fn release(mailbox: &Mailbox, messages: &[InboundRecord]) -> Result<()> {
+/// Leave messages to the next query, with what their scripts have answered.
+fn release(mailbox: &Mailbox, finished: &Finished, messages: &[InboundRecord]) -> Result<()> {
+    finished.keep(messages);
     mailbox.release(messages.iter().map(|m| m.id.as_str()))
 }
 
@@ -133,9 +135,10 @@ impl<F: Fn()> Turns<'_, F> {
         if let Some(scripts) = scripts {
             // The query ended first. What the scripts let through goes to the next one, but not
             // before they are done, or they would run twice at the same time.
-            let mailbox = self.runner.mailbox.clone();
+            let (mailbox, finished) = (self.runner.mailbox.clone(), self.runner.finished_scripts.clone());
             spawn_local(async move {
-                let released = scripts.await.map_err(Error::from).flatten().and_then(|keep| release(&mailbox, &keep));
+                let released =
+                    scripts.await.map_err(Error::from).flatten().and_then(|keep| release(&mailbox, &finished, &keep));
                 if let Err(error) = released {
                     log(&format!("Could not give back follow-ups: {error}"));
                 }
@@ -202,8 +205,8 @@ impl<F: Fn()> Turns<'_, F> {
             self.push(&pending)?;
             return Ok(None);
         }
-        let mailbox = self.runner.mailbox.clone();
-        Ok(Some(spawn_local(async move { run_scripts(&mailbox, pending, "follow-up task(s)").await })))
+        let (mailbox, finished) = (self.runner.mailbox.clone(), self.runner.finished_scripts.clone());
+        Ok(Some(spawn_local(async move { run_scripts(&mailbox, &finished, pending, "follow-up task(s)").await })))
     }
 
     fn push(&mut self, messages: &[InboundRecord]) -> Result<()> {
@@ -212,7 +215,7 @@ impl<F: Fn()> Turns<'_, F> {
         }
         if self.input.is_closed() {
             log("The query closed while scripts ran — leaving their message(s) to the next one");
-            return release(self.mailbox, messages);
+            return release(self.mailbox, &self.runner.finished_scripts, messages);
         }
         let prompt = format_messages(messages, self.mailbox, &self.runner.clock)?;
         log(&format!("Pushing {} follow-up message(s) into active query", messages.len()));

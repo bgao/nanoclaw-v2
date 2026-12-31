@@ -3,6 +3,8 @@ use crate::mailbox::SkipReason;
 use crate::paths::touch_heartbeat;
 use jsrt::{Value, json, string};
 use nanoclaw_core::mailbox::{InboundKind, InboundRecord};
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::os::unix::process::ExitStatusExt;
 use std::process::Stdio;
 use std::time::Duration;
@@ -180,12 +182,37 @@ pub fn has_script(message: &InboundRecord) -> bool {
     scripted(message).is_some()
 }
 
+/// The answers of scripts whose tasks were given back before the agent saw them. A script can
+/// change what it looks at, so it might not wake the agent a second time. They are kept for as
+/// long as the process runs.
+#[derive(Default)]
+pub struct Finished(RefCell<HashMap<String, (String, Value)>>);
+
+impl Finished {
+    /// Remember the answers in messages that [`apply_pre_task_scripts`] has let through.
+    pub fn keep(&self, messages: &[InboundRecord]) {
+        for message in messages {
+            if let Some((content, script)) = scripted(message) {
+                self.0.borrow_mut().insert(message.id.clone(), (script, content["scriptOutput"].clone()));
+            }
+        }
+    }
+    /// The answer is used once, and only if the task still has the same script.
+    fn take(&self, id: &str, script: &str) -> Option<ScriptResult> {
+        let (ran, output) = self.0.borrow_mut().remove(id)?;
+        (ran == script).then_some(ScriptResult { wake_agent: true, data: Some(output) })
+    }
+}
+
 /// ts: container/agent-runner/src/scheduling/task-script.ts#applyPreTaskScripts
 ///
 /// Runs the scripts of any tasks that have one, one after the other. A script that wakes the
 /// agent has its data put in the task's content; one that doesn't, or that breaks, skips its
 /// own task only. Everything else passes through unchanged.
-pub async fn apply_pre_task_scripts(messages: Vec<InboundRecord>) -> (Vec<InboundRecord>, Vec<(String, SkipReason)>) {
+pub async fn apply_pre_task_scripts(
+    messages: Vec<InboundRecord>,
+    finished: &Finished,
+) -> (Vec<InboundRecord>, Vec<(String, SkipReason)>) {
     let mut keep = Vec::new();
     let mut skipped = Vec::new();
     for mut message in messages {
@@ -194,10 +221,16 @@ pub async fn apply_pre_task_scripts(messages: Vec<InboundRecord>) -> (Vec<Inboun
             continue;
         };
         let id = &message.id;
-        log(&format!("running script for task {id}"));
-        touch_heartbeat();
-        let result = run_script(&script, id, TIMEOUT).await;
-        touch_heartbeat();
+        let result = if let Some(result) = finished.take(id, &script) {
+            log(&format!("script for task {id} has already run"));
+            Some(result)
+        } else {
+            log(&format!("running script for task {id}"));
+            touch_heartbeat();
+            let result = run_script(&script, id, TIMEOUT).await;
+            touch_heartbeat();
+            result
+        };
         let reason = match result {
             Some(ScriptResult { wake_agent: true, data }) => {
                 log(&format!("task {id} wakeAgent=true, enriching prompt"));

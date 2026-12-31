@@ -6,20 +6,23 @@ use nanoclaw_core::mailbox::session_db::{ensure_schema, open_rw};
 use nanoclaw_runner::clock::Clock;
 use nanoclaw_runner::formatter::extract_routing;
 use nanoclaw_runner::mailbox::Mailbox;
-use nanoclaw_runner::poll_loop::{Runner, turns::process_query};
+use nanoclaw_runner::poll_loop::{Runner, run, turns::process_query};
 use nanoclaw_runner::provider::*;
+use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 use tokio::sync::Notify;
 use tokio::time::{sleep, timeout};
 
-struct Idle(Traits);
-impl Provider for Idle {
+/// Keeps the prompts of its queries, which never end.
+struct Asked(Traits, RefCell<Vec<String>>);
+impl Provider for Asked {
     fn traits(&self) -> &Traits {
         &self.0
     }
-    fn query(&self, _: QueryInput) -> Query {
-        unreachable!()
+    fn query(&self, input: QueryInput) -> Query {
+        self.1.borrow_mut().push(input.prompt);
+        Query { input: Rc::new(Input), events: Box::new(Ending { end: Rc::default(), fails: false }) }
     }
 }
 struct Input;
@@ -59,7 +62,13 @@ async fn ends_before_the_script(fails: bool) {
     ensure_schema(&folder.join("inbound.db"), Side::Inbound).unwrap();
     ensure_schema(&folder.join("outbound.db"), Side::Outbound).unwrap();
     let go = folder.join("go");
-    let script = format!("until [ -e {} ]; do sleep 0.02; done; echo '{{\"wakeAgent\":true}}'", go.display());
+    // Like the example in `docs/scheduled-tasks.md`, it says yes only once.
+    let script = format!(
+        r#"until [ -e {0} ]; do sleep 0.02; done
+        if [ -e {0}.used ]; then echo '{{"wakeAgent":false}}'; exit; fi
+        touch {0}.used; echo '{{"wakeAgent":true,"data":"marker found"}}'"#,
+        go.display()
+    );
     let task = jsrt::json!({ "prompt": "Look", "script": script }).to_string();
     let host = open_rw(&folder.join("inbound.db")).unwrap();
     let id = |name: &str| format!("{name}-{}", folder.file_name().unwrap().to_string_lossy());
@@ -74,15 +83,17 @@ async fn ends_before_the_script(fails: bool) {
     let mailbox = Rc::new(Mailbox::in_dir(&folder));
     let pending = || mailbox.pending_messages(10.0, false).unwrap().len();
     let traits = Traits { text_delivery: TextDelivery::Result, commands: Commands::default(), memory_budget: None };
+    let provider = Rc::new(Asked(traits, RefCell::default()));
     let runner = Runner {
         commits: mailbox.host_commits(),
         mailbox: mailbox.clone(),
-        provider: Rc::new(Idle(traits)),
+        provider: provider.clone(),
         provider_name: "claude",
         batch_limit: 10.0,
         clock: Clock { timezone: "UTC".into(), source: None },
         cwd: folder.clone(),
         instructions: None,
+        finished_scripts: Default::default(),
     };
     let end = Rc::new(Notify::new());
     let query = Query { input: Rc::new(Input), events: Box::new(Ending { end: end.clone(), fails }) };
@@ -106,5 +117,18 @@ async fn ends_before_the_script(fails: bool) {
         }
     };
     timeout(Duration::from_secs(10), given_back).await.expect("they stayed claimed");
+
+    // The next query gets the task with what its script found the first time.
+    let asked = async {
+        while provider.1.borrow().is_empty() {
+            sleep(Duration::from_millis(5)).await;
+        }
+    };
+    tokio::select! {
+        ended = run(&runner) => panic!("the loop ended: {ended:?}"),
+        asked = timeout(Duration::from_secs(10), asked) => asked.expect("no query"),
+    }
+    let prompts = provider.1.borrow().join("");
+    assert!(prompts.contains("marker found") && prompts.contains("Hi"), "{prompts}");
     std::fs::remove_dir_all(&folder).unwrap();
 }

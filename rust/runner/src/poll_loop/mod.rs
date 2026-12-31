@@ -15,7 +15,7 @@ use crate::memory::upkeep::request_upkeep;
 use crate::message_id;
 use crate::provider::{Commands, Provider, QueryInput};
 use crate::session::{self, Route};
-use crate::task_script::apply_pre_task_scripts;
+use crate::task_script::{Finished, apply_pre_task_scripts};
 use crate::upload_trace::{is_upload_trace_command, upload_trace};
 use anyhow::Result;
 use nanoclaw_core::mailbox::{Commits, InboundRecord, OutboundWrite, ProcessingStatus};
@@ -43,6 +43,7 @@ pub struct Runner {
     pub clock: Clock,
     pub cwd: PathBuf,
     pub instructions: Option<String>,
+    pub finished_scripts: Rc<Finished>,
 }
 
 /// A chat message of our own on `route`.
@@ -150,7 +151,7 @@ async fn process(runner: &Runner, batch: Vec<InboundRecord>, continuation: &mut 
     }
 
     let count = messages.len();
-    let messages = run_scripts(mailbox, messages, "task(s)").await?;
+    let messages = run_scripts(mailbox, &runner.finished_scripts, messages, "task(s)").await?;
     if messages.is_empty() {
         log(&format!("All {count} non-command message(s) gated by script, skipping query"));
         return Ok(());
@@ -207,8 +208,13 @@ async fn process(runner: &Runner, batch: Vec<InboundRecord>, continuation: &mut 
 
 /// Run the scripts of the tasks among these messages. A script can say that its task need not
 /// wake the agent; that task is dropped, and the other messages stay.
-async fn run_scripts(mailbox: &Mailbox, messages: Vec<InboundRecord>, what: &str) -> Result<Vec<InboundRecord>> {
-    let (keep, skipped) = apply_pre_task_scripts(messages).await;
+async fn run_scripts(
+    mailbox: &Mailbox,
+    finished: &Finished,
+    messages: Vec<InboundRecord>,
+    what: &str,
+) -> Result<Vec<InboundRecord>> {
+    let (keep, skipped) = apply_pre_task_scripts(messages, finished).await;
     if !skipped.is_empty() {
         mailbox.mark_script_skipped(&skipped)?;
         let ids = joined(skipped.iter().map(|(id, _)| id.as_str()));
