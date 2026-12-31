@@ -26,7 +26,7 @@ const answers = fs.openSync(process.env.RUSTPORT_ANSWERS, 'a');
 
 /** Symbols have the name of the declaration, which may be exported under another. */
 function exportedAs(file, name) {
-  const text = fs.readFileSync(path.join(root, file), 'utf8');
+  const text = fs.readFileSync(path.join(root, file), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*/g, ' ');
   if (new RegExp(`\\bexport\\s+default\\s+(?:(?:async\\s+)?function\\*?\\s*|class\\s+)?${name}\\b`).test(text)) return 'default';
   return text.match(new RegExp(`\\bexport\\s*\\{[^}]*\\b${name}\\s+as\\s+(\\w+)`))?.[1];
 }

@@ -35,7 +35,7 @@ export function encode(value, seen = new Set()) {
     if (value instanceof Map) return { $: 'Map', v: [...value].map(([k, v]) => [encode(k, seen), encode(v, seen)]) };
     if (value instanceof Set) return { $: 'Set', v: [...value].map((item) => encode(item, seen)) };
     // The other side has only the message, so an error with more than that is not the same there.
-    if (value instanceof Error && Object.keys(value).length) throw new Opaque('Error with fields');
+    if (value instanceof Error && Reflect.ownKeys(value).some((key) => !OF_EVERY_ERROR.has(key))) throw new Opaque('Error with fields');
     if (value instanceof Error) return { $: 'Error', v: wellFormed(value.message) };
     // `Date` can be frozen, and so replaced, in the process that encodes.
     if (Object.prototype.toString.call(value) === '[object Date]') {
@@ -54,6 +54,9 @@ export function encode(value, seen = new Set()) {
     seen.delete(value);
   }
 }
+
+/** `message`, and where it happened: the rest is how Bun says that. */
+const OF_EVERY_ERROR = new Set(['message', 'stack', 'line', 'column', 'sourceURL', 'originalLine', 'originalColumn']);
 
 /**
  * The arguments of a call that is about to happen. Reading them must change nothing, and the copy
