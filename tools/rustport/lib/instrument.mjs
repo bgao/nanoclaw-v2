@@ -27,8 +27,11 @@ export function instrument(ts, text, id, fileName) {
       surround(statement.expression.getStart(sf), statement.expression.getEnd(), 'default');
     }
     if (ts.isFunctionDeclaration(statement) && statement.body && !statement.name && !statement.asteriskToken) {
-      const word = statement.modifiers.find((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
-      surround(word.getEnd() + 1, statement.getEnd(), 'default');
+      // It stays a declaration, which other modules can call before this one has run.
+      const own = '__rustportDefault';
+      const word = statement.getChildren(sf).find((child) => child.kind === ts.SyntaxKind.FunctionKeyword);
+      inserts.push([word.getEnd(), ` ${own}`]);
+      tail += `;Object.defineProperty(${own}, 'name', { value: 'default' });${own} = ${wrap('default')}${own});`;
     }
     if (ts.isFunctionDeclaration(statement) && statement.body && !statement.asteriskToken && exported.has(statement.name?.text)) {
       tail += `;${statement.name.text} = ${wrap(statement.name.text)}${statement.name.text});`;

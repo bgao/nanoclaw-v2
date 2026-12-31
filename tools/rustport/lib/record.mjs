@@ -99,7 +99,7 @@ export async function buildCases(config, inventory, calls) {
   const requests = usable.map((call, id) => ({ id, clock: CLOCK, watch: true, steps: [{ call: call.fn, args: call.args }] }));
   const [first, second] = await Promise.all([runOriginal(config, requests), runOriginal(config, [...requests].reverse())]);
   const byFunction = new Map();
-  const changing = new Set(usable.filter((call, id) => first.get(id)?.results?.[0]?.changes).map((call) => call.fn));
+  const changing = new Set(usable.filter((call, id) => [first, second].some((answers) => answers.get(id)?.results?.[0]?.changes)).map((call) => call.fn));
   let unstable = 0;
   usable.forEach((call, id) => {
     if (changing.has(call.fn)) return;
