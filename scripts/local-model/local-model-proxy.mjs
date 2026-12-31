@@ -2,8 +2,9 @@
 //
 // Requests: pins Claude Code's per-request `cch=` hash so the prompt cache works
 // (docs/ollama.md); swaps images and PDFs for text written by Claude (claude-reader.mjs),
-// because the model is text-only and llama.cpp rejects a whole request over one image,
-// even an old one in the chat history; removes the built-in WebSearch, which returns nothing here without an error.
+// because a model without its image reader (`--mmproj`) rejects a whole request over one
+// image, even an old one in the chat history. IMAGES=model passes images to a model that
+// has one; PDFs still go to Claude, as llama.cpp does not take them. Also removes the built-in WebSearch, which returns nothing here without an error.
 //
 // Replies: removes reasoning the model writes into its answer. llama.cpp separates
 // thinking only at the start of a reply, and NanoClaw would deliver a <message> block
@@ -25,6 +26,8 @@ const STARTUP_WAIT_MS = Number(process.env.STARTUP_WAIT_MS || 7 * 60_000);
 const STARTUP_POLL_MS = Number(process.env.STARTUP_POLL_MS || 1000);
 const STARTING = "I'm still starting up, which usually takes 2 to 3 minutes. I'll answer as soon as I'm ready, so there's no need to send your message again.";
 const NOT_STARTED = 'My local model could not start, so I cannot answer right now. Please try again later. If this keeps happening, the model service on the PC needs a look.';
+// `model`: the model server has its image reader loaded. Anything else: Claude reads images.
+const MODEL_READS_IMAGES = process.env.IMAGES === 'model';
 const HIDDEN_TOOLS = new Set(['WebSearch']);
 
 const NAME = { image: 'image', document: 'PDF' };
@@ -44,11 +47,11 @@ const withEnding = (content) =>
   Array.isArray(content) ? content.map((c) => (c?.type === 'text' && REACTED.test(c.text) ? { ...c, text: c.text + ENDING } : c)) : content;
 
 /** Replaces images and PDFs with text. Only new ones go to Claude; older ones use the saved text. */
-async function textOnly(blocks, isNew, reader) {
+async function textOnly(blocks, isNew, reader, keepImages) {
   if (!Array.isArray(blocks)) return blocks;
   return Promise.all(blocks.map(async (b) => {
-    if (b?.type === 'tool_result') return { ...b, content: withEnding(await textOnly(b.content, isNew, reader)) };
-    if (!isFile(b)) return b;
+    if (b?.type === 'tool_result') return { ...b, content: withEnding(await textOnly(b.content, isNew, reader, keepImages)) };
+    if (!isFile(b) || (keepImages && b.type === 'image')) return b;
     const text = reader.saved(b);
     if (text !== null) return asText(b, text);
     if (!isNew) return unread(b);
@@ -60,13 +63,13 @@ async function textOnly(blocks, isNew, reader) {
     }
   }));
 }
-export async function prepare(raw, reader = claude) {
+export async function prepare(raw, reader = claude, keepImages = MODEL_READS_IMAGES) {
   const text = raw.replace(/cch=[0-9a-f]+;/g, 'cch=00000;');
   let body;
   try { body = JSON.parse(text); } catch { return text; }
   if (Array.isArray(body.messages)) {
     const answered = body.messages.findLastIndex((m) => m.role === 'assistant');
-    body.messages = await Promise.all(body.messages.map(async (m, i) => ({ ...m, content: await textOnly(m.content, i > answered, reader) })));
+    body.messages = await Promise.all(body.messages.map(async (m, i) => ({ ...m, content: await textOnly(m.content, i > answered, reader, keepImages) })));
   }
   if (Array.isArray(body.tools)) body.tools = body.tools.filter((t) => !HIDDEN_TOOLS.has(t.name));
   return JSON.stringify(body);

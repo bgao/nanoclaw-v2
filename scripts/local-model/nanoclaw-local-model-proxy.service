@@ -6,6 +6,8 @@ After=nanoclaw-local-model.service
 Environment=NANOCLAW_REPO=<path to this checkout>
 Environment=READER_IMAGE=nanoclaw-agent-v2-<slug>:latest
 Environment=READER_ONECLI_AGENT=<agent group id>
+# The model reads images itself; PDFs still go to Claude. Remove this line if serve.sh has no --mmproj.
+Environment=IMAGES=model
 ExecStart=<path to node> %h/.config/nanoclaw/local-model-proxy.mjs
 # The Docker bridge address may not exist yet right after boot.
 Restart=always
