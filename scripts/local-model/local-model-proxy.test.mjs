@@ -80,6 +80,19 @@ test('only new images and PDFs go to Claude, and none reach the model', async ()
   assert.match(m[2].content[0].content[1].text, /could not be read/);
   assert.match(m[3].content[0].text, /PDF[^]*text of pdf/);
 });
+test('a model with its own image reader gets the images; PDFs still go to Claude', async () => {
+  const reader = fakeReader();
+  const out = await prepare(JSON.stringify({ messages: [
+    result(file('image', 'old')),
+    { role: 'assistant', content: [{ type: 'text', text: 'ok' }] },
+    { role: 'user', content: [file('image', 'new'), file('document', 'pdf')] },
+  ] }), reader, true);
+  assert.deepEqual(reader.asked, ['pdf']);
+  const m = JSON.parse(out).messages;
+  assert.deepEqual(m[0].content[0].content[0], file('image', 'old'));
+  assert.deepEqual(m[2].content[0], file('image', 'new'));
+  assert.match(m[2].content[1].text, /PDF[^]*text of pdf/);
+});
 test('a leaked answer that repeats a message keeps it once; other repeats are left alone', () => {
   const leak = '[THINK]should I send it? yes[/THINK]';
   assert.equal(stripReasoning(`${M('\n{"a":1}\n')}${leak}\n${M('{"a":1}')}`).match(/<message/g).length, 1);
