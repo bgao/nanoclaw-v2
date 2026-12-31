@@ -19,7 +19,17 @@ export function instrument(ts, text, id, fileName) {
   const wrap = (name) => `(globalThis.__rustportWrap||((i,f)=>f))(${JSON.stringify(`${id}#${name}`)},`;
   const inserts = [];
   let tail = '';
+  // As a property, a function without a name still gets one.
+  const surround = (from, to, name) => inserts.push([from, `${wrap(name)}{${JSON.stringify(name)}: `], [to, `}[${JSON.stringify(name)}])`]);
+  const isPlain = (fn) => ts.isArrowFunction(fn) || (ts.isFunctionExpression(fn) && !fn.asteriskToken);
   for (const statement of sf.statements) {
+    if (ts.isExportAssignment(statement) && !statement.isExportEquals && isPlain(statement.expression)) {
+      surround(statement.expression.getStart(sf), statement.expression.getEnd(), 'default');
+    }
+    if (ts.isFunctionDeclaration(statement) && statement.body && !statement.name && !statement.asteriskToken) {
+      const word = statement.modifiers.find((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
+      surround(word.getEnd() + 1, statement.getEnd(), 'default');
+    }
     if (ts.isFunctionDeclaration(statement) && statement.body && !statement.asteriskToken && exported.has(statement.name?.text)) {
       tail += `;${statement.name.text} = ${wrap(statement.name.text)}${statement.name.text});`;
     }
@@ -27,8 +37,7 @@ export function instrument(ts, text, id, fileName) {
       for (const d of statement.declarationList.declarations) {
         const fn = d.initializer;
         if (!ts.isIdentifier(d.name) || !exported.has(d.name.text) || !fn) continue;
-        if (!ts.isArrowFunction(fn) && !(ts.isFunctionExpression(fn) && !fn.asteriskToken)) continue;
-        inserts.push([fn.getStart(sf), wrap(d.name.text)], [fn.getEnd(), ')']);
+        if (isPlain(fn)) surround(fn.getStart(sf), fn.getEnd(), d.name.text);
       }
     }
   }

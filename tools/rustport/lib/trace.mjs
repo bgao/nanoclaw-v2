@@ -84,6 +84,8 @@ function withNotes(ts, id, text, log) {
   for (const statement of file.statements) {
     if (ts.isVariableStatement(statement)) statement.declarationList.declarations.forEach((d) => visit(d, d.name.getText()));
     else if (statement.name) visit(statement, statement.name.getText());
+    else if (ts.isExportAssignment(statement)) visit(statement.expression, 'default');
+    else if (ts.isFunctionDeclaration(statement)) visit(statement, 'default');
   }
   let noted = text;
   for (const [at, note] of inserts.sort(([a], [b]) => b - a)) noted = noted.slice(0, at) + note + noted.slice(at);

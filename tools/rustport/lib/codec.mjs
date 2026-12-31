@@ -57,7 +57,7 @@ export function encode(value, seen = new Set()) {
 
 /**
  * The arguments of a call that is about to happen. Reading them must change nothing, and the copy
- * must be what the function saw: no getters, and no object that is there twice.
+ * must be what the function saw: no getters, no symbol keys, and no object that is there twice.
  */
 export function encodeArguments(args) {
   const met = new Set();
@@ -65,7 +65,9 @@ export function encodeArguments(args) {
     if (value === null || typeof value !== 'object') return;
     if (met.has(value)) throw new Opaque('shared');
     met.add(value);
-    if (value instanceof Map || value instanceof Set) return [...value].flat().forEach(check);
+    if (Object.getOwnPropertySymbols(value).length) throw new Opaque('symbol key');
+    if (value instanceof Map) return value.forEach((item, key) => (check(key), check(item)));
+    if (value instanceof Set) return value.forEach(check);
     if (value instanceof Uint8Array) return;
     for (const property of Object.values(Object.getOwnPropertyDescriptors(value))) {
       if (property.enumerable && property.get) throw new Opaque('getter');
@@ -135,6 +137,6 @@ export function difference(a, b, { ordered = false } = {}, at = '$') {
     const found = difference(a[key], b[key], { ordered }, `${at}.${key}`);
     if (found) return found;
   }
-  if (ordered && keysA.join('\0') !== keysB.join('\0')) return `${at}: key order ${keysA} vs ${keysB}`;
+  if (ordered && keysA.some((key, i) => key !== keysB[i])) return `${at}: key order ${keysA} vs ${keysB}`;
   return null;
 }

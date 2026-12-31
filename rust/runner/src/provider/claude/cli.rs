@@ -248,6 +248,24 @@ fn exit_error(status: ExitStatus, stderr: &str) -> Option<Error> {
     Some(anyhow!("Claude Code process {what}{stderr}"))
 }
 
+/// As the SDK has it: news about the session leaves the last error in place, anything else ends it.
+fn ends_last_error(kind: &str, message: &Value) -> bool {
+    const NEWS: [&str; 6] = [
+        "post_turn_summary",
+        "task_summary",
+        "session_metadata",
+        "session_state_changed",
+        "session_writes_lost",
+        "plugin_install",
+    ];
+    let subtype = message["subtype"].as_str().unwrap_or_default();
+    match kind {
+        "active_goal" | "autocompact_state" => false,
+        "system" => !NEWS.contains(&subtype) && !(subtype.starts_with("ui_") && message.get("op").is_some()),
+        _ => true,
+    }
+}
+
 fn failed_result(message: &Value) -> Option<String> {
     if message["type"] != "result" || message["is_error"] != true {
         return None;
@@ -347,7 +365,9 @@ impl Session {
                 if kind == "result" {
                     self.is_answering = false;
                 }
-                self.last_error = failed_result(&message);
+                if ends_last_error(kind, &message) {
+                    self.last_error = failed_result(&message);
+                }
                 return Ok(Some(message));
             }
             None => {}
@@ -416,5 +436,20 @@ impl Session {
 impl Drop for Session {
     fn drop(&mut self) {
         self.stop();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn news_about_the_session_keeps_the_last_error() {
+        let ends = |kind: &str, message| ends_last_error(kind, &message);
+        assert!(!ends("system", jsrt::json!({"subtype": "session_state_changed", "state": "idle"})));
+        assert!(!ends("system", jsrt::json!({"subtype": "ui_x", "op": "show"})));
+        assert!(ends("system", jsrt::json!({"subtype": "ui_x"})));
+        assert!(ends("system", jsrt::json!({"subtype": "init"})));
+        assert!(ends("assistant", jsrt::json!({})) && ends("result", jsrt::json!({})));
     }
 }

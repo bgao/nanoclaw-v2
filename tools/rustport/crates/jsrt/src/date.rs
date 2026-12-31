@@ -23,12 +23,12 @@ pub fn freeze(at: Option<i64>) {
 }
 
 pub fn utc(ms: i64) -> Option<DateTime<Utc>> {
-    if ms.abs() > MAX_TIME { None } else { Utc.timestamp_millis_opt(ms).single() }
+    if ms.unsigned_abs() > MAX_TIME as u64 { None } else { Utc.timestamp_millis_opt(ms).single() }
 }
 
 /// `new Date(ms).toISOString()`. `None` where JavaScript throws `Invalid time value`.
 pub fn to_iso(ms: i64) -> Option<String> {
-    if ms.abs() > MAX_TIME {
+    if ms.unsigned_abs() > MAX_TIME as u64 {
         return None;
     }
     // The calendar repeats every 400 years, and chrono ends before JavaScript does.

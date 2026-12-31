@@ -40,7 +40,7 @@ fn a_thread_keeps_the_file_of_its_first_day() {
 // verifies: container/agent-runner/src/provider-contracts/exchange-archive.ts#archiveProviderExchange
 #[test]
 fn exchanges_of_a_thread_share_one_header() {
-    let folder = std::env::temp_dir().join(format!("archive-test-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("archive-test-{}", nanoclaw_core::id::random_uuid()));
     let keep = |result| archive_exchange(&folder, "codex", &exchange(result, Some("t")), EVENING, &clock()).unwrap();
     assert_eq!(keep(""), None);
     assert!(!folder.exists());

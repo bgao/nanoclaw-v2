@@ -203,3 +203,34 @@ pub fn adopt_saved(record: &mut Record, provider: &str, secrets: &[Value]) -> Re
     record.matched.push(provider.into());
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // verifies: src/gateway-providers/onecli-provider-credentials.ts#adoptSavedProviderCredentials
+    #[test]
+    fn saved_secrets_are_adopted_once() {
+        let secret = |id: &str| json!({"id": id, "name": "Anthropic"});
+        let mut record = Record::default();
+        adopt_saved(&mut record, "unknown", &[secret("a")]).unwrap();
+        assert!(record.matched.is_empty() && record.providers.is_empty(), "it saves no names");
+        let error = adopt_saved(&mut record, "claude", &[secret("a"), secret("b")]).unwrap_err().to_string();
+        assert!(error.contains("(Anthropic a, Anthropic b)"), "{error}");
+        assert!(record.matched.is_empty() && record.providers.is_empty());
+
+        for id in ["a", "later"] {
+            adopt_saved(&mut record, "claude", &[secret(id)]).unwrap();
+            assert_eq!(record.providers["claude"], ["a"]);
+            assert_eq!(record.matched, ["claude"]);
+        }
+        // What a login recorded wins.
+        let mut record = Record::default();
+        record.providers.insert("claude".into(), vec!["own".into()]);
+        adopt_saved(&mut record, "claude", &[secret("a")]).unwrap();
+        assert_eq!(
+            (&record.providers["claude"], &record.matched),
+            (&vec!["own".to_string()], &vec!["claude".to_string()])
+        );
+    }
+}

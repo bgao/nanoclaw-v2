@@ -3,7 +3,7 @@ use crate::db::Number;
 use crate::db::agent_groups::AgentGroup;
 use crate::db::container_configs::ContainerConfigRow;
 use crate::host::Host;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use jsrt::{Map, Value, date, json};
 use nanoclaw_core::timezone::normalize_stored_timezone;
 use nanoclaw_core::{log, mcp_server};
@@ -123,7 +123,7 @@ impl ContainerConfig {
 #[serde(rename_all = "camelCase", default)]
 struct LegacyConfig {
     mcp_servers: Option<Value>,
-    packages: LegacyPackages,
+    packages: Option<LegacyPackages>,
     image_tag: Option<String>,
     additional_mounts: Option<Value>,
     skills: Option<Value>,
@@ -151,6 +151,13 @@ impl Host {
         let group = self.db.agent_group(agent_group_id)?.with_context(|| missing("Agent group not found"))?;
         let row = self.db.container_config(agent_group_id)?;
         let row = row.with_context(|| missing("Container config not found for agent group"))?;
+        if let Some(tier) = self.db.runtime_tier(agent_group_id)?.filter(|tier| tier != "container") {
+            // It asks for a stronger wall than this host can build.
+            bail!(
+                "agent group \"{}\" has runtime_tier \"{tier}\", and the Rust host only runs \"container\"",
+                group.name
+            );
+        }
         let default_model = self.config.default_model();
         let config = ContainerConfig::from_row(&row, &group, &default_model, self.config.fast_mode())?;
         let folder = self.config.groups_dir().join(&group.folder);
@@ -180,6 +187,7 @@ impl Host {
                     }
                 }
             }
+            let packages = legacy.packages.unwrap_or_default();
             let text = |value: Option<Value>, default: Value| value.unwrap_or(default).to_string();
             let provider = group.agent_provider.filter(|provider| !provider.is_empty()).or(legacy.provider);
             self.db.create_container_config(&ContainerConfigRow {
@@ -192,8 +200,8 @@ impl Host {
                 max_messages_per_prompt: legacy.max_messages_per_prompt.map(Number),
                 skills: text(legacy.skills, json!("all")),
                 mcp_servers: text(legacy.mcp_servers, json!({})),
-                packages_apt: text(legacy.packages.apt, json!([])),
-                packages_npm: text(legacy.packages.npm, json!([])),
+                packages_apt: text(packages.apt, json!([])),
+                packages_npm: text(packages.npm, json!([])),
                 additional_mounts: text(legacy.additional_mounts, json!([])),
                 cli_scope: "group".into(),
                 env_vars: "{}".into(),
@@ -207,5 +215,34 @@ impl Host {
             log::info("Backfilled container_configs from disk", json!({"count": count}));
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_group_that_asks_for_a_stronger_wall_is_refused() {
+        let host = crate::host::testing::host();
+        host.create_test_group("g");
+        host.db.ensure_container_config("g", "claude").unwrap();
+        host.write_container_config("g").unwrap();
+        host.db.exec("ALTER TABLE container_configs ADD COLUMN runtime_tier TEXT").unwrap();
+        host.write_container_config("g").unwrap();
+        host.db.exec("UPDATE container_configs SET runtime_tier = 'vm'").unwrap();
+        assert!(host.write_container_config("g").unwrap_err().to_string().contains("runtime_tier"));
+    }
+
+    // verifies: src/backfill-container-configs.ts#backfillContainerConfigs
+    #[test]
+    fn empty_packages_do_not_lose_the_rest_of_an_old_file() {
+        let host = crate::host::testing::host();
+        host.create_test_group("g");
+        let folder = host.config.groups_dir().join(host.db.agent_group("g").unwrap().unwrap().folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("container.json"), r#"{"packages": null, "imageTag": "mine"}"#).unwrap();
+        host.db.delete_container_config("g").unwrap();
+        host.backfill_container_configs().unwrap();
+        let config = host.db.container_config("g").unwrap().unwrap();
+        assert_eq!((config.image_tag.as_deref(), config.packages_apt.as_str()), (Some("mine"), "[]"));
     }
 }

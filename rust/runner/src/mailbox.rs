@@ -206,7 +206,7 @@ impl Mailbox {
     /// claimed can remain pending until the host sweep syncs; windowing first would let a
     /// batch of those fill the window, and genuinely new rows beyond it would be invisible
     /// for the rest of the turn.
-    pub fn pending_messages(&self, limit: usize, is_first_poll: bool) -> Result<Vec<InboundRecord>> {
+    pub fn pending_messages(&self, limit: f64, is_first_poll: bool) -> Result<Vec<InboundRecord>> {
         struct Pending {
             seq: i64,
             trigger: i64,
@@ -243,9 +243,11 @@ impl Mailbox {
                 _ => {}
             }
         }
-        wake.truncate(limit);
-        let room = limit - wake.len();
-        wake.extend(context.drain(context.len().saturating_sub(room)..));
+        wake.truncate(limit as usize);
+        let room = limit - wake.len() as f64;
+        // As `slice(-room)` has it: less than one is zero, and `slice(0)` is everything.
+        let kept = if room > 0.0 && room < 1.0 { context.len() } else { room as usize };
+        wake.extend(context.drain(context.len().saturating_sub(kept)..));
         wake.sort_by_key(|row| row.seq);
         Ok(wake
             .into_iter()

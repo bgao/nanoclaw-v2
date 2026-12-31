@@ -428,7 +428,7 @@ impl Host {
         if slug.is_empty() {
             return Ok(None);
         }
-        for session in self.db.task_sessions(agent_group_id, true)?.into_iter().rev() {
+        for session in self.db.task_sessions(agent_group_id, false)?.into_iter().rev() {
             let Some(mailbox) = self.existing_mailbox(agent_group_id, &session.id)? else { continue };
             let Some(row) = mailbox.find_task_by_series_slug(slug)? else { continue };
             if let Some(series) = row.series_id.clone().filter(|series| !series.is_empty()) {
@@ -520,5 +520,8 @@ mod tests {
         assert_eq!(changed(true), expected);
         assert_eq!(changed(true), "");
         assert_eq!(host.db.task_sessions(&group.id, false).unwrap().len(), 1);
+        // A series that is over, in a closed session, does not hide or replace the one in use.
+        host.db.exec("UPDATE sessions SET status = 'closed'").unwrap();
+        assert_eq!((changed(true).as_str(), changed(true).as_str()), ("create task", ""));
     }
 }

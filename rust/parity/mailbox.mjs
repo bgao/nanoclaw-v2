@@ -32,7 +32,7 @@ export function insert(file, messages) {
     const seq = db.prepare('SELECT COALESCE(MAX(seq), 0) + 2 AS seq FROM messages_in').get().seq;
     db.prepare(
       'INSERT INTO messages_in (id, seq, kind, timestamp, trigger, platform_id, channel_type, thread_id, content, process_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    ).run(m.id, seq, m.kind ?? 'chat', m.at ?? '2026-03-04T05:06:07.000Z', m.trigger ?? 1, m.platform ?? 'C1', m.channel ?? 'slack', m.thread ?? null,
+    ).run(m.id, seq, m.kind ?? 'chat', m.at ?? '2026-03-04T05:06:07.000Z', m.trigger ?? 1, m.platform === undefined ? 'C1' : m.platform, m.channel === undefined ? 'slack' : m.channel, m.thread ?? null,
       JSON.stringify(m.content ?? { sender: 'Ann', text: m.text }), m.due ?? null);
   }
   db.exec('COMMIT');

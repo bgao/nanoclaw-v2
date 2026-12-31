@@ -92,7 +92,9 @@ impl AnchoredDir {
     /// Readers see the old content or the new, never half of either.
     pub fn replace(&self, name: &str, data: &[u8]) -> Result<()> {
         let temporary = format!("{name}.tmp-{}-{}", std::process::id(), jsrt::date::now());
-        self.write_new(&temporary, data)
+        // Refused when the name is taken: that file is not ours to remove.
+        let mut file = self.open_file(&temporary, OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL)?;
+        (file.write_all(data).map_err(anyhow::Error::from))
             .and_then(|()| Ok(fs::renameat(&self.0, &temporary, &self.0, checked(name)?)?))
             .inspect_err(|_| drop(self.unlink(&temporary)))
     }

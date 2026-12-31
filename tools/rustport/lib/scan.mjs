@@ -222,6 +222,8 @@ function scanModule({ ts, config, checker, program, options, sf, id, nodes, edge
           if (!declaration.initializer || !isFunctionLike(ts, declaration.initializer)) link(init, key);
         }
       }
+    } else if (ts.isFunctionDeclaration(statement) || (ts.isExportAssignment(statement) && isFunctionLike(ts, statement.expression))) {
+      visitUses(statement, node('default'));
     } else visitUses(statement, init);
   }
 
