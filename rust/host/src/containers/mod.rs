@@ -252,6 +252,7 @@ impl Host {
         let running = self.register(&session.id, container.clone(), name, incarnation);
         let start = || {
             check_open()?;
+            self.watch_outbox(session);
             container.start()?;
             self.db.touch_session(&session.id, &date::now_iso())?;
             self.db.set_session_container(&session.id, "running")
@@ -261,7 +262,6 @@ impl Host {
             self.finish(&session.id, &running, None).await;
             return Err(error);
         }
-        self.watch_outbox(session);
         self.watch_gateway();
         Ok(())
     }
