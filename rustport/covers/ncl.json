@@ -12,7 +12,9 @@
   "src/install-slug.ts#getInstallSlug",
   "src/install-slug.ts#getLaunchdLabel",
   "src/install-slug.ts#getSystemdUnit",
+  "src/log.ts#log",
   "src/timezone.ts#formatLocalStamp",
   "src/timezone.ts#normalizeStoredTimezone",
-  "src/timezone.ts#resolveTimezone"
+  "src/timezone.ts#resolveTimezone",
+  "src/timezone.ts#timezoneLinks"
 ]

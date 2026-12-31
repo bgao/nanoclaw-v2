@@ -62,3 +62,6 @@ forks.md
 # Library templates copied in by setup or create_agent are install state.
 /templates/*
 !/templates/README.md
+
+# The Rust agent runner, built from rust/runner
+container/agent-runner/bin/

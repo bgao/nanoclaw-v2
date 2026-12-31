@@ -67,13 +67,17 @@ function withNotes(ts, id, text, log) {
   const inserts = [];
   const functions = new Set();
   const visit = (node, name) => {
-    if (ts.isFunctionLike(node) && node.body && ts.isBlock(node.body)) {
+    if (ts.isFunctionLike(node) && node.body) {
       const method = ts.isClassElement(node) && node.name ? `${name}.${node.name.getText()}` : undefined;
       functions.add(method ?? name);
       const names = [name, method].filter(Boolean).map((n) => JSON.stringify(`${id}#${n}`));
-      // After any "use strict", which has to stay first.
-      const first = node.body.statements.find((s) => !(ts.isExpressionStatement(s) && ts.isStringLiteral(s.expression)));
-      inserts.push([first ? first.getStart() : node.body.getStart() + 1, names.map((n) => `__entered(${n});`).join('')]);
+      if (ts.isBlock(node.body)) {
+        // After any "use strict", which has to stay first.
+        const first = node.body.statements.find((s) => !(ts.isExpressionStatement(s) && ts.isStringLiteral(s.expression)));
+        inserts.push([first ? first.getStart() : node.body.getStart() + 1, names.map((n) => `__entered(${n});`).join('')]);
+      } else {
+        inserts.push([node.body.getStart(), `(${names.map((n) => `__entered(${n}), `).join('')}`], [node.body.getEnd(), ')']);
+      }
     }
     ts.forEachChild(node, (child) => visit(child, name));
   };

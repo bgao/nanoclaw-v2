@@ -16,6 +16,7 @@ import { components, plan } from '../lib/plan.mjs';
 import { buildCases, refuseSecrets, saveCases } from '../lib/record.mjs';
 import { expand } from '../lib/rust-index.mjs';
 import { scan } from '../lib/scan.mjs';
+import { trace } from '../lib/trace.mjs';
 import { globToRegExp, plainEnv } from '../lib/util.mjs';
 import { recordScenarios } from '../lib/verify.mjs';
 
@@ -132,6 +133,38 @@ test('a slice passes only with a faithful port, and goes stale when the original
 
   fs.appendFileSync(path.join(dir, 'src/text.js'), '\n// changed\n');
   assert.equal(moduleState(loadLedger(config), scan(config).modules['src/text.js']), 'stale');
+});
+
+test('a comparison counts for the functions it is seen to enter', async () => {
+  const { dir, config, inventory } = project();
+  fs.writeFileSync(path.join(dir, 'compare.mjs'), `
+    import path from 'node:path';
+    import { pathToFileURL } from 'node:url';
+    const { save } = await import(pathToFileURL(path.resolve(process.env.RUSTPORT_ORIGINAL ?? '.', 'src/text.js')));
+    save('compared.txt', 'x');
+    process.exitCode = (await import('node:fs')).existsSync('broken') ? 1 : 0;`);
+  config.comparisons = [{ name: 'whole', run: [process.execPath, 'compare.mjs'] }];
+  saveCases(config, inventory, (await buildCases(config, inventory, calls)).cases);
+  const { covers, missed } = await trace(config, inventory, 'whole');
+  assert.deepEqual(covers, ['src/text.js#save', 'src/text.js#shorten']);
+  assert.ok(missed.includes('src/text.js#join'), missed.join());
+  const ids = Object.keys(inventory.modules);
+  assert.deepEqual((await gate(config, inventory, ids)).problems, []);
+
+  fs.writeFileSync(path.join(dir, 'broken'), '');
+  const { problems } = await gate(config, inventory, ids);
+  assert.match(problems.join('\n'), /compare.mjs failed/);
+  assert.match(problems.join('\n'), /No evidence for src\/text.js#save/);
+});
+
+test('a waiver with an input excuses that input only', async () => {
+  const { config, inventory } = project();
+  const wrong = (args) => ({ fn: 'src/text.js#join', args, out: { ok: 'not what the port says' } });
+  saveCases(config, inventory, [wrong([['a', 'b']]), wrong([['c']])]);
+  fs.writeFileSync(config.file('waivers.json'), JSON.stringify([{ symbol: 'src/text.js#join', args: [['a', 'b']], reason: 'engine' }]));
+  const text = (await gate(config, inventory, ['src/text.js'])).problems.join('\n');
+  assert.match(text, /1 differences in src\/text.js#join/);
+  assert.match(text, /args \[\["c"\]\]/);
 });
 
 test('missing exports, unknown markers and stubs are refused', async () => {
