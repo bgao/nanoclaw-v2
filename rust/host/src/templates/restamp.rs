@@ -99,7 +99,6 @@ impl<'a> Plan<'a> {
     }
 }
 
-/// ts: src/templates/restamp.ts#withWritableDir
 ///
 /// Open a folder that the agent can write too, so without following its links.
 fn writable(root: &Path, segments: &[&str]) -> Result<AnchoredDir> {
@@ -112,7 +111,6 @@ fn replace_file(folder: &AnchoredDir, name: &str, content: &str) -> Result<()> {
     folder.write_new(name, content.as_bytes())
 }
 
-/// ts: src/templates/restamp.ts#dirsEqual
 fn is_same(a: &Path, b: &Path) -> Result<bool> {
     fn list(root: &Path, folder: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
         if !folder.exists() {
@@ -426,7 +424,6 @@ impl Host {
         Ok(groups)
     }
 
-    /// ts: src/templates/restamp.ts#findTaskSeriesBySlug
     fn find_series(&self, agent_group_id: &str, slug: &str) -> Result<Option<Found>> {
         if slug.is_empty() {
             return Ok(None);

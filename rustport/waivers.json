@@ -125,5 +125,1580 @@
   {
     "symbol": "container/agent-runner/src/mcp-tools/card-parts.ts#isRecord",
     "reason": "The host has the same function, checked there: src/channels/card-parts.ts#isRecord. The port has one."
+  },
+  {
+    "symbol": "src/channels/chat-sdk-bridge.ts#*",
+    "reason": "Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/channels/telegram.ts#*",
+    "reason": "Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/channels/telegram-pairing.ts#*",
+    "reason": "Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/state-sqlite.ts#*",
+    "reason": "Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/webhook-server.ts#*",
+    "reason": "Stays in TypeScript: the Chat SDK exists for npm only. The Rust host runs it in a Node program beside it, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/device-client.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/device-key.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/errors.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/install-identity.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/link.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/mux.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/private-file.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/process-lock.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/setup-client.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/community-portal/slack-job.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/modules/community-portal/runtime.ts#*",
+    "reason": "Stays in TypeScript: the community portal reads only its own files, so the Rust host runs it in the same Node program as the chat channels, rust/host/sidecar.mjs."
+  },
+  {
+    "symbol": "src/container-config.ts#registerSessionTimezoneResolver",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/container-config.ts#resolveSessionTimezone",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/channels/question-render-registry.ts#*",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/delivery.ts#registerPostDeliveryHook",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/delivery.ts#registerDeliveryBatchPreview",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/delivery.ts#onDeliveryAdapterReady",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/router.ts#registerEngagementGate",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/router.ts#registerSessionCreatedHook",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/router.ts#registerMessageInterceptor",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/modules/approvals/primitive.ts#registerApprovalResolvedHandler",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/modules/approvals/primitive.ts#notifyApprovalResolved",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/modules/permissions/channel-approval.ts#registerChannelCardInterceptor",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/modules/permissions/channel-approval.ts#recordChannelApprovalCard",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/modules/permissions/channel-approval.ts#isCurrentChannelApprovalCard",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/channels/channel-registry.ts#setThreadTitle",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/channels/channel-registry.ts#setSuggestedPrompts",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/channels/channel-registry.ts#getChannelContainerConfig",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/channels/channel-registry.ts#startChannelAdapter",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/channels/channel-registry.ts#getRegisteredChannelNames",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/channels/channel-registry.ts#MissingChannelAdapterError",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/db/migrations/index.ts#registerMigration",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/db/migrations/index.ts#getRegisteredMigrations",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/liveness.ts#createHeartbeatFileLivenessSource",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/wake-context.ts#registerWakeContext",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/wake-context.ts#takeWriteTurn",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/wake-context.ts#gatherWakeContext",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/wake-context.ts#WAKE_CONTEXT_BUDGET_MS",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/wake-context.ts#CONTEXT_BLOCK_TAG",
+    "reason": "A hook for TypeScript skills. Nothing in the repository uses it, and a Rust host cannot load TypeScript."
+  },
+  {
+    "symbol": "src/router.ts#setSenderResolver",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/router.ts#setAccessGate",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/router.ts#setSenderScopeGate",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/router.ts#setChannelRequestGate",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/response-registry.ts#registerResponseHandler",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/response-registry.ts#getResponseHandlers",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/delivery.ts#registerDeliveryAction",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/delivery.ts#getDeliveryAction",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/delivery.ts#getDeliveryAdapter",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/delivery.ts#setDeliveryAdapter",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/delivery.ts#stopDeliveryPolls",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/modules/approvals/primitive.ts#registerApprovalHandler",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/modules/approvals/primitive.ts#getApprovalHandler",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/host-lifecycle.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/reconcile-feeds.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/reconcile.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/reconcile-queue.ts#InProcessReconcileQueue",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/request-wake.ts#requestWake",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/guard/guard-actions.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/guard/types.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/cli/guard.ts#commandGuardAction",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/cli/guard.ts#commandGuardSpec",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/cli/registry.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/cli/crud.ts#getResource",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/cli/crud.ts#registerResource",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/modules/self-mod/guard.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/container-runner.ts#armSessionLifecycle",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/container-runner.ts#watchGatewayAvailability",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/host-sweep.ts#*",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/cli/socket-server.ts#stopCliServer",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/host-instance.ts#getHostInstanceId",
+    "reason": "Registration at start-up, so that TypeScript modules can add to the host. The port calls its own functions directly, and the host comparison plays what they do."
+  },
+  {
+    "symbol": "src/provider-contracts/file-transformers.ts#*",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/provider-contracts/realize.ts#*",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/provider-contracts/registry.ts#*",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/providers/provider-container-registry.ts#*",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/providers/provider-name.ts#*",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/provider-contracts/claude.ts#CLAUDE_COMPATIBLE_HOST_SURFACES",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/project-doc-compose.ts#renderBaseInstructions",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/project-doc-compose.ts#renderNativeSkillsSection",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/group-skills.ts#materializeTemplateSkills",
+    "reason": "Lets skills add TypeScript providers (Codex, OpenCode, Cursor) to the host. The Rust host has Claude built in and refuses to run a group on another one."
+  },
+  {
+    "symbol": "src/drivers/driver-registry.ts#*",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/index.ts#*",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/json-stream.ts#*",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/session-events.ts#*",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/cli.ts#*",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/types.ts#GATEWAY_ROLE",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/types.ts#isGatewayOwned",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/types.ts#LABELS",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/types.ts#GROUP_FOLDER_LABEL",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/container-runtime.ts#*",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#sessionNetworkName",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#auxiliaryContainerName",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#auxiliaryNetworkArgs",
+    "reason": "Lets a build of the host bring its own container runtime or helper containers. The port has the one that ships, Docker with one container for each session."
+  },
+  {
+    "symbol": "src/gateway-availability.ts#*",
+    "reason": "Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+  },
+  {
+    "symbol": "src/gateway-session-lifecycle.ts#*",
+    "reason": "Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+  },
+  {
+    "symbol": "src/gateway-providers/gateway-provider-registry.ts#*",
+    "reason": "Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+  },
+  {
+    "symbol": "src/gateway-providers/index.ts#selectGatewayAgentSkills",
+    "reason": "Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+  },
+  {
+    "symbol": "src/gateway-providers/index.ts#resetGatewayProvider",
+    "reason": "Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+  },
+  {
+    "symbol": "src/gateway-read-policy.ts#*",
+    "reason": "Lets a skill bring another credential gateway. The port has OneCLI built in and says so when .env names another one."
+  },
+  {
+    "symbol": "src/db/connection.ts#*",
+    "reason": "Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+  },
+  {
+    "symbol": "src/db/driver-registry.ts#*",
+    "reason": "Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+  },
+  {
+    "symbol": "src/db/drivers/shared.ts#*",
+    "reason": "Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+  },
+  {
+    "symbol": "src/db/drivers/sqlite.ts#sqliteRaw",
+    "reason": "Lets a build of the host use another database. The port has SQLite, one connection on one thread, so it needs no locks around a transaction."
+  },
+  {
+    "symbol": "src/db/migrations/001-initial.ts#migration001",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/002-chat-sdk-state.ts#migration002",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/008-dropped-messages.ts#migration008",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/009-drop-pending-credentials.ts#migration009",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/011-pending-sender-approvals.ts#migration011",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/013-approval-render-metadata.ts#migration013",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/014-container-configs.ts#migration014",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/015-cli-scope.ts#migration015",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/017-agent-message-policies.ts#migration017",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/018-approvals-approver-user-id.ts#migration018",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/019-wiring-threads.ts#migration019",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/020-container-config-timezone.ts#migration020",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/021-approval-question.ts#migration021",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/022-messaging-group-detached.ts#migration022",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/023-approvals-instance.ts#migration023",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/024-host-coordination.ts#migration024",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/025-container-config-speed.ts#migration025",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/026-pending-question-body.ts#migration026",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/027-container-env-vars.ts#migration027",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/db/migrations/module-approvals-pending-approvals.ts#moduleApprovalsPendingApprovals",
+    "reason": "The port keeps each migration as an SQL file of the same name. The host comparison compares the schema they make."
+  },
+  {
+    "symbol": "src/upgrade-state.ts#writeUpgradeState",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "src/upgrade-state.ts#currentUpgradeState",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "src/upgrade-state.ts#getCodeVersion",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "src/upgrade-state.ts#getCodeIdentity",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "src/upgrade-state.ts#markerPath",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "src/gateway-providers/onecli-provider-credentials.ts#recordProviderCredentials",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "src/gateway-providers/onecli-provider-credentials.ts#hasProviderCredential",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "src/gateway-providers/onecli-provider-credentials.ts#createdSecretId",
+    "reason": "Setup scripts use it, and those stay in TypeScript."
+  },
+  {
+    "symbol": "container/agent-runner/src/provider-contracts/testing/conformance.ts#*",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/test-utils/run-bun.ts#*",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/test-utils/free-port.ts#*",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/schema.ts#SCHEMA",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/delivery.ts#_resetDeliveryStateForTesting",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/container-runner.ts#_resetAdoptionRetryStateForTesting",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/container-runner.ts#_setFinishFenceScheduleForTesting",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/reconcile-session.ts#_resetStuckProcessingRowsForTesting",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/cli/resources/templates.ts#_forgetLibraryIndex",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/cross-session-context/fan.ts#settleEchoFans",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/concurrency.ts#*",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/modules/cross-session-context/parallel.ts#*",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/reconcile-session.ts#shouldCloseTaskSession",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/session-manager.ts#markContainerRunning",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/session-manager.ts#markContainerIdle",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/session-manager.ts#markContainerStopped",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/modules/cross-session-context/history.ts#HISTORY_DEFAULT_LIMIT",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/modules/cross-session-context/history.ts#HISTORY_TEXT_MAX_CHARS",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/modules/cross-session-context/fan.ts#selectEchoTargets",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/modules/permissions/sender-approval.ts#APPROVE_VALUE",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/modules/permissions/sender-approval.ts#REJECT_VALUE",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/manifest.ts#PLUGIN_MANIFEST_FILE",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/manifest.ts#PLUGIN_SCHEMA_URL",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/manifest.ts#MCP_SCHEMA_URL",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/mcp.ts#PLACEHOLDER_VALUE",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/plugin-dir.ts#MAX_PLUGIN_FILES",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/plugin-dir.ts#MAX_PLUGIN_TOTAL_BYTES",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/plugin-dir.ts#MAX_PLUGIN_DEPTH",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/library.ts#hasLocalTemplate",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/library.ts#readTemplateIndex",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#assertMountSourcesExist",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/egress-lockdown.ts#EgressLockdownError",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/egress-lockdown.ts#onEgressNetworkOnly",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/gateway-providers/onecli-provider-credentials.ts#RecordLockedError",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/gateway-providers/onecli-provider-credentials.ts#DuplicateSavedCredentialsError",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#hardeningArgs",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#resourceArgs",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#userArgs",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#mountArgs",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#envArgs",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#labelArgs",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#dockerStatePhase",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#dockerEventToSessionEvent",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/docker-driver.ts#normalizeDockerError",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/types.ts#labelsForKey",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/types.ts#specInvalid",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/types.ts#deniedByPolicy",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/types.ts#asFailureError",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/container-runner.ts#toMountSpecs",
+    "reason": "One part of the Docker command, which the port builds in one function. The host comparison compares every docker command."
+  },
+  {
+    "symbol": "src/drivers/types.ts#validateSpec",
+    "reason": "The port runs one container for a session, with Docker, so it has no other isolation tier and no helper containers to refuse.",
+    "args": [
+      {
+        "key": {
+          "installSlug": "spike",
+          "agentGroupId": "g1",
+          "sessionId": "s1"
+        },
+        "labels": {
+          "nanoclaw-container-name": "nanoclaw-v2-agent-one-1700000000000",
+          "nanoclaw-group-folder": "agent-one"
+        },
+        "containers": [
+          {
+            "role": "agent",
+            "image": "nanoclaw-agent:spike-p0",
+            "env": {
+              "TZ": "UTC",
+              "HTTPS_PROXY": "http://127.0.0.1:15001"
+            },
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "exec bun run /app/src/index.ts"
+            ],
+            "labels": {
+              "session-channel": "channel-abc"
+            },
+            "mounts": [
+              {
+                "class": "group-state",
+                "hostPath": "/install/data/v2-sessions/g1/s1",
+                "containerPath": "/workspace",
+                "mode": "rw",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/agent-runner/src",
+                "containerPath": "/app/src",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/CLAUDE.md",
+                "containerPath": "/app/CLAUDE.md",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          }
+        ],
+        "network": "shared-private",
+        "networkAccess": {
+          "endpoint": "host.internal",
+          "target": {
+            "kind": "host"
+          }
+        },
+        "hardening": "standard",
+        "resources": {
+          "shmSizeMb": 1024,
+          "pidsLimit": 2048
+        },
+        "runtimeTier": "vm",
+        "runAs": {
+          "uid": 501,
+          "gid": 1000
+        },
+        "stopGraceSeconds": 1
+      },
+      {
+        "groupsRoot": "/install/groups",
+        "dataRoot": "/install/data",
+        "surfaceRoots": [
+          "/install/container/agent-runner/src",
+          "/install/container/skills",
+          "/install/container/CLAUDE.md"
+        ],
+        "materialsRoot": "/install/data/session-materials",
+        "gatewayTrustRoot": "/install/data/gateway-trust"
+      }
+    ]
+  },
+  {
+    "symbol": "src/drivers/types.ts#validateSpec",
+    "reason": "The port runs one container for a session, with Docker, so it has no other isolation tier and no helper containers to refuse.",
+    "args": [
+      {
+        "key": {
+          "installSlug": "spike",
+          "agentGroupId": "g1",
+          "sessionId": "s1"
+        },
+        "labels": {
+          "nanoclaw-container-name": "nanoclaw-v2-agent-one-1700000000000",
+          "nanoclaw-group-folder": "agent-one"
+        },
+        "containers": [
+          {
+            "role": "agent",
+            "image": "nanoclaw-agent:spike-p0",
+            "env": {
+              "TZ": "UTC",
+              "HTTPS_PROXY": "http://127.0.0.1:15001"
+            },
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "exec bun run /app/src/index.ts"
+            ],
+            "labels": {
+              "session-channel": "channel-abc"
+            },
+            "mounts": [
+              {
+                "class": "group-state",
+                "hostPath": "/install/data/v2-sessions/g1/s1",
+                "containerPath": "/workspace",
+                "mode": "rw",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/agent-runner/src",
+                "containerPath": "/app/src",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/CLAUDE.md",
+                "containerPath": "/app/CLAUDE.md",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          },
+          {
+            "role": "egress-proxy",
+            "image": "example-egress-proxy:test",
+            "env": {
+              "PROXY_LISTEN_ADDR": "0.0.0.0:15001"
+            },
+            "mounts": [
+              {
+                "class": "identity-material",
+                "hostPath": "/install/data/session-materials/channel-abc-XXXX/session-key.pem",
+                "containerPath": "/run/session/session-key.pem",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "allowlisted-extra",
+                "hostPath": "/pki/upstream-ca.pem",
+                "containerPath": "/run/session/upstream-ca.pem",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "identity-material",
+                "hostPath": "/pki/other-ca.pem",
+                "containerPath": "/run/session/other-ca.pem",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          }
+        ],
+        "network": "shared-private",
+        "networkAccess": {
+          "endpoint": "egress-proxy",
+          "target": {
+            "kind": "session-container",
+            "role": "egress-proxy"
+          }
+        },
+        "hardening": "standard",
+        "resources": {
+          "shmSizeMb": 1024,
+          "pidsLimit": 2048
+        },
+        "runtimeTier": "container",
+        "runAs": {
+          "uid": 501,
+          "gid": 1000
+        },
+        "stopGraceSeconds": 1
+      },
+      {
+        "groupsRoot": "/install/groups",
+        "dataRoot": "/install/data",
+        "surfaceRoots": [
+          "/install/container/agent-runner/src",
+          "/install/container/skills",
+          "/install/container/CLAUDE.md"
+        ],
+        "materialsRoot": "/install/data/session-materials",
+        "gatewayTrustRoot": "/install/data/gateway-trust"
+      }
+    ]
+  },
+  {
+    "symbol": "src/drivers/types.ts#validateSpec",
+    "reason": "The port runs one container for a session, with Docker, so it has no other isolation tier and no helper containers to refuse.",
+    "args": [
+      {
+        "key": {
+          "installSlug": "spike",
+          "agentGroupId": "g1",
+          "sessionId": "s1"
+        },
+        "labels": {
+          "nanoclaw-container-name": "nanoclaw-v2-agent-one-1700000000000",
+          "nanoclaw-group-folder": "agent-one"
+        },
+        "containers": [
+          {
+            "role": "agent",
+            "image": "nanoclaw-agent:spike-p0",
+            "env": {
+              "TZ": "UTC",
+              "HTTPS_PROXY": "http://127.0.0.1:15001"
+            },
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "exec bun run /app/src/index.ts"
+            ],
+            "labels": {
+              "session-channel": "channel-abc"
+            },
+            "mounts": [
+              {
+                "class": "group-state",
+                "hostPath": "/install/data/v2-sessions/g1/s1",
+                "containerPath": "/workspace",
+                "mode": "rw",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/agent-runner/src",
+                "containerPath": "/app/src",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/CLAUDE.md",
+                "containerPath": "/app/CLAUDE.md",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          }
+        ],
+        "network": "shared-private",
+        "networkAccess": {
+          "endpoint": "host.internal",
+          "target": {
+            "kind": "host"
+          }
+        },
+        "hardening": "standard",
+        "resources": {
+          "shmSizeMb": 1024,
+          "pidsLimit": 2048
+        },
+        "runtimeTier": "vm",
+        "runAs": {
+          "uid": 501,
+          "gid": 1000
+        },
+        "stopGraceSeconds": 1
+      },
+      {
+        "groupsRoot": "/install/groups",
+        "dataRoot": "/install/data",
+        "surfaceRoots": [
+          "/install/container/agent-runner/src",
+          "/install/container/skills",
+          "/install/container/CLAUDE.md"
+        ],
+        "materialsRoot": "/install/data/session-materials",
+        "gatewayTrustRoot": "/install/data/gateway-trust"
+      },
+      {
+        "isolationTiers": [
+          "container"
+        ],
+        "admissionEnforced": false,
+        "networkPolicy": "topology",
+        "encryptedVolumes": false,
+        "unrealized": [],
+        "sharedNetworkNamespace": false,
+        "auxiliaryContainers": false,
+        "imageBuild": true
+      }
+    ]
+  },
+  {
+    "symbol": "src/drivers/types.ts#validateSpec",
+    "reason": "The port runs one container for a session, with Docker, so it has no other isolation tier and no helper containers to refuse.",
+    "args": [
+      {
+        "key": {
+          "installSlug": "spike",
+          "agentGroupId": "g1",
+          "sessionId": "s1"
+        },
+        "labels": {
+          "nanoclaw-container-name": "nanoclaw-v2-agent-one-1700000000000",
+          "nanoclaw-group-folder": "agent-one"
+        },
+        "containers": [
+          {
+            "role": "agent",
+            "image": "nanoclaw-agent:spike-p0",
+            "env": {
+              "TZ": "UTC",
+              "HTTPS_PROXY": "http://127.0.0.1:15001"
+            },
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "exec bun run /app/src/index.ts"
+            ],
+            "labels": {
+              "session-channel": "channel-abc"
+            },
+            "mounts": [
+              {
+                "class": "group-state",
+                "hostPath": "/install/data/v2-sessions/g1/s1",
+                "containerPath": "/workspace",
+                "mode": "rw",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/agent-runner/src",
+                "containerPath": "/app/src",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/CLAUDE.md",
+                "containerPath": "/app/CLAUDE.md",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          }
+        ],
+        "network": "shared-private",
+        "networkAccess": {
+          "endpoint": "host.internal",
+          "target": {
+            "kind": "host"
+          }
+        },
+        "hardening": "standard",
+        "resources": {
+          "shmSizeMb": 1024,
+          "pidsLimit": 2048
+        },
+        "runtimeTier": "vm",
+        "runAs": {
+          "uid": 501,
+          "gid": 1000
+        },
+        "stopGraceSeconds": 1
+      },
+      {
+        "groupsRoot": "/install/groups",
+        "dataRoot": "/install/data",
+        "surfaceRoots": [
+          "/install/container/agent-runner/src",
+          "/install/container/skills",
+          "/install/container/CLAUDE.md"
+        ],
+        "materialsRoot": "/install/data/session-materials",
+        "gatewayTrustRoot": "/install/data/gateway-trust"
+      },
+      {
+        "isolationTiers": [
+          "container",
+          "vm"
+        ],
+        "admissionEnforced": false,
+        "networkPolicy": "topology",
+        "encryptedVolumes": false,
+        "unrealized": [],
+        "sharedNetworkNamespace": false,
+        "auxiliaryContainers": false,
+        "imageBuild": true
+      }
+    ]
+  },
+  {
+    "symbol": "src/drivers/types.ts#validateSpec",
+    "reason": "The port runs one container for a session, with Docker, so it has no other isolation tier and no helper containers to refuse.",
+    "args": [
+      {
+        "key": {
+          "installSlug": "spike",
+          "agentGroupId": "g1",
+          "sessionId": "s1"
+        },
+        "labels": {
+          "nanoclaw-container-name": "nanoclaw-v2-agent-one-1700000000000",
+          "nanoclaw-group-folder": "agent-one"
+        },
+        "containers": [
+          {
+            "role": "agent",
+            "image": "nanoclaw-agent:spike-p0",
+            "env": {
+              "TZ": "UTC",
+              "HTTPS_PROXY": "http://127.0.0.1:15001"
+            },
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "exec bun run /app/src/index.ts"
+            ],
+            "labels": {
+              "session-channel": "channel-abc"
+            },
+            "mounts": [
+              {
+                "class": "group-state",
+                "hostPath": "/install/data/v2-sessions/g1/s1",
+                "containerPath": "/workspace",
+                "mode": "rw",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/agent-runner/src",
+                "containerPath": "/app/src",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/CLAUDE.md",
+                "containerPath": "/app/CLAUDE.md",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          },
+          {
+            "role": "egress-proxy",
+            "image": "example-egress-proxy:test",
+            "env": {
+              "PROXY_LISTEN_ADDR": "0.0.0.0:15001"
+            },
+            "mounts": [
+              {
+                "class": "identity-material",
+                "hostPath": "/install/data/session-materials/channel-abc-XXXX/session-key.pem",
+                "containerPath": "/run/session/session-key.pem",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "allowlisted-extra",
+                "hostPath": "/pki/upstream-ca.pem",
+                "containerPath": "/run/session/upstream-ca.pem",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          }
+        ],
+        "network": "shared-private",
+        "networkAccess": {
+          "endpoint": "egress-proxy",
+          "target": {
+            "kind": "session-container",
+            "role": "egress-proxy"
+          }
+        },
+        "hardening": "standard",
+        "resources": {
+          "shmSizeMb": 1024,
+          "pidsLimit": 2048
+        },
+        "runtimeTier": "container",
+        "runAs": {
+          "uid": 501,
+          "gid": 1000
+        },
+        "stopGraceSeconds": 1
+      },
+      {
+        "groupsRoot": "/install/groups",
+        "dataRoot": "/install/data",
+        "surfaceRoots": [
+          "/install/container/agent-runner/src",
+          "/install/container/skills",
+          "/install/container/CLAUDE.md"
+        ],
+        "materialsRoot": "/install/data/session-materials",
+        "gatewayTrustRoot": "/install/data/gateway-trust"
+      }
+    ]
+  },
+  {
+    "symbol": "src/drivers/types.ts#validateSpec",
+    "reason": "The port runs one container for a session, with Docker, so it has no other isolation tier and no helper containers to refuse.",
+    "args": [
+      {
+        "key": {
+          "installSlug": "spike",
+          "agentGroupId": "g1",
+          "sessionId": "s1"
+        },
+        "labels": {
+          "nanoclaw-container-name": "nanoclaw-v2-agent-one-1700000000000",
+          "nanoclaw-group-folder": "agent-one"
+        },
+        "containers": [
+          {
+            "role": "agent",
+            "image": "nanoclaw-agent:spike-p0",
+            "env": {
+              "TZ": "UTC",
+              "HTTPS_PROXY": "http://127.0.0.1:15001"
+            },
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "exec bun run /app/src/index.ts"
+            ],
+            "labels": {
+              "session-channel": "channel-abc"
+            },
+            "mounts": [
+              {
+                "class": "group-state",
+                "hostPath": "/install/data/v2-sessions/g1/s1",
+                "containerPath": "/workspace",
+                "mode": "rw",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/agent-runner/src",
+                "containerPath": "/app/src",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "install-surface",
+                "hostPath": "/install/container/CLAUDE.md",
+                "containerPath": "/app/CLAUDE.md",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          },
+          {
+            "role": "egress-proxy",
+            "image": "example-egress-proxy:test",
+            "env": {
+              "PROXY_LISTEN_ADDR": "0.0.0.0:15001",
+              "PROXY_CLIENT_KEY": "/run/session/session-key.pem"
+            },
+            "mounts": [
+              {
+                "class": "identity-material",
+                "hostPath": "/install/data/session-materials/channel-abc-XXXX/session-key.pem",
+                "containerPath": "/run/session/session-key.pem",
+                "mode": "ro",
+                "groupScope": "g1"
+              },
+              {
+                "class": "allowlisted-extra",
+                "hostPath": "/pki/upstream-ca.pem",
+                "containerPath": "/run/session/upstream-ca.pem",
+                "mode": "ro",
+                "groupScope": "g1"
+              }
+            ]
+          }
+        ],
+        "network": "shared-private",
+        "networkAccess": {
+          "endpoint": "egress-proxy",
+          "target": {
+            "kind": "session-container",
+            "role": "egress-proxy"
+          }
+        },
+        "hardening": "standard",
+        "resources": {
+          "shmSizeMb": 1024,
+          "pidsLimit": 2048
+        },
+        "runtimeTier": "container",
+        "runAs": {
+          "uid": 501,
+          "gid": 1000
+        },
+        "stopGraceSeconds": 1
+      },
+      {
+        "groupsRoot": "/install/groups",
+        "dataRoot": "/install/data",
+        "surfaceRoots": [
+          "/install/container/agent-runner/src",
+          "/install/container/skills",
+          "/install/container/CLAUDE.md"
+        ],
+        "materialsRoot": "/install/data/session-materials",
+        "gatewayTrustRoot": "/install/data/gateway-trust"
+      }
+    ]
+  },
+  {
+    "symbol": "src/modules/agent-to-agent/create-agent.ts#createAgentHoldPayload",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/create-agent.ts#markPluginServers",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/templates/library.ts#cloneArgs",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/gateway-providers/onecli-provider-credentials.ts#providerCredentialFile",
+    "reason": "Written out where it is used. The host comparison plays the function around it."
+  },
+  {
+    "symbol": "src/channels/adapter.ts#ThreadNotFoundError",
+    "reason": "Chat channels throw this in the Node program, which tells the host. The host comparison plays an answer to a thread that is gone."
+  },
+  {
+    "symbol": "src/channels/adapter.ts#markThreadNotFound",
+    "reason": "Chat channels throw this in the Node program, which tells the host. The host comparison plays an answer to a thread that is gone."
+  },
+  {
+    "symbol": "src/channels/adapter.ts#isThreadNotFoundError",
+    "reason": "Chat channels throw this in the Node program, which tells the host. The host comparison plays an answer to a thread that is gone."
+  },
+  {
+    "symbol": "src/db/errors.ts#isUniqueViolation",
+    "reason": "Reads the error of the SQLite library, which is another one in Rust. The host comparison plays the duplicates it is for."
+  },
+  {
+    "symbol": "src/container-runner.ts#getActiveContainerCount",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/dropped-messages.ts#getUnregisteredSenders",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/user-dms.ts#getUserDmsForUser",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/user-roles.ts#revokeRole",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/user-roles.ts#getUserRoles",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/users.ts#createUser",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/users.ts#getAllUsers",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/users.ts#updateDisplayName",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/agent-group-members.ts#removeMember",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/agent-group-members.ts#getMembers",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/permissions/db/agent-group-members.ts#hasMembershipRow",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#setMessagingGroupDetachedAt",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#isMessagingGroupDetached",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#getMessagingGroupsByAgentGroup",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/session-manager.ts#writeOutboundDirect",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/agent-groups.ts#updateAgentGroup",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/agent-groups.ts#deleteAgentGroup",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/container-configs.ts#createContainerConfig",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/container-configs.ts#deleteContainerConfig",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/coordination.ts#listLiveHostInstances",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/coordination.ts#getDeliveryAttempt",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/coordination.ts#writeWakeSignal",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/coordination.ts#takeWakeSignals",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/sessions.ts#findSession",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/agent-to-agent/db/agent-destinations.ts#deleteDestination",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/agent-to-agent/db/agent-destinations.ts#deleteAllDestinationsTouching",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/agent-to-agent/db/agent-destinations.ts#getDestinationReferencers",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/modules/agent-to-agent/db/agent-message-policies.ts#deletePoliciesTouching",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#getAllMessagingGroups",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#getMessagingGroupsByChannel",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#deleteMessagingGroup",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#getMessagingGroupAgent",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#updateMessagingGroupAgent",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/messaging-groups.ts#deleteMessagingGroupAgent",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "src/db/sessions.ts#getAskQuestionRender",
+    "reason": "For gateways that keep requests over a restart, and for skills that draw cards of their own. OneCLI does neither."
+  },
+  {
+    "symbol": "src/db/sessions.ts#bindPendingApprovalMessage",
+    "reason": "For gateways that keep requests over a restart, and for skills that draw cards of their own. OneCLI does neither."
+  },
+  {
+    "symbol": "src/modules/permissions/db/user-roles.ts#grantRole",
+    "reason": "Telegram's pairing uses it, in the Node program."
+  },
+  {
+    "symbol": "src/modules/permissions/db/user-roles.ts#hasAnyOwner",
+    "reason": "Telegram's pairing uses it, in the Node program."
+  },
+  {
+    "symbol": "src/migrate-claude-memory-settings.ts#prepareClaudeMemorySettings",
+    "reason": "For a provider without a contract. Claude has one: initializeProviderGroupSurfaces does the same with claudeSettingsTransformer, and the host comparison plays it."
+  },
+  {
+    "symbol": "src/container-runner.ts#syncSkillSymlinks",
+    "reason": "For a provider without a contract. Claude has one: initializeProviderGroupSurfaces does the same with claudeSettingsTransformer, and the host comparison plays it."
+  },
+  {
+    "symbol": "src/templates/library.ts#fetchTemplateIndex",
+    "reason": "Reads the public template library over the network, which a test should not. parseTemplateIndex, which reads the answer, is compared."
+  },
+  {
+    "symbol": "src/db/sessions.ts#unbindSession",
+    "reason": "Undoes bindUnboundSession when writing a file right after it fails, which no script here can bring about."
   }
 ]

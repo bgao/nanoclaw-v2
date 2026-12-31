@@ -18,7 +18,6 @@ impl Host {
         Ok(self.db.container_config(agent_group_id)?.map_or_else(|| "group".into(), |config| config.cli_scope))
     }
 
-    /// ts: src/cli/guard.ts#commandDecide
     pub(super) fn may_run(
         &self,
         command: &Command,

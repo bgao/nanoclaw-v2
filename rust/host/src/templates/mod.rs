@@ -196,7 +196,6 @@ fn read_instructions(file: &Path) -> Result<Option<String>> {
     Ok(Some(string::trim_end(&read_text(file)?).into()))
 }
 
-/// ts: src/templates/extension.ts#readContextExtras
 fn read_context(folder: &Path) -> Result<Vec<(String, String)>> {
     if !folder.exists() {
         return Ok(vec![]);
@@ -225,7 +224,6 @@ fn read_tasks(folder: &Path) -> Result<Vec<TemplateTask>> {
     names.into_iter().map(read).collect()
 }
 
-/// ts: src/templates/tasks.ts#parseTaskFile
 fn parse_task(file: &str, text: &str) -> Result<TemplateTask> {
     let source = format!("{EXTENSION}/tasks/{file}");
     let what = format!("Template task {source}");

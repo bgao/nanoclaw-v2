@@ -92,7 +92,7 @@ pub enum Spec {
 impl Spec {
     const ALL: [Self; 2] = [Self::V1_0, Self::V1_1];
     /// ts: src/templates/manifest.ts#schemaUrl
-    fn schema(self, file: &str) -> String {
+    pub(crate) fn schema(self, file: &str) -> String {
         let version = if self == Self::V1_0 { "1.0.0" } else { "1.1.0" };
         format!("https://agent-plugins.org/schemas/{version}/{file}.schema.json")
     }
@@ -107,13 +107,13 @@ pub struct Manifest {
 }
 
 /// ts: src/templates/manifest.ts#isValidPluginName
-fn is_valid_name(name: &str) -> bool {
+pub(crate) fn is_valid_name(name: &str) -> bool {
     static NAME: LazyLock<Regex> = LazyLock::new(|| regex::literal(r"^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$", ""));
     name.len() <= 64 && regex::test(&NAME, name) && !name.contains("--") && !name.contains("..")
 }
 
 /// ts: src/templates/manifest.ts#isExtensionData
-fn is_extension_data(value: &Value) -> bool {
+pub(crate) fn is_extension_data(value: &Value) -> bool {
     value.as_object().is_some_and(|fields| fields.values().all(Value::is_object))
 }
 
@@ -283,7 +283,6 @@ fn read_servers(text: &[u8], spec: Spec) -> Result<Map<String, Value>> {
     raw["mcpServers"].as_object().cloned().context("mcpServers must be an object")
 }
 
-/// ts: src/templates/mcp.ts#readServerEntry
 fn read_server(name: &str, entry: &Value, spec: Spec) -> Result<Map<String, Value>> {
     mcp_server::validate_name(name)?;
     let fields = entry.as_object().context("not an object")?;
@@ -327,7 +326,6 @@ fn read_server(name: &str, entry: &Value, spec: Spec) -> Result<Map<String, Valu
     Ok(server)
 }
 
-/// ts: src/templates/mcp.ts#lintSecrets
 ///
 /// Refuse a plugin that comes with a real secret.
 fn check_secrets(server: &str, kind: &str, values: Option<&Value>, notices: &mut Vec<String>) -> Result<()> {

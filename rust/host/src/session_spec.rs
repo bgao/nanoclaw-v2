@@ -176,7 +176,7 @@ impl MountPolicy {
     }
 
     /// ts: src/drivers/types.ts#stampedPluginsRoot
-    fn plugins_root(&self, group_folder: Option<&str>) -> Option<PathBuf> {
+    pub(crate) fn plugins_root(&self, group_folder: Option<&str>) -> Option<PathBuf> {
         Some(self.groups_root.join(group_folder.filter(|f| is_legal_label(f))?).join("plugins"))
     }
 

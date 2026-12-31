@@ -174,7 +174,6 @@ run: Run::Now(delete),
 ..Resource::BASE
 };
 
-/// ts: src/cli/resources/tasks.ts#normalizeNullableString
 ///
 /// `Some(None)` clears a field.
 fn clearable(args: &Args, name: &str) -> Option<Option<String>> {
@@ -190,7 +189,6 @@ fn group_of(args: &Args, caller: &CallerContext) -> Option<String> {
     }
 }
 
-/// ts: src/cli/resources/tasks.ts#selectedSessions
 ///
 /// The sessions where the tasks may be, with their mailboxes.
 fn sessions(host: &Host, args: &Args, caller: &CallerContext, closed: bool) -> Result<Vec<(Session, MailboxSession)>> {
@@ -219,7 +217,6 @@ fn task_id(args: &Args) -> Result<String> {
     args.text("id").context("task series id is required")
 }
 
-/// ts: src/cli/resources/tasks.ts#toOutput
 fn output(session: &Session, row: &TaskRecord, zone: &str) -> Value {
     let content = parse_task_content(&row.content);
     let zone = content.schedule_timezone.unwrap_or_else(|| zone.into());
@@ -253,7 +250,6 @@ fn series(row: &TaskRecord) -> &str {
     row.series_id.as_deref().unwrap_or(&row.id)
 }
 
-/// ts: src/cli/resources/tasks.ts#taskTimezone
 ///
 /// The timezone of a schedule, and whether the task keeps it when the group's changes.
 fn task_timezone(host: &Host, group: &str, args: &Args, stored: Option<String>) -> Result<(String, bool)> {
@@ -265,7 +261,6 @@ fn task_timezone(host: &Host, group: &str, args: &Args, stored: Option<String>) 
     Ok((stored.map_or_else(|| host.group_timezone(group), Ok)?, false))
 }
 
-/// ts: src/cli/resources/tasks.ts#createTask
 fn create(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     let group = group_of(args, caller).context("--group is required")?;
     let prompt = args.required("prompt")?;
@@ -287,7 +282,6 @@ fn create(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value>
     Ok(output(&session, &row, &zone))
 }
 
-/// ts: src/cli/resources/tasks.ts#appendTaskLog
 fn append_log(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     let message = args.required("msg")?;
     let mut series = args.text("id");
@@ -303,7 +297,6 @@ fn append_log(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Va
     Ok(json!({"series": series, "timestamp": stamp, "path": path.to_string_lossy(), "ok": true}))
 }
 
-/// ts: src/cli/resources/tasks.ts#listTasks
 fn list(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     let status = args.text("status").map(|status| match status.as_str() {
         "pending" => Ok(LiveTaskStatus::Pending),
@@ -329,7 +322,6 @@ fn list(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     Ok(Value::Array(rows))
 }
 
-/// ts: src/cli/resources/tasks.ts#getTask
 fn get(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     let id = task_id(args)?;
     for (session, mailbox) in sessions(host, args, caller, false)? {
@@ -347,7 +339,6 @@ fn get(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     bail!("task not found: {id}")
 }
 
-/// ts: src/cli/resources/tasks.ts#mutateTask
 fn change(
     host: &Host,
     args: &Args,
@@ -380,7 +371,6 @@ fn cancel(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value>
     Ok(json!({"cancelled": touched}))
 }
 
-/// ts: src/cli/resources/tasks.ts#deleteTaskCommand
 ///
 /// Remove a task with its session and its log.
 fn delete(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
@@ -416,7 +406,6 @@ fn delete(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value>
     Ok(json!({"series_id": id, "touched": touched}))
 }
 
-/// ts: src/cli/resources/tasks.ts#updateTaskCommand
 fn update(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     let id = task_id(args)?;
     let prompt = args.given("prompt");
@@ -483,7 +472,6 @@ fn update(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value>
     Ok(json!({"series_id": id, "touched": touched, "fields": fields, "timezone": zone, "next_run_local": next_run}))
 }
 
-/// ts: src/cli/resources/tasks.ts#runTaskCommand
 ///
 /// Run a task once, now, next to its schedule.
 fn run(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {

@@ -78,7 +78,6 @@ impl Command {
         matches!(self, Self::Status) || matches!(self, Self::Own(_, operation) if operation.is_host_only)
     }
 
-    /// ts: src/cli/dispatch.ts#commandHelp
     fn help(&self) -> String {
         match self {
             Self::Help => HELP.into(),
@@ -108,7 +107,6 @@ fn find_with_id(name: &str) -> Option<(Command, Option<String>)> {
     None
 }
 
-/// ts: src/cli/dispatch.ts#unknownCommandMessage
 fn unknown_command(name: &str) -> String {
     let parts: Vec<&str> = name.split('-').collect();
     for end in (1..=parts.len()).rev() {
@@ -131,7 +129,6 @@ fn unknown_command(name: &str) -> String {
     format!("no command \"{name}\"{hint} Run `ncl help`.")
 }
 
-/// ts: src/cli/dispatch.ts#editDistance
 fn edits(a: &str, b: &str) -> usize {
     let b: Vec<u16> = b.encode_utf16().collect();
     let mut row: Vec<usize> = (0..=b.len()).collect();
@@ -416,7 +413,6 @@ impl Host {
     }
 }
 
-/// ts: src/cli/dispatch.ts#parseCallerContext
 fn caller_of(value: &Value) -> Option<CallerContext> {
     let text = |key: &str| value[key].as_str().map(String::from);
     if value["caller"] != "agent" {

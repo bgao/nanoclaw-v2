@@ -34,7 +34,9 @@ const STOP_LIMIT: Duration = Duration::from_secs(10);
 ///
 /// Start the channels that the checkout imports, if there are any but the terminal.
 pub async fn start(host: &Rc<Host>) -> Result<()> {
-    if !imports_channels(host.config.root()) {
+    // The community portal runs there too, once setup has signed this checkout in.
+    let has_portal = host.config.root().join("data/community-portal.json").exists();
+    if !imports_channels(host.config.root()) && !has_portal {
         return Ok(());
     }
     let program = host.config.root().join("rust/host/sidecar.mjs");

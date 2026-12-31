@@ -342,7 +342,7 @@ impl Host {
 }
 
 /// ts: src/modules/cross-session-context/fan.ts#echoRowId
-fn echo_id(message_id: &str, target_session_id: &str) -> String {
+pub(crate) fn echo_id(message_id: &str, target_session_id: &str) -> String {
     format!("{message_id}:echo:{target_session_id}")
 }
 

@@ -611,7 +611,7 @@ pub fn container_name(key: &SessionKey) -> String {
     if raw.len() <= 48 {
         return format!("ncl-{raw}");
     }
-    let digest = id::hex(&Sha256::digest(format!("{} {}", key.install, key.session_id)));
+    let digest = id::hex(&Sha256::digest(format!("{}\0{}", key.install, key.session_id)));
     format!("ncl-{}-{}", &raw[..39], &digest[..8])
 }
 

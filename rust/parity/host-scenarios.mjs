@@ -1,4 +1,7 @@
 /** What people and agents do in `host.mjs`. */
+import fs from 'node:fs';
+import path from 'node:path';
+
 const script = (...steps) => `@@${JSON.stringify(steps)}`;
 const out = (content, row = {}) => ({ out: { content, ...row } });
 const cli = (command, args = {}) => ({ cli: { command, args } });
@@ -535,6 +538,107 @@ export const scenarios = {
       await w.start();
       await w.settle(2500);
       await w.ncl('approvals-list');
+    },
+  },
+
+  'one host takes over from the other': {
+    first: 'ts',
+    async play(w) {
+      const pal = await start(w);
+      const mate = await w.ncl('groups-create', { name: 'Mate', folder: 'mate' });
+      await w.ncl('destinations-add', { agent_group_id: pal.id, local_name: 'mate', target_type: 'agent', target_id: mate.id });
+      await w.ncl('policies-set', { from: pal.id, to: mate.id, approver: 'threaded:boss' });
+      const { series_id } = await w.ncl('tasks-create', { group: pal.id, name: 'daily', prompt: 'Report', recurrence: '0 9 * * *' });
+      w.name('daily', series_id);
+      await say(w, `hello ${script(out({ text: 'for you' }, { platform_id: mate.id, channel_type: 'agent', thread_id: '' }))}`);
+      for (const kind of [w.kind, 'ts']) {
+        await w.stop();
+        await w.start(kind);
+        await say(w, 'still there?');
+        await answer(w, 'approve');
+        await w.ncl('tasks-get', { id: series_id, group: pal.id });
+        await say(w, `again ${script(out({ text: 'for you' }, { platform_id: mate.id, channel_type: 'agent', thread_id: '' }))}`);
+        await w.ncl('approvals-list');
+        await w.ncl('sessions-list');
+      }
+    },
+  },
+
+  'strangers turned away': {
+    // The same complaint, with or without a number that is none.
+    expected: ['Constraint error, got range'],
+    async play(w) {
+      const pal = await start(w);
+      await w.ncl('messaging-groups-create', { channel_type: 'threaded', platform_id: 'dm-zed', name: 'Zed', unknown_sender_policy: 'decline_notify' });
+      await w.ncl('wirings-create', { channel_type: 'threaded', platform_id: 'dm-zed', agent_group: 'pal', sender_scope: 'known' });
+      const zed = (text) => w.message('threaded', 'dm-zed', text, { user: 'zed', senderName: 'Zed' });
+      await zed('let me in');
+      await zed('let me in, please');
+      await w.ncl('members-add', { user: 'threaded:zed', group: pal.id });
+      await zed('and now?');
+      await w.ncl('members-remove', { user: 'threaded:zed', group: pal.id });
+      await zed('out again?');
+      await w.ncl('messaging-groups-create', { channel_type: 'threaded', platform_id: 'news', name: 'News', is_group: 1, unknown_sender_policy: 'public' });
+      await w.ncl('wirings-create', { channel_type: 'threaded', platform_id: 'news', agent_group: 'pal', engage_mode: 'mention', threads: 'true' });
+      fs.writeFileSync(w.at('data/fake/fail.json'), '{"news":"no thread"}');
+      await w.message('threaded', 'news', `the thread is gone ${script(out({ text: 'an answer' }), out({ operation: 'edit', messageId: 'pm-1', text: 'an edit' }))}`, { user: 'zed', group: true, mention: true, thread: 't1' });
+      for (const recurrence of ['0 9 * * MON-FRI', '0 9 * JAN,jul *', '0 9 * * 5-7', '0 9 * * 5,7', '0 9,/6 * * *', '/20,5 9 * * *', '0 9 L * *', '0 9 L,15 * *', '0 9 * * 5L', '0 9 * * 1#2', '@daily', '0 0 9 * * *', '0 9 31 2 *', '0 9 * * 8', '0 9 ? * 1/2', '0  9 * *  1,,2', '0 9 * *']) {
+        const made = await w.ncl('tasks-create', { group: pal.id, name: 'odd', prompt: 'x', recurrence });
+        if (made) w.name(`odd ${recurrence}`, made.series_id);
+      }
+      await w.ncl('groups-delete', { id: pal.id });
+    },
+  },
+
+  'a locked network': {
+    env: 'NANOCLAW_EGRESS_LOCKDOWN=true\n',
+    files: { 'data/community-portal.json': '{}' },
+    async play(w) {
+      await start(w);
+      w.note('the portal runs', fs.existsSync(w.at('data/community-portal-runtime.lock')));
+      const networks = path.join(w.docker, 'networks');
+      await say(w, 'hello');
+      await say(w, 'is it still locked?');
+      for (const state of ['{"nanoclaw-egress":{"internal":false}}', '{"nanoclaw-egress":{"internal":true,"stuck":true}}', '{"broken":true}', '{}']) {
+        await w.stop();
+        fs.writeFileSync(networks, state);
+        await w.start();
+        await say(w, `with ${state} ${script({ exit: 0 })}`);
+      }
+    },
+  },
+
+  'an old installation, and a gateway that is gone': {
+    async play(w) {
+      const pal = await start(w);
+      await w.ncl('status');
+      const plain = await w.ncl('messaging-groups-create', { channel_type: 'plain', platform_id: 'p1', unknown_sender_policy: 'public' });
+      const other = await w.ncl('messaging-groups-create', { channel_type: 'plain', platform_id: 'p2', unknown_sender_policy: 'public' });
+      const wire = (chat) => w.ncl('wirings-create', { messaging_group_id: chat.id, agent_group: 'pal', session_mode: 'agent-shared', engage_mode: 'pattern', engage_pattern: '.' });
+      await wire(plain);
+      await w.message('plain', 'p1', 'hello');
+      await w.ncl('messaging-groups-delete', { id: plain.id });
+      await w.ncl('sessions-list');
+      await wire(other);
+      await w.message('plain', 'p2', 'and from here');
+      await w.ncl('sessions-list');
+      await w.stop();
+      const claude = w.at('data/v2-sessions', pal.id, '.claude-shared');
+      fs.writeFileSync(path.join(claude, 'settings.json'), JSON.stringify({ model: 'x', autoMemoryEnabled: true, env: { A: '1' }, hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'bun /app/src/memory-hook.ts' }, { type: 'command', command: 'mine' }] }] } }));
+      fs.symlinkSync('/app/skills/gone', path.join(claude, 'skills/gone'));
+      fs.unlinkSync(path.join(claude, 'skills/welcome'));
+      fs.mkdirSync(path.join(claude, 'skills/welcome'));
+      w.broken = 'gateway-url';
+      await w.start();
+      await say(w, 'is anyone there?');
+      w.broken = undefined;
+      await w.settle(9000);
+      await say(w, 'and now?');
+      await w.stop();
+      fs.writeFileSync(path.join(claude, 'settings.json'), 'not json');
+      await w.start();
+      await w.ncl('groups-restart', { id: pal.id, message: 'again' });
+      await w.settle();
     },
   },
 };

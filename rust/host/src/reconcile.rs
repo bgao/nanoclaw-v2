@@ -67,7 +67,6 @@ impl Upkeep {
 }
 
 impl Host {
-    /// ts: src/reconcile-feeds.ts#enqueueSession
     ///
     /// Something about this session changed: look after it now.
     pub fn reconcile_soon(self: &Rc<Self>, session_id: &str) {
@@ -181,7 +180,6 @@ pub struct Limits {
     pub claim_ms: i64,
 }
 
-/// ts: src/reconcile-session.ts#envOverrideMs
 fn limit(name: &str, raw: &str, default: i64, min: i64) -> i64 {
     if raw.is_empty() {
         return default;
@@ -279,7 +277,6 @@ impl Host {
         open()?.map_or(Ok(()), |mailbox| self.maintain(&mailbox, session))
     }
 
-    /// ts: src/reconcile-session.ts#maintainSessionMailbox
     fn maintain(self: &Rc<Self>, mailbox: &MailboxSession, session: &Session) -> Result<()> {
         if self.containers.is_running(&session.id) {
             self.stop_if_stuck(mailbox, session)?;
@@ -307,7 +304,6 @@ impl Host {
         Ok(())
     }
 
-    /// ts: src/reconcile-session.ts#enforceRunningContainerSla
     fn stop_if_stuck(self: &Rc<Self>, mailbox: &MailboxSession, session: &Session) -> Result<()> {
         // What an earlier container did says nothing about this one.
         let claim = shadow("session-claim-read", self.db.session_claim(&session.id)).flatten();
@@ -349,7 +345,6 @@ impl Host {
     }
 }
 
-/// ts: src/reconcile-session.ts#resetStuckProcessingRows
 ///
 /// Give back the messages that a container took and did not finish, a bit later each time.
 fn release_claims(mailbox: &MailboxSession, session: &Session, reason: &str) -> Result<()> {

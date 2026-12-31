@@ -94,7 +94,6 @@ impl Host {
         let _ = self.is_ready.subscribe().wait_for(|ready| *ready).await;
     }
 
-    /// ts: src/index.ts#main
     ///
     /// Take messages, for as long as the server is kept.
     pub async fn start(self: &Rc<Self>) -> Result<cli::server::Server> {
@@ -117,7 +116,6 @@ impl Host {
         Ok(server)
     }
 
-    /// ts: src/index.ts#shutdown
     ///
     /// Containers stay, for the next host to take over.
     pub async fn stop(&self) {

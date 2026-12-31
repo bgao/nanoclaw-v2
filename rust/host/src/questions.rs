@@ -11,7 +11,6 @@ use nanoclaw_core::mailbox::InboundKind;
 use std::rc::Rc;
 use tokio::task::spawn_local;
 
-/// ts: src/modules/interactive/index.ts#handleInteractiveResponse
 impl Host {
     pub(crate) async fn answer_question(
         self: &Rc<Self>,
