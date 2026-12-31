@@ -3,8 +3,8 @@
 //! Exits 0 when the host said ok, 1 when it reported an error, and 2 when the command never
 //! got an answer.
 use crate::mailbox::{Mailbox, draft};
+use crate::paths;
 use crate::session::reply_route;
-use crate::{base36_id, paths};
 use anyhow::Result;
 use jsrt::json::{parse, stringify_pretty, to_text, truthy};
 use jsrt::{Map, Value, string};
@@ -76,7 +76,7 @@ pub fn run(argv: &[String]) -> Result<u8> {
 }
 
 fn ask(mailbox: &Mailbox, command: &str, args: Map<String, Value>) -> Result<Option<Value>> {
-    let id = base36_id("cli");
+    let id = nanoclaw_core::id::stamped("cli");
     // The host checks it and takes the caller's thread from it. Without one, only that is lost.
     let in_reply_to = reply_route(mailbox).ok().flatten().and_then(|route| route.in_reply_to);
     let content = jsrt::json!({

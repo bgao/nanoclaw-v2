@@ -1,0 +1,24 @@
+[package]
+name = "nanoclaw-host"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Takes messages from chats to agents in containers, and their answers back."
+
+[lib]
+name = "nanoclaw_host"
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+indexmap.workspace = true
+jsrt.workspace = true
+nanoclaw-core.workspace = true
+reqwest.workspace = true
+rusqlite.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+url.workspace = true
