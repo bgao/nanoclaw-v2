@@ -100,9 +100,14 @@ async fn run_file(path: &std::path::Path, task_id: &str, limit: Duration) -> Res
     };
 
     let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
-    // Background children of the script can hold the pipes open, so the limit covers them too.
-    let both = async { tokio::try_join!(collect(out, &mut stdout, "stdout"), collect(err, &mut stderr, "stderr")) };
-    let ended = timeout(limit, both).await;
+    // Background children of the script can hold the pipes open, and the script can close them and
+    // go on, so the limit covers both.
+    let all = async {
+        let both = tokio::try_join!(collect(out, &mut stdout, "stdout"), collect(err, &mut stderr, "stderr"));
+        both.map_err(|stream| format!("error: {stream} maxBuffer length exceeded"))?;
+        child.wait().await.map_err(|error| format!("error: {error}"))
+    };
+    let ended = timeout(limit, all).await;
     let stop = async |child: &mut tokio::process::Child| {
         if let Some(group) = &group {
             // Reaped alongside: the group lasts until its leader has been waited for.
@@ -116,11 +121,11 @@ async fn run_file(path: &std::path::Path, task_id: &str, limit: Duration) -> Res
         }
     };
     let status = match ended {
-        Ok(Ok(_)) => child.wait().await.map_err(|error| format!("error: {error}"))?,
-        Ok(Err(stream)) => {
+        Ok(Ok(status)) => status,
+        Ok(Err(problem)) => {
             stop(&mut child).await;
             show_errors(&stderr);
-            return Err(format!("error: {stream} maxBuffer length exceeded"));
+            return Err(problem);
         }
         Err(_) => {
             stop(&mut child).await;
@@ -193,4 +198,18 @@ pub async fn apply_pre_task_scripts(messages: Vec<InboundRecord>) -> (Vec<Inboun
         skipped.push((message.id, reason));
     }
     (keep, skipped)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // verifies: container/agent-runner/src/scheduling/task-script.ts#runScript
+    #[tokio::test]
+    async fn a_script_without_output_is_stopped_too() {
+        let began = Instant::now();
+        let script = "exec >/dev/null 2>&1; sleep 60";
+        assert_eq!(run_script(script, "t", Duration::from_millis(300)).await, None);
+        assert!(began.elapsed() < Duration::from_secs(10));
+    }
 }

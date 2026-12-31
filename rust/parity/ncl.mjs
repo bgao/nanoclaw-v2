@@ -44,7 +44,8 @@ async function compare(args, options) {
   // Every request has an id of its own, which --json shows.
   const [ts, rust] = (await Promise.all([run('typescript', args, options), run('rust', args, options)])).map((result) => ({
     ...result,
-    stdout: result.stdout.replace(/"id": "[0-9a-f-]{36}"/, '"id": "<request>"'),
+    // The age of a task goes up between the two calls.
+    stdout: result.stdout.replace(/"id": "[0-9a-f-]{36}"/, '"id": "<request>"').replace(/  \ds  /g, '  <age>  ').replace(/"(\w*age\w*)": \d+/g, '"$1": "<age>"'),
   }));
   checked++;
   if (JSON.stringify(ts) === JSON.stringify(rust)) return ts;
@@ -67,7 +68,7 @@ try {
   let log = '';
   await new Promise((resolve, reject) => {
     host.stderr.on('data', (d) => (log += d));
-    host.stdout.on('data', (d) => (log += d).includes('\nready') && resolve());
+    host.stdout.on('data', (d) => (log += d).split('\n').includes('ready') && resolve());
     host.on('exit', (code) => reject(new Error(`the host exited with ${code}:\n${log}`)));
   });
 

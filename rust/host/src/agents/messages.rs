@@ -194,7 +194,7 @@ impl Host {
         for name in names {
             let copy = || {
                 anyhow::ensure!(is_safe_attachment_name(name), "unsafe attachment filename");
-                target.write_new(name, &source.read(name)?)
+                target.copy_new(&source, name)
             };
             match copy() {
                 Ok(()) => copied.push(json!({"name": name, "filename": name, "type": "file",

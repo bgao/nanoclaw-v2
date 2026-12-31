@@ -5,13 +5,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { loadTypescript } from './config.mjs';
 import { runOriginal } from './probe.mjs';
-import { mapLimit, plainEnv, run, sha } from './util.mjs';
+import { UserError, mapLimit, plainEnv, run, sha } from './util.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CLOCK = Date.UTC(2026, 0, 15, 12, 34, 56, 789);
 
 /** Run the project's own tests with exported functions instrumented and return the raw calls. */
-export async function recordInputs(config, inventory, { only, log }) {
+export async function recordInputs(config, inventory, { only, log, allowFailures = false }) {
   loadTypescript(config);
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'rustport-record-'));
   const calls = new Map();
@@ -35,6 +35,11 @@ export async function recordInputs(config, inventory, { only, log }) {
       const files = fs.readdirSync(dir);
       log(`${source.name}: tests exited ${result.code}, ${files.length} recordings`);
       if (!files.length) throw new Error(`Nothing was recorded for ${source.name}:\n${(result.stdout + result.stderr).slice(-3000)}`);
+      // What a broken run did not reach would silently lose its cases.
+      if (result.timedOut || (result.code !== 0 && !allowFailures)) {
+        const why = result.timedOut ? 'took too long' : 'failed. If only some tests fail, and did before, add --allow-failures';
+        throw new UserError(`The tests of ${source.name} ${why}. Nothing was saved.\n${(result.stdout + result.stderr).slice(-3000)}`);
+      }
       for (const file of files) {
         for (const line of fs.readFileSync(path.join(dir, file), 'utf8').split('\n')) if (line) calls.set(line, JSON.parse(line));
       }

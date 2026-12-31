@@ -45,6 +45,8 @@ node tools/rustport/rustport.mjs gate s001          # with format, lint and test
 probe.call("src/text.ts#shorten", |a| Ok(json!(shorten(&a.text(0)?, a.integer(1)?))));
 ```
 
+`record` saves nothing when the tests fail, because the calls they did not reach would be lost. With `--allow-failures` it does. `gate` also asks the original again, and refuses recorded answers that it no longer gives.
+
 `verify` replays the calls, and `fuzz` changes the recorded arguments at random and asks both sides.
 
 **Scenarios** cover functions with files, a SQLite database or state. A scenario is a JSON file in `scenarios/` with `files` and `sqlite` to begin with, `env`, a `clock`, `steps`, and what to `observe` afterwards. `record --scenarios` plays it through the original.

@@ -1,4 +1,4 @@
-use super::{AgentDestination, Db, TargetType, is_unique_violation, normalize_name, row, text_enum};
+use super::{AgentDestination, Db, Number, TargetType, is_unique_violation, normalize_name, row, text_enum};
 use anyhow::Result;
 use jsrt::string;
 use rusqlite::{ToSql, params};
@@ -46,7 +46,7 @@ row!(
         ignored_message_policy: String,
         /// `shared`, `per-thread` or `agent-shared`.
         session_mode: String,
-        priority: i64,
+        priority: Number,
         /// Overrides the channel's own thread policy.
         threads: Option<bool>,
         created_at: String,

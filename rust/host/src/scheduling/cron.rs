@@ -116,7 +116,8 @@ fn without_hashes(text: &str, spec: &Spec, max: u32) -> Result<String> {
     Ok(out + &text[end..])
 }
 
-/// `is_lenient` also takes what older versions of the package took: a value twice, and `/5` for `0/5`.
+/// `is_lenient` also takes what older versions of the package took: a value twice, and `/5`,
+/// which it read as a plain 0. That stays, so that a stored schedule never changes how often it runs.
 fn parse_field(raw: &str, spec: &Spec, max_hashed: u32, is_lenient: bool) -> Result<Field> {
     let mut field = Field { is_any: raw == "*" || raw == "?", ..Field::default() };
     let is_weekday = spec.name == FIELDS[DAY_OF_WEEK].name;
@@ -143,6 +144,10 @@ fn parse_field(raw: &str, spec: &Spec, max_hashed: u32, is_lenient: bool) -> Res
         if spec.allows_last
             && let Some(day) = item.strip_suffix('L')
         {
+            count += 1;
+            if count > MAX_VALUES {
+                bail!("Constraint error, too many values in {} field, expected at most {MAX_VALUES}", spec.name);
+            }
             match number(day).filter(|day| is_weekday && *day <= 7) {
                 Some(day) => drop(field.last_weekdays.insert(day % 7)),
                 None if !is_weekday && day.is_empty() => field.is_last = true,
@@ -155,7 +160,8 @@ fn parse_field(raw: &str, spec: &Spec, max_hashed: u32, is_lenient: bool) -> Res
             Some((range, step)) => (range, Some(step)),
             None => (item, None),
         };
-        let range = if range.is_empty() && is_lenient && spec.min == 0 { "0" } else { range };
+        let is_bare = range.is_empty() && step.and_then(number).is_some_and(|step| step > 0);
+        let (range, step) = if is_bare && is_lenient && spec.min == 0 { ("0", None) } else { (range, step) };
         let (from, to) = match range.split_once('-') {
             _ if range == "*" || range == "?" => (Some(spec.min), Some(spec.max)),
             Some((from, to)) => (number(from), number(to)),
@@ -272,8 +278,8 @@ impl Cron {
         let mut before: Option<NaiveDateTime> = None;
         let mut latest: Option<NaiveDateTime> = None;
         let mut skipped: Vec<u32> = Vec::new();
-        // No zone is further from UTC than this.
-        for at in (as_if_utc - 15 * 60 * MINUTE..as_if_utc + 39 * 60 * MINUTE).step_by(MINUTE as usize) {
+        // A day further than the day itself, both ways: a stored offset may be up to 23:59.
+        for at in (as_if_utc - 24 * 60 * MINUTE..as_if_utc + 48 * 60 * MINUTE).step_by(MINUTE as usize) {
             let Some(now) = timezone::local(at, timezone) else { continue };
             let expected = before.replace(now).and_then(|before| before.checked_add_signed(TimeDelta::minutes(1)));
             if now.date() != day {
@@ -342,6 +348,13 @@ mod tests {
 
     // verifies: src/modules/scheduling/cron.ts#parseCronExpression
     #[test]
+    fn far_offsets_have_whole_days() {
+        assert_eq!(runs("0 0 * * *", "2025-01-15T00:00:00Z", "+16:00", 1), ["2025-01-15T08:00:00.000Z"]);
+        assert_eq!(runs("0 23 * * *", "2025-01-15T00:00:00Z", "-16:00", 1), ["2025-01-15T15:00:00.000Z"]);
+    }
+
+    // verifies: src/modules/scheduling/cron.ts#parseCronExpression
+    #[test]
     fn days() {
         let first = |expression: &str| runs(expression, "2025-01-15T12:00:00Z", "UTC", 1).remove(0);
         assert_eq!(first("0 9 L * *"), "2025-01-31T09:00:00.000Z");
@@ -356,6 +369,12 @@ mod tests {
     #[test]
     fn old_forms_are_read_when_they_are_stored() {
         assert!(Cron::parse("/5 * * * *").is_err() && Cron::parse_stored("/5 * * * *").is_ok());
+        // Once an hour, as it always was, and not every 5 minutes.
+        assert_eq!(
+            runs("/5 * * * *", "2025-01-15T12:10:00Z", "UTC", 2),
+            ["2025-01-15T13:00:00.000Z", "2025-01-15T14:00:00.000Z"]
+        );
+        assert!(Cron::parse_stored(&format!("0 0 {} * *", vec!["L"; 301].join(","))).is_err());
         assert!(Cron::parse("1,1 * * * *").is_err() && Cron::parse_stored("1,1 * * * *").is_ok());
         for bad in
             ["60 * * * *", "* * * * * * *", "x", "0 0 30 2 *", "0 0 * * L", "5-1 * * * *", "*/0 * * * *", "1, * * * *"]

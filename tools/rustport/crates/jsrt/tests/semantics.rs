@@ -24,6 +24,9 @@ fn numbers_follow_javascript() {
     assert_eq!(number::parse_int("12px"), 12.0);
     assert_eq!(number::parse_float("1.5e3x"), 1500.0);
     assert_eq!(number::parse(".5"), 0.5);
+    assert_eq!(number::to_string(number::parse("0x3a3b3553f9540d385")), "67136097801717470000");
+    assert_eq!(number::parse(&format!("0x1{}", "0".repeat(300))), f64::INFINITY);
+    assert_eq!(number::parse(&format!("0b1{}", "0".repeat(200))), 2f64.powi(200));
 }
 
 #[test]
@@ -34,6 +37,14 @@ fn json_follows_javascript() {
         json::stringify_pretty(&jsrt::json!({"a": [1], "b": {}, "c": []}), 2),
         "{\n  \"a\": [\n    1\n  ],\n  \"b\": {},\n  \"c\": []\n}"
     );
+    assert_eq!(
+        json::stringify(&jsrt::json!({"b": 1, "2": {"9": 1, "1": 2}, "1": 0})),
+        r#"{"1":0,"2":{"1":2,"9":1},"b":1}"#
+    );
+    assert_eq!(json::stringify_pretty(&jsrt::json!([1]), 11), "[\n          1\n]");
+    let large = json::parse(r#"{"p":"ok -1e999 \"1e999","x":[-1e400, 2],"y":1e400}"#).unwrap();
+    assert_eq!(large, jsrt::json!({"p": "ok -1e999 \"1e999", "x": [null, 2], "y": null}));
+    assert!(json::parse("[1e400").is_err());
     assert_eq!(json::parse("\"\\ud83d\\ude00\"").unwrap(), "😀");
     assert_eq!(json::parse("\"\\\\ud83d\"").unwrap(), "\\ud83d");
 }
@@ -52,6 +63,14 @@ fn dates_follow_v8() {
     assert_eq!(iso("2026-01-05T10:00:00.1239Z").unwrap(), "2026-01-05T10:00:00.123Z");
     assert_eq!(iso("2026-13-01"), None);
     assert_eq!(iso("tomorrow"), None);
+    assert_eq!(date::to_iso(8_640_000_000_000_000).unwrap(), "+275760-09-13T00:00:00.000Z");
+    assert_eq!(date::to_iso(-8_640_000_000_000_000).unwrap(), "-271821-04-20T00:00:00.000Z");
+    assert_eq!(date::to_iso(8_640_000_000_000_001), None);
+    assert_eq!(date::to_iso(-1).unwrap(), "1969-12-31T23:59:59.999Z");
+    // SAFETY: as above.
+    unsafe { std::env::set_var("TZ", "Pacific/Apia") };
+    // Samoa had no 30 December 2011.
+    assert_eq!(iso("2011-12-30T12:00:00").unwrap(), "2011-12-30T22:00:00.000Z");
     assert_eq!(date::to_iso(-62_198_755_200_000).unwrap(), "-000001-01-01T00:00:00.000Z");
 }
 
@@ -67,7 +86,9 @@ fn regexes_follow_javascript() {
     assert!(hit("^[^]$", "", "\n"));
     assert!(hit(r"^\{x}$", "", "{x}"));
     assert!(hit("^a{x}$", "", "a{x}"));
-    assert!(hit("^a{2}$", "", "aa"));
+    assert!(hit("^a{2}$", "", "aa") && hit("^a{2,}$", "", "aaa") && hit("^a{1,2}$", "", "aa"));
+    assert!(hit("^a{1,2,3}$", "", "a{1,2,3}"));
+    assert!(!hit(r"^\uD800\u0061$", "", "\u{10061}") && hit(r"^\uD83D\uDE00$", "", "😀"));
     assert!(hit(r"[\w-]+\/[&&]", "", "a-b/&"));
     assert!(hit(r"^\u00e9\x41$", "", "éA"));
     assert!(hit(r"(a)\1(?!b)", "i", "aAc"));

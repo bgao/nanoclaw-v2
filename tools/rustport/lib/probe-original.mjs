@@ -12,24 +12,30 @@ import { Opaque, decode, encode } from './codec.mjs';
 const root = process.env.RUSTPORT_ROOT;
 const RealDate = Date;
 let now = null;
-globalThis.Date = class Date extends RealDate {
-  constructor(...args) {
-    if (args.length === 0 && now !== null) super(now);
-    else super(...args);
-  }
-  static now() {
-    return now ?? RealDate.now();
-  }
-};
+const clock = () => now ?? RealDate.now();
+globalThis.Date = new Proxy(RealDate, {
+  construct: (target, args, self) => Reflect.construct(target, args.length ? args : [clock()], self),
+  apply: () => new RealDate(clock()).toString(),
+  get: (target, key) => (key === 'now' ? clock : Reflect.get(target, key)),
+});
+RealDate.prototype.constructor = globalThis.Date;
 
 // The original may log to stdout, so answers go to their own file.
 const answers = fs.openSync(process.env.RUSTPORT_ANSWERS, 'a');
 
+/** Symbols have the name of the declaration, which may be exported under another. */
+function exportedAs(file, name) {
+  const text = fs.readFileSync(path.join(root, file), 'utf8');
+  if (new RegExp(`\\bexport\\s+default\\s+(?:(?:async\\s+)?function\\*?\\s*|class\\s+)?${name}\\b`).test(text)) return 'default';
+  return text.match(new RegExp(`\\bexport\\s*\\{[^}]*\\b${name}\\s+as\\s+(\\w+)`))?.[1];
+}
+
 async function lookup(symbol) {
   const [file, name] = symbol.split('#');
   const module = await import(pathToFileURL(path.join(root, file)).href);
-  if (!(name in module)) throw new Error(`${symbol} is not exported`);
-  return module[name];
+  const exported = name in module ? name : exportedAs(file, name);
+  if (!(exported in module)) throw new Error(`${symbol} is not exported`);
+  return module[exported];
 }
 
 for (const line of fs.readFileSync(process.env.RUSTPORT_REQUESTS, 'utf8').split('\n')) {
@@ -39,7 +45,7 @@ for (const line of fs.readFileSync(process.env.RUSTPORT_REQUESTS, 'utf8').split(
   const refs = {};
   const results = [];
   for (const step of request.steps) {
-    if (step.advance) {
+    if ('advance' in step) {
       now += step.advance;
       continue;
     }

@@ -21,7 +21,7 @@ use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 use std::sync::LazyLock;
 use std::time::Duration;
-use tokio::sync::Mutex;
+use tokio::sync::OnceCell;
 use tokio::time::sleep;
 use url::Url;
 
@@ -89,8 +89,8 @@ pub struct OneCli {
     monitoring: Cell<bool>,
 }
 
-/// Held while an agent is set up.
-type Setup = Weak<Mutex<()>>;
+/// Whoever asks while an agent is set up gets the same answer.
+type Setup = Weak<OnceCell<Result<(), String>>>;
 
 impl OneCli {
     pub fn new(config: &Config) -> Result<Self> {
@@ -200,13 +200,16 @@ impl OneCli {
     async fn ensure_agent(&self, id: &str, name: &str, provider: Option<&str>) -> Result<()> {
         let key = (id.to_string(), provider.unwrap_or_default().to_string());
         let running = self.setups.borrow().get(&key).and_then(Weak::upgrade);
-        if let Some(running) = running {
-            // Someone else is at it. Once they are done there is nothing left for us to do.
-            drop(running.lock().await);
-        }
-        let turn = Rc::new(Mutex::new(()));
-        self.setups.borrow_mut().insert(key, Rc::downgrade(&turn));
-        let _turn = turn.lock().await;
+        let setup = running.unwrap_or_else(|| {
+            let setup = Rc::default();
+            self.setups.borrow_mut().insert(key, Rc::downgrade(&setup));
+            setup
+        });
+        let set_up = async || self.set_up_agent(id, name, provider).await.map_err(|error| error.to_string());
+        setup.get_or_init(set_up).await.clone().map_err(anyhow::Error::msg)
+    }
+
+    async fn set_up_agent(&self, id: &str, name: &str, provider: Option<&str>) -> Result<()> {
         let url = format!("{}/v1/agents", self.url);
         let body = json!({"name": name, "identifier": id});
         let response = self.call(Method::POST, &url, Some(body), CALL_TIMEOUT).await?;

@@ -1,5 +1,6 @@
 //! A chat that no agent serves mentioned the bot: ask an admin which agent should.
 use crate::channels::{Ability, Conversation, InboundEvent, Outgoing, Route};
+use crate::db::Number;
 use crate::db::agent_groups::AgentGroup;
 use crate::db::destinations::normalize_name;
 use crate::db::members::AgentGroupMember;
@@ -65,7 +66,17 @@ impl NamePrompt {
 pub struct Registrations {
     cards: RefCell<HashMap<String, Cards>>,
     /// By approver.
-    names: RefCell<HashMap<String, NamePrompt>>,
+    names: RefCell<HashMap<String, Rc<NamePrompt>>>,
+}
+
+impl Registrations {
+    /// Forget this question, but not one that was asked after it.
+    fn forget_name_prompt(&self, user: &str, prompt: &Rc<NamePrompt>) {
+        let mut names = self.names.borrow_mut();
+        if names.get(user).is_some_and(|current| Rc::ptr_eq(current, prompt)) {
+            names.remove(user);
+        }
+    }
 }
 
 fn list_of_names(names: &[String]) -> String {
@@ -428,18 +439,18 @@ impl Host {
 
     async fn ask_for_name(self: &Rc<Self>, row: &PendingChannelApproval, response: &Response) -> Result<Outcome> {
         let Some(target) = self.approver_chat(row, response).await? else { return Ok(Outcome::Ignored) };
-        let prompt = NamePrompt {
+        let prompt = Rc::new(NamePrompt {
             messaging_group_id: row.messaging_group_id.clone(),
             channel_type: target.channel_type.clone(),
             platform_id: target.platform_id.clone(),
             instance: target.instance.clone(),
-        };
-        self.registrations.names.borrow_mut().insert(row.approver_user_id.clone(), prompt);
+        });
+        self.registrations.names.borrow_mut().insert(row.approver_user_id.clone(), prompt.clone());
         let text = "Reply with the name for your new agent:";
         if let Err(error) = self.send_to(&target, None, json!({"text": text})).await {
             let fields = json!({"messagingGroupId": row.messaging_group_id, "err": log::err(&error)});
             log::error("Channel registration: name prompt delivery failed", fields);
-            self.registrations.names.borrow_mut().remove(&row.approver_user_id);
+            self.registrations.forget_name_prompt(&row.approver_user_id, &prompt);
             return Ok(Outcome::Ignored);
         }
         Ok(Outcome::Accepted)
@@ -473,13 +484,13 @@ impl Host {
         let agent = match self.create_agent_called(name)? {
             Ok(agent) => agent,
             Err(why) => {
-                self.registrations.names.borrow_mut().insert(user.clone(), prompt);
+                self.registrations.names.borrow_mut().insert(user.clone(), prompt.clone());
                 let text =
                     format!("⚠️ Cannot create agent \"{name}\": {why}. Nothing was created. Reply with another name:");
                 if let Err(error) = reply(text).await {
                     let fields = json!({"messagingGroupId": row.messaging_group_id, "err": log::err(&error)});
                     log::error("Channel registration: name re-prompt delivery failed", fields);
-                    self.registrations.names.borrow_mut().remove(&user);
+                    self.registrations.forget_name_prompt(&user, &prompt);
                 }
                 return Ok(true);
             }
@@ -569,7 +580,7 @@ impl Host {
                 sender_scope: "known".into(),
                 ignored_message_policy: "accumulate".into(),
                 session_mode: "shared".into(),
-                priority: 0,
+                priority: Number::default(),
                 threads: None,
                 created_at: date::now_iso(),
             })?;

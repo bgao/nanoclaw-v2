@@ -397,6 +397,8 @@ impl Session {
     }
 
     async fn finish(&mut self) -> Result<Option<Value>> {
+        // From here on nothing is sent, so nothing may be taken either.
+        self.input.end();
         let State::Running(process) = std::mem::replace(&mut self.state, State::Done) else { return Ok(None) };
         process.finish().await.map_err(|error| match self.last_error.take() {
             Some(text) => anyhow!("Claude Code returned an error result: {text}"),

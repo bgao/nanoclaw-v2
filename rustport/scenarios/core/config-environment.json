@@ -1,5 +1,5 @@
 { "files": { ".env": "# note\nTZ=\"Asia/Tokyo\"\nDEFAULT_AGENT_PROVIDER=Codex\nNANOCLAW_FAST_MODE=TRUE\nWEBHOOK_PORT=8080 \nWEBHOOK_HOST=::1\nCONTAINER_PIDS_LIMIT=9\nNANOCLAW_DEFAULT_MODEL='m x'\nNANOCLAW_EGRESS_LOCKDOWN=true\nCONTAINER_CPU_LIMIT=\n A = b=c \nnope\n"
- }, "env": { "TZ": "us/pacific", "DEFAULT_AGENT_PROVIDER": "Cursor", "NANOCLAW_FAST_MODE": "yes", "CONTAINER_PIDS_LIMIT": "", "WEBHOOK_PORT": "70000", "WEBHOOK_HOST": "localhost", "NANOCLAW_TEMPLATES_DIR": "../t/./x", "CONTAINER_IMAGE": "i:1", "CONTAINER_IMAGE_BASE": "b", "NANOCLAW_CLAIM_STUCK_MS": "5"
+ }, "env": { "TZ": "us/pacific", "DEFAULT_AGENT_PROVIDER": "Cursor", "NANOCLAW_FAST_MODE": "yes", "CONTAINER_PIDS_LIMIT": "", "WEBHOOK_PORT": "70000", "WEBHOOK_HOST": "localhost", "NANOCLAW_TEMPLATES_DIR": "t/../u/./x", "CONTAINER_IMAGE": "i:1", "CONTAINER_IMAGE_BASE": "b", "NANOCLAW_CLAIM_STUCK_MS": "5"
  }, "steps": [
   { "get": "src/config.ts#DEFAULT_AGENT_PROVIDER", "throws": true
   },

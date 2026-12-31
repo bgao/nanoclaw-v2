@@ -340,8 +340,21 @@ impl Host {
                 "claim-stuck"
             }
         };
-        self.stop_container(&session.id, reason, None);
-        release_claims(mailbox, session, reason)
+        // Not before it is gone: until then it can still finish a message, and the claims are its own.
+        let (host, session_id, session) = (self.clone(), session.id.clone(), session.clone());
+        let release = move || {
+            let mailbox = host.existing_mailbox(&session.agent_group_id, &session.id);
+            let released = mailbox.and_then(|mailbox| match mailbox {
+                Some(mailbox) => release_claims(&mailbox, &session, reason),
+                None => Ok(()),
+            });
+            if let Err(error) = released {
+                let fields = json!({"sessionId": session.id, "err": log::err(&error)});
+                log::error("Failed to give back the messages of a stopped container", fields);
+            }
+        };
+        self.stop_container(&session_id, reason, Some(Box::new(release)));
+        Ok(())
     }
 }
 

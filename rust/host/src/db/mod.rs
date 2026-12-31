@@ -61,6 +61,30 @@ macro_rules! row {
         }
     };
 }
+/// A number that people set. SQLite keeps a fraction even in an INTEGER column, so one can be there.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Number(pub f64);
+
+impl rusqlite::types::FromSql for Number {
+    fn column_result(value: ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        match value {
+            ValueRef::Integer(n) => Ok(Self(n as f64)),
+            ValueRef::Real(n) => Ok(Self(n)),
+            _ => Err(rusqlite::types::FromSqlError::InvalidType),
+        }
+    }
+}
+impl ToSql for Number {
+    fn to_sql(&self, target: rusqlite::types::Assign<'_>) -> rusqlite::Result<()> {
+        self.0.to_sql(target)
+    }
+}
+impl serde::Serialize for Number {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        jsrt::json::number(self.0).serialize(serializer)
+    }
+}
+
 /// An enum the database keeps as text.
 macro_rules! text_enum {
     ($(#[$meta:meta])* $name:ident { $($(#[$variant_meta:meta])* $variant:ident = $text:literal),+ $(,)? }) => {

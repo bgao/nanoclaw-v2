@@ -1,4 +1,4 @@
-use super::{Db, row, text_enum};
+use super::{Db, Number, row, text_enum};
 use anyhow::Result;
 use jsrt::{Value, date, json};
 use rusqlite::{ToSql, params};
@@ -12,7 +12,7 @@ row!(
         effort: Option<String>,
         image_tag: Option<String>,
         assistant_name: Option<String>,
-        max_messages_per_prompt: Option<i64>,
+        max_messages_per_prompt: Option<Number>,
         /// `"all"`, or a list of names.
         skills: String,
         mcp_servers: String,
@@ -112,5 +112,24 @@ impl Db {
     pub fn delete_container_config(&self, agent_group_id: &str) -> Result<()> {
         self.run("DELETE FROM container_configs WHERE agent_group_id = ?", [agent_group_id])?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::db::Number;
+
+    // verifies: src/db/container-configs.ts#updateContainerConfigScalars
+    #[test]
+    fn a_fraction_does_not_make_the_row_unreadable() {
+        let host = crate::host::testing::host();
+        host.create_test_group("g");
+        host.db.ensure_container_config("g", "claude").unwrap();
+        for (given, shown) in [(1.5, "1.5"), (20.0, "20")] {
+            host.db.set_container_config("g", &[(super::ScalarColumn::MaxMessagesPerPrompt, &given)]).unwrap();
+            let count = host.db.container_config("g").unwrap().unwrap().max_messages_per_prompt;
+            assert_eq!(count, Some(Number(given)));
+            assert_eq!(serde_json::to_string(&count).unwrap(), shown);
+        }
     }
 }

@@ -23,6 +23,7 @@ fn dates_parse_as_in_v8() {
         ("tomorrow", None),
         ("2026-13-01", None),
         ("(note) 10:00:00.5 5 mar 2020 PST", Some(1583431200500)),
+        ("2026-01-05T00:00:00Z\0garbage", Some(1767571200000)),
         ("", None),
     ];
     // SAFETY: this is the only test in the process.

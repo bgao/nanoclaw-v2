@@ -3,10 +3,12 @@ use crate::cli::{Answer, Args};
 use crate::host::Host;
 use crate::templates::library::{self, Entry};
 use crate::templates::{is_ref, local_dir};
+use anyhow::Result;
 use jsrt::{Value, date, json};
 use nanoclaw_core::cli::CallerContext;
 use std::cell::RefCell;
 use std::rc::Rc;
+use tokio::sync::OnceCell;
 
 pub static RESOURCE: Resource = Resource {
     name: "template",
@@ -28,9 +30,22 @@ pub static RESOURCE: Resource = Resource {
 };
 
 const REMEMBER_MS: i64 = 5 * 60_000;
+type Library = Rc<OnceCell<Result<Vec<Entry>, String>>>;
 thread_local! {
-    /// The public library, and when it was fetched.
-    static LIBRARY: RefCell<Option<(i64, Vec<Entry>)>> = const { RefCell::new(None) };
+    /// The public library, or why it could not be fetched, and when that was asked. The host's
+    /// deliveries wait for this command, so a network that does not work is tried only now and then.
+    static LIBRARY: RefCell<Option<(i64, Library)>> = const { RefCell::new(None) };
+}
+
+async fn library_index() -> Result<Vec<Entry>> {
+    let library = LIBRARY.with_borrow_mut(|remembered| {
+        if remembered.as_ref().is_none_or(|(at, _)| date::now() - at > REMEMBER_MS) {
+            *remembered = None;
+        }
+        remembered.get_or_insert_with(|| (date::now(), Library::default())).1.clone()
+    });
+    let fetched = library.get_or_init(async || library::fetch_index().await.map_err(|error| error.to_string())).await;
+    fetched.clone().map_err(anyhow::Error::msg)
 }
 
 fn list<'a>(host: &'a Rc<Host>, args: &'a Args, _: &'a CallerContext) -> Answer<'a> {
@@ -45,18 +60,8 @@ fn list<'a>(host: &'a Rc<Host>, args: &'a Args, _: &'a CallerContext) -> Answer<
                 })
                 .collect());
         }
-        let fresh = |(at, _): &(i64, Vec<Entry>)| date::now() - at <= REMEMBER_MS;
-        let remembered = LIBRARY.with_borrow(|library| library.clone().filter(fresh));
-        let library = match remembered {
-            Some((_, library)) => library,
-            None => {
-                let library = library::fetch_index().await?;
-                LIBRARY.set(Some((date::now(), library.clone())));
-                library
-            }
-        };
         let mut rows = Vec::new();
-        for Entry { name, reference, description } in library {
+        for Entry { name, reference, description } in library_index().await? {
             let is_here = local_dir(&folder, &reference)?.is_some();
             rows.push(json!({"ref": reference, "name": name, "description": description, "local": is_here}));
         }

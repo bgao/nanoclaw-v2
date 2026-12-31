@@ -50,7 +50,10 @@ impl Args {
         if whole { Ok(number as i64) } else { Err(anyhow!("argument {at} is not a whole number")) }
     }
     pub fn flag(&self, at: usize) -> bool {
-        self.get(at).is_some_and(crate::json::truthy)
+        self.get(at).is_some_and(|value| match tag(value) {
+            Some("number") => self.number(at).is_ok_and(|n| n != 0.0 && !n.is_nan()),
+            _ => crate::json::truthy(value),
+        })
     }
     /// A `Date` argument in milliseconds, `None` when it is invalid.
     pub fn date(&self, at: usize) -> Option<i64> {
@@ -109,7 +112,38 @@ pub fn set(items: impl IntoIterator<Item = impl Into<Value>>) -> Value {
 
 /// Any serializable value. Fields that are `None` must be skipped by the type if the original leaves them undefined.
 pub fn to_value(value: impl serde::Serialize) -> Result<Value> {
-    Ok(settle(serde_json::to_value(value)?))
+    Ok(escape(settle(serde_json::to_value(value)?)))
+}
+
+/// An object with a `$` of its own must not look like one of our tags.
+fn escape(value: Value) -> Value {
+    match value {
+        Value::Array(items) => items.into_iter().map(escape).collect(),
+        Value::Object(map) => {
+            let entries = map.into_iter().map(|(key, value)| (key, escape(value)));
+            let map: Map<String, Value> = entries.collect();
+            if !map.contains_key("$") {
+                return Value::Object(map);
+            }
+            let entries: Vec<Value> = map.into_iter().map(|(key, value)| json!([key, value])).collect();
+            json!({"$": "object", "v": entries})
+        }
+        other => other,
+    }
+}
+
+/// Undo what the other side did to an object with a `$` of its own.
+fn unescape(value: Value) -> Value {
+    if tag(&value) == Some("object") {
+        let entries = value["v"].as_array().into_iter().flatten();
+        let entry = |entry: &Value| Some((entry[0].as_str()?.to_string(), unescape(entry[1].clone())));
+        return Value::Object(entries.filter_map(entry).collect());
+    }
+    match value {
+        Value::Array(items) => items.into_iter().map(unescape).collect(),
+        Value::Object(map) => Value::Object(map.into_iter().map(|(key, value)| (key, unescape(value))).collect()),
+        other => other,
+    }
 }
 
 #[derive(Default)]
@@ -191,7 +225,7 @@ impl Probe {
 
     async fn step(&self, step: &Value, refs: &Refs) -> Result<Value> {
         let name = ["call", "new", "get"].iter().find_map(|k| step[k].as_str()).unwrap_or_default();
-        let mut values = step["args"].as_array().cloned().unwrap_or_default();
+        let mut values: Vec<Value> = step["args"].as_array().into_iter().flatten().cloned().map(unescape).collect();
         // A method call is registered as "Class.method" by `method` and takes its object first.
         if let Some(on) = step["on"].as_str() {
             values.insert(0, json!({"$": "ref", "v": on}));

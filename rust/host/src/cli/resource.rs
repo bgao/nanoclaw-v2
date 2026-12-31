@@ -274,18 +274,8 @@ fn to_number(value: &Value) -> Option<f64> {
         Value::Number(number) => number.as_f64(),
         Value::Bool(flag) => Some(f64::from(u8::from(*flag))),
         Value::Null => Some(0.0),
-        Value::String(text) => match jsrt::string::trim(text) {
-            "" => Some(0.0),
-            text if text.bytes().any(|byte| byte.is_ascii_alphabetic() && !matches!(byte, b'e' | b'E')) => {
-                let digits = |prefix: &str, radix| {
-                    let rest = text.to_lowercase();
-                    rest.strip_prefix(prefix).and_then(|rest| i64::from_str_radix(rest, radix).ok())
-                };
-                Some(digits("0x", 16).or_else(|| digits("0o", 8)).or_else(|| digits("0b", 2))? as f64)
-            }
-            text => text.parse().ok(),
-        },
-        _ => None,
+        // A list is the number that its text is: `[20]` is 20.
+        _ => Some(jsrt::number::parse(&jsrt::json::to_text(value))).filter(|number| !number.is_nan()),
     }
 }
 pub fn as_number(value: &Value) -> Value {
@@ -534,6 +524,10 @@ mod tests {
         };
         assert_eq!(check(json!({"all": "1", "env": "{}"})).unwrap(), json!({"all": true, "env": {}, "limit": 50}));
         assert_eq!(check(json!({"limit": "7"})).unwrap()["limit"], 7);
+        assert_eq!(
+            [as_number(&json!([20])), as_number(&json!("0x10")), as_number(&json!({}))],
+            [json!(20), json!(16), json!(null)]
+        );
         assert_eq!(check(json!({"limit": true})).unwrap_err(), "--limit requires a value");
         assert_eq!(check(json!({"what_else": 1})).unwrap_err(), "unknown flag --what-else");
         assert_eq!(check(json!({"status": "done"})).unwrap_err(), "--status must be one of: pending, paused");

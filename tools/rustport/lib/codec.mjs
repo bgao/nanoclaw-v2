@@ -34,6 +34,8 @@ export function encode(value, seen = new Set()) {
     if (value instanceof Uint8Array) return { $: 'bytes', v: Buffer.from(value).toString('hex') };
     if (value instanceof Map) return { $: 'Map', v: [...value].map(([k, v]) => [encode(k, seen), encode(v, seen)]) };
     if (value instanceof Set) return { $: 'Set', v: [...value].map((item) => encode(item, seen)) };
+    // The other side has only the message, so an error with more than that is not the same there.
+    if (value instanceof Error && Object.keys(value).length) throw new Opaque('Error with fields');
     if (value instanceof Error) return { $: 'Error', v: wellFormed(value.message) };
     // `Date` can be frozen, and so replaced, in the process that encodes.
     if (Object.prototype.toString.call(value) === '[object Date]') {
@@ -42,7 +44,8 @@ export function encode(value, seen = new Set()) {
     }
     const proto = Object.getPrototypeOf(value);
     if (proto !== null && Object.getPrototypeOf(proto) !== null) throw new Opaque(proto.constructor?.name ?? 'object');
-    const out = {};
+    // Without a prototype, `__proto__` is a key like any other.
+    const out = Object.create(null);
     for (const key of Object.keys(value)) {
       if (value[key] !== undefined) out[wellFormed(key)] = encode(value[key], seen);
     }
@@ -50,6 +53,27 @@ export function encode(value, seen = new Set()) {
   } finally {
     seen.delete(value);
   }
+}
+
+/**
+ * The arguments of a call that is about to happen. Reading them must change nothing, and the copy
+ * must be what the function saw: no getters, and no object that is there twice.
+ */
+export function encodeArguments(args) {
+  const met = new Set();
+  const check = (value) => {
+    if (value === null || typeof value !== 'object') return;
+    if (met.has(value)) throw new Opaque('shared');
+    met.add(value);
+    if (value instanceof Map || value instanceof Set) return [...value].flat().forEach(check);
+    if (value instanceof Uint8Array) return;
+    for (const property of Object.values(Object.getOwnPropertyDescriptors(value))) {
+      if (property.enumerable && property.get) throw new Opaque('getter');
+      if (property.enumerable) check(property.value);
+    }
+  };
+  check(args);
+  return args.map((arg) => encode(arg));
 }
 
 export function decode(value, refs = {}) {

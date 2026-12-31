@@ -1,4 +1,5 @@
 //! How a group's containers run: the database's row, made into the file that the runner reads.
+use crate::db::Number;
 use crate::db::agent_groups::AgentGroup;
 use crate::db::container_configs::ContainerConfigRow;
 use crate::host::Host;
@@ -128,7 +129,7 @@ struct LegacyConfig {
     skills: Option<Value>,
     provider: Option<String>,
     assistant_name: Option<String>,
-    max_messages_per_prompt: Option<i64>,
+    max_messages_per_prompt: Option<f64>,
 }
 #[derive(serde::Deserialize, Default)]
 #[serde(default)]
@@ -188,7 +189,7 @@ impl Host {
                 effort: None,
                 image_tag: legacy.image_tag,
                 assistant_name: legacy.assistant_name,
-                max_messages_per_prompt: legacy.max_messages_per_prompt,
+                max_messages_per_prompt: legacy.max_messages_per_prompt.map(Number),
                 skills: text(legacy.skills, json!("all")),
                 mcp_servers: text(legacy.mcp_servers, json!({})),
                 packages_apt: text(legacy.packages.apt, json!([])),

@@ -1,5 +1,5 @@
 use crate::Shared;
-use jsrt::probe::{Probe, date, or_undefined, to_value};
+use jsrt::probe::{Args, Probe, date, or_undefined, to_value};
 use jsrt::{Value, json};
 use nanoclaw_core::{
     approval_card, ask_question, attachments, card_parts, card_text, config, env, group_folder, install_slug,
@@ -86,12 +86,15 @@ pub fn register(p: &mut Probe) {
     p.call("src/timezone.ts#hasExplicitOffset", |a| Ok(json!(timezone::has_explicit_offset(&a.text(0)?))));
     p.call("src/timezone.ts#isSameTimezone", |a| Ok(json!(timezone::is_same_timezone(&a.text(0)?, &a.text(1)?))));
 
+    fn root(a: &Args) -> std::io::Result<std::path::PathBuf> {
+        a.opt_text(1).map_or_else(std::env::current_dir, |root| Ok(root.into()))
+    }
     p.call("src/env.ts#readEnvFile", |a| {
         let keys: Vec<String> = a.parse(0)?;
         let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
-        to_value(env::read_env_file(&keys, &std::env::current_dir()?))
+        to_value(env::read_env_file(&keys, &root(a)?))
     });
-    p.call("src/env.ts#envValue", |a| Ok(or_undefined(env::env_value(&a.text(0)?, &std::env::current_dir()?))));
+    p.call("src/env.ts#envValue", |a| Ok(or_undefined(env::env_value(&a.text(0)?, &root(a)?))));
     p.call("src/config.ts#getWebhookPort", |_| Ok(json!(config::Config::load()?.webhook_port()?)));
     p.call("src/config.ts#getWebhookHost", |_| Ok(json!(config::Config::load()?.webhook_host()?)));
 
