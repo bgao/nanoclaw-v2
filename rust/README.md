@@ -48,6 +48,7 @@ Every function that is left out is in [`../rustport/waivers.json`](../rustport/w
 
 ```bash
 cargo test --manifest-path rust/Cargo.toml
+cargo build --workspace --manifest-path rust/Cargo.toml   # what the next lines run
 node tools/rustport/rustport.mjs verify       # recorded calls
 node --no-warnings rust/parity/host.mjs       # both hosts, side by side, about a minute
 node --no-warnings rust/parity/host.mjs task  # only the scripted days with "task" in the name

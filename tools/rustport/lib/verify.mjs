@@ -92,6 +92,10 @@ async function play(config, scenario, side) {
   }
 }
 
+/** Without comments and line breaks, except in what is quoted. */
+const tidySql = (sql) =>
+  sql?.replace(/('[^']*'|"[^"]*"|`[^`]*`|\[[^\]]*\])|(?:--.*|\/\*[^]*?\*\/|\s)+/g, (_, quoted) => quoted ?? ' ').trim();
+
 export async function dumpSqlite(file) {
   if (!fs.existsSync(file)) return null;
   const { DatabaseSync } = await import('node:sqlite');
@@ -100,7 +104,7 @@ export async function dumpSqlite(file) {
     const objects = db.prepare("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name").all();
     const out = { schema: {}, tables: {}, userVersion: db.prepare('PRAGMA user_version').get().user_version };
     for (const { type, name, sql } of objects) {
-      out.schema[`${type} ${name}`] = sql?.replace(/--.*$/gm, '').replace(/\s+/g, ' ').trim() ?? null;
+      out.schema[`${type} ${name}`] = tidySql(sql) ?? null;
       if (type === 'table') {
         const rows = db.prepare(`SELECT * FROM "${name.replaceAll('"', '""')}"`).all();
         out.tables[name] = rows.map((row) =>
@@ -174,9 +178,11 @@ const OUTDATED = 'the golden result is out of date. Run "rustport record --scena
 /** Whether the original still gives the answers that are stored. */
 export async function verifyRecordings(config, ids, ported, scenarios) {
   const cases = ids.flatMap((id) => loadCases(config, id)).filter((c) => ported.has(c.fn));
-  const answers = await runOriginal(config, cases.map((c, id) => ({ id, clock: CLOCK, steps: [{ call: c.fn, args: c.args }] })));
+  const answers = await runOriginal(config, cases.map((c, id) => ({ id, clock: CLOCK, watch: true, steps: [{ call: c.fn, args: c.args }] })));
+  const changing = new Set(cases.filter((c, id) => answers.get(id).results[0].changes).map((c) => c.fn));
   const changed = new Set(cases.filter((c, id) => compareResult(answers.get(id).results[0], c.out)).map((c) => c.fn));
   const problems = [...changed].map((fn) => `The recorded cases of ${fn} are out of date. Run "rustport record"`);
+  for (const fn of changing) problems.push(`${fn} changes its arguments, which recorded cases do not show. Run "rustport record", and prove it with a scenario or a test`);
   await mapLimit(scenarios, 4, async (scenario) => {
     const golden = readJson(goldenFile(config, scenario.name));
     if (golden && difference(golden, await play(config, scenario, 'original'))) problems.push(`Scenario ${scenario.name}: ${OUTDATED}`);
@@ -197,8 +203,10 @@ export async function verifyScenarios(config, scenarios) {
     }
     const steps = compared(scenario);
     if (golden.results.length !== steps.length) return void failures.push({ scenario: scenario.name, difference: OUTDATED });
+    const [given, wanted] = [port.results.length, steps.length];
+    if (given !== wanted) return void failures.push({ scenario: scenario.name, difference: `Rust gave ${given} results for ${wanted} steps` });
     for (const [i, expected] of golden.results.entries()) {
-      const found = compareResult(expected, port.results[i] ?? {});
+      const found = compareResult(expected, port.results[i]);
       if (found) return void failures.push({ scenario: scenario.name, step: i, call: steps[i].call ?? steps[i].new, difference: found });
     }
     const found = difference(golden.files, port.files, {}, 'files') ?? difference(golden.sqlite, port.sqlite, {}, 'sqlite');

@@ -95,6 +95,7 @@ async function converse(implementation, name, scenario, schema) {
   }
   // For what the runner does after the last step.
   await sleep(1200);
+  if (exited !== undefined) throw new Error(`"${name}": the runner ended by itself with ${exited} in ${implementation}:\n${fs.readFileSync(path.join(root, 'stderr.log'), 'utf8').slice(-3000)}`);
   child.kill('SIGTERM');
   await exit;
   if (!isDone()) throw new Error(`"${name}" did not finish in ${implementation}:\n${fs.readFileSync(path.join(root, 'stderr.log'), 'utf8').slice(-3000)}`);
@@ -155,8 +156,9 @@ async function runCommand(implementation, index, { program = 'ncl', args, input,
   // It may not read its input at all.
   child.stdin.on('error', () => {}).end(input ?? '');
   let isOver = false;
+  let isLate = false;
   const exit = new Promise((resolve) => child.on('close', (code) => resolve((isOver = true) && code)));
-  const limit = setTimeout(() => child.kill('SIGKILL'), 40_000);
+  const limit = setTimeout(() => (isLate = child.kill('SIGKILL')), 40_000);
   const outbound = path.join(root, 'workspace/outbound.db');
   for (let sent = []; frame && !sent.length && !isOver; await sleep(50)) {
     sent = rows(outbound, 'SELECT id FROM messages_out');
@@ -164,6 +166,7 @@ async function runCommand(implementation, index, { program = 'ncl', args, input,
   }
   const code = await exit;
   clearTimeout(limit);
+  if (isLate) throw new Error(`${program} ${args.join(' ')} did not end in ${implementation}:\n${stdout}${stderr}`);
   const sent = rows(outbound, 'SELECT id, kind, content FROM messages_out');
   return tidy(root, { code, stdout, stderr, sent, acknowledged: rows(outbound, 'SELECT message_id, status FROM processing_ack') });
 }
@@ -172,6 +175,7 @@ async function runCommand(implementation, index, { program = 'ncl', args, input,
 function* differences(a, b, at = '') {
   if (JSON.stringify(a) === JSON.stringify(b)) return;
   if (a && b && typeof a === 'object' && typeof b === 'object') {
+    if (Array.isArray(a) !== Array.isArray(b)) return void (yield `${at}: a list on one side only`);
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) yield* differences(a[key], b[key], `${at}/${key}`);
     if (JSON.stringify(Object.keys(a)) !== JSON.stringify(Object.keys(b)) && !Array.isArray(a)) yield `${at}: keys in another order or missing`;
   } else {
@@ -221,4 +225,4 @@ try {
   if (process.env.KEEP) console.log(scratch);
   else fs.rmSync(scratch, { recursive: true, force: true });
 }
-process.exitCode = failed ? 1 : 0;
+process.exitCode = failed || !checked ? 1 : 0;

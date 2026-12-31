@@ -36,7 +36,7 @@ pub struct Runner {
     /// Keys the stored continuation.
     pub provider_name: &'static str,
     /// How many messages go into one prompt.
-    pub batch_limit: usize,
+    pub batch_limit: f64,
     pub clock: Clock,
     pub cwd: PathBuf,
     pub instructions: Option<String>,

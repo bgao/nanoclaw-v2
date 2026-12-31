@@ -54,6 +54,14 @@ impl Db {
     pub fn container_config(&self, agent_group_id: &str) -> Result<Option<ContainerConfigRow>> {
         self.get("SELECT * FROM container_configs WHERE agent_group_id = ?", [agent_group_id])
     }
+    /// The isolation a group asks for, in a deployment that added the column.
+    pub fn runtime_tier(&self, agent_group_id: &str) -> Result<Option<String>> {
+        if !self.exists("SELECT 1 FROM pragma_table_info('container_configs') WHERE name = 'runtime_tier'", [])? {
+            return Ok(None);
+        }
+        let sql = "SELECT runtime_tier FROM container_configs WHERE agent_group_id = ?";
+        Ok(self.value::<Option<String>>(sql, [agent_group_id])?.flatten())
+    }
     pub fn container_configs(&self) -> Result<Vec<ContainerConfigRow>> {
         self.all("SELECT * FROM container_configs", [])
     }

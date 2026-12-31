@@ -161,6 +161,7 @@ export const scenarios = {
       const [session] = await w.ncl('sessions-list', { thread_id: 't1' });
       await w.ncl('sessions-history', { id: session?.id });
       await w.ncl('sessions-history', { id: session?.id, limit: '1' });
+      await w.ncl('sessions-history', { id: session?.id, limit: '0.5' });
       await w.ncl('sessions-history');
       await w.ncl('messaging-groups-delete', { id: room.id });
       await w.ncl('messaging-groups-delete', { id: room.id });

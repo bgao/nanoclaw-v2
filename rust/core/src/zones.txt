@@ -492,6 +492,7 @@
  GB Europe/London
  GB-Eire Europe/London
  GMT UTC
+ GMT+0 UTC
  GMT-0 UTC
  GMT0 UTC
  Greenwich UTC

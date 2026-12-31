@@ -43,9 +43,11 @@ fn replace_what_rust_refuses(text: &str) -> Option<String> {
             in_string = !in_string;
         }
         if c != b'\\' {
+            // The bytes of one character belong together.
+            let next = at + text[at..].chars().next().map_or(1, char::len_utf8);
             let end =
-                text[at + 1..].find(|c: char| c == '"' || c == '\\' || !in_string && (c == '-' || c.is_ascii_digit()));
-            let end = end.map_or(text.len(), |n| at + 1 + n);
+                text[next..].find(|c: char| c == '"' || c == '\\' || !in_string && (c == '-' || c.is_ascii_digit()));
+            let end = end.map_or(text.len(), |n| next + n);
             out.push_str(&text[at..end]);
             at = end;
             continue;

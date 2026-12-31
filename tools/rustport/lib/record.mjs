@@ -88,18 +88,21 @@ export default mergeConfig(typeof user === 'function' ? await user({}) : user, {
 
 /**
  * Replay recorded inputs through the original with a frozen clock, twice and in opposite orders.
- * Only answers that agree become cases. Functions with outside effects are never replayed.
+ * Only answers that agree become cases. Functions with outside effects are never replayed, and
+ * those that change their arguments are left out: the answer does not show what they did.
  */
 export async function buildCases(config, inventory, calls) {
   const replayable = new Set(
     Object.values(inventory.modules).flatMap((m) => m.exports.filter((e) => e.replayable).map((e) => e.symbol)),
   );
   const usable = calls.filter((call) => replayable.has(call.fn));
-  const requests = usable.map((call, id) => ({ id, clock: CLOCK, steps: [{ call: call.fn, args: call.args }] }));
+  const requests = usable.map((call, id) => ({ id, clock: CLOCK, watch: true, steps: [{ call: call.fn, args: call.args }] }));
   const [first, second] = await Promise.all([runOriginal(config, requests), runOriginal(config, [...requests].reverse())]);
   const byFunction = new Map();
+  const changing = new Set(usable.filter((call, id) => first.get(id)?.results?.[0]?.changes).map((call) => call.fn));
   let unstable = 0;
   usable.forEach((call, id) => {
+    if (changing.has(call.fn)) return;
     const out = first.get(id)?.results?.[0];
     if (!out || out.opaque || JSON.stringify(out) !== JSON.stringify(second.get(id)?.results?.[0])) return void unstable++;
     if (!byFunction.has(call.fn)) byFunction.set(call.fn, []);
@@ -144,6 +147,7 @@ export function saveCases(config, inventory, cases, sources) {
     fs.rmSync(path.join(root, `${id}.jsonl`), { force: true });
   }
   for (const [id, list] of byModule) {
+    if (sources && !sources(id)) continue;
     const file = path.join(root, `${id}.jsonl`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     list.sort((a, b) => a.fn.localeCompare(b.fn));

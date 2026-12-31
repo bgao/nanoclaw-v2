@@ -1,7 +1,8 @@
 /**
  * Runs inside the original's runtime. Reads JSON lines:
  *   {"id", "clock", "steps": [{"call":"path#name","args":[]} | {"on":"ref","call":"method"} | {"new":"path#Class"} | {"advance":ms}]}
- * and answers {"id","results":[{"ok":value}|{"err":message}]}. "as" keeps a step's value for later {"$":"ref"} arguments.
+ * With "watch", an answer says "changes" when the call changed what it was given.
+ * Answers {"id","results":[{"ok":value}|{"err":message}]}. "as" keeps a step's value for later {"$":"ref"} arguments.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +31,14 @@ function exportedAs(file, name) {
   return text.match(new RegExp(`\\bexport\\s*\\{[^}]*\\b${name}\\s+as\\s+(\\w+)`))?.[1];
 }
 
+const picture = (args) => {
+  try {
+    return JSON.stringify(encode(args));
+  } catch {
+    return null;
+  }
+};
+
 async function lookup(symbol) {
   const [file, name] = symbol.split('#');
   const module = await import(pathToFileURL(path.join(root, file)).href);
@@ -50,13 +59,22 @@ for (const line of fs.readFileSync(process.env.RUSTPORT_REQUESTS, 'utf8').split(
       continue;
     }
     let result;
+    let changes = false;
     try {
       const args = (step.args ?? []).map((arg) => decode(arg, refs));
       let value;
       if (step.new) value = new (await lookup(step.new))(...args);
       else if (step.on) value = await refs[step.on][step.call](...args);
       else if (step.get) value = await lookup(step.get);
-      else value = await (await lookup(step.call))(...args);
+      else {
+        const fn = await lookup(step.call);
+        const before = request.watch && picture(args);
+        try {
+          value = await fn(...args);
+        } finally {
+          changes = request.watch && before !== picture(args);
+        }
+      }
       if (step.as) refs[step.as] = value;
       try {
         result = step.as && !step.show ? { ok: null } : { ok: encode(value) };
@@ -67,7 +85,7 @@ for (const line of fs.readFileSync(process.env.RUSTPORT_REQUESTS, 'utf8').split(
     } catch (error) {
       result = { err: String(error instanceof Error ? error.message : error).toWellFormed() };
     }
-    results.push(result);
+    results.push(changes ? { ...result, changes } : result);
   }
   fs.writeSync(answers, JSON.stringify({ id: request.id, results }) + '\n');
 }

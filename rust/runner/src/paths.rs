@@ -1,4 +1,5 @@
 //! Where things are inside the container. A test can move them.
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::PathBuf;
 
 fn dir(variable: &str, default: &str) -> PathBuf {
@@ -44,6 +45,7 @@ pub fn heartbeat() -> PathBuf {
 /// The host watches this file to tell that the runner is alive.
 pub fn touch_heartbeat() {
     // The folder may not exist in tests.
-    let file = std::fs::File::options().create(true).append(true).open(heartbeat());
+    // Opening a named pipe there must not wait for a reader.
+    let file = std::fs::File::options().create(true).append(true).custom_flags(libc::O_NONBLOCK).open(heartbeat());
     let _ = file.and_then(|file| file.set_modified(std::time::SystemTime::now()));
 }

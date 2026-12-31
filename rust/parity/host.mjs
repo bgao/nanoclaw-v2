@@ -127,6 +127,7 @@ class World {
       PATH: `${path.join(this.home, 'bin')}:${process.env.PATH}`, HOME: path.join(this.home, 'home'), TZ: 'Europe/Berlin', NANOCLAW_INSTALL_ID: 'parity',
       PARITY_DOCKER: this.docker, LOG_LEVEL: 'debug',
     };
+    const finished = this.unmarked();
     const log = fs.openSync(path.join(this.home, 'host.log'), 'a');
     this.host = spawn(program, args, { cwd: this.root, env, stdio: ['ignore', log, log] });
     this.exit = new Promise((resolve) => this.host.on('exit', (code, signal) => resolve(code ?? signal)));
@@ -139,6 +140,10 @@ class World {
     }
     this.starts = (this.starts ?? 0) + 1;
     await this.settle();
+    // Its first look at the sessions has to mark them.
+    const left = this.unmarked().filter((id) => finished.includes(id));
+    if (process.env.KEEP) console.log(`${this.kind}: ${finished.length} finished before the start, ${left.length} not marked`);
+    this.note('finished before the start and not marked', left.length);
   }
   async stop(signal = 'SIGTERM') {
     this.host.kill(signal);
@@ -154,6 +159,22 @@ class World {
   name(name, value) {
     this.hidden.push([value, `<${name}>`]);
     return value;
+  }
+
+  /** Messages that containers have finished and the host has not marked so yet. `tidy` hides them. */
+  unmarked() {
+    return this.sessions().filter((file) => file.endsWith('inbound.db')).flatMap((file) => {
+      const ids = (name, sql) => {
+        if (!fs.existsSync(name)) return [];
+        const db = new DatabaseSync(name, { readOnly: true });
+        db.exec('PRAGMA busy_timeout = 5000');
+        const found = db.prepare(sql).all().map(({ id }) => id);
+        db.close();
+        return found;
+      };
+      const done = ids(file.replace('inbound', 'outbound'), "SELECT message_id AS id FROM processing_ack WHERE status = 'completed'");
+      return ids(file, "SELECT id FROM messages_in WHERE status = 'pending'").filter((id) => done.includes(id));
+    });
   }
 
   /** Wait until nothing moves any more. */

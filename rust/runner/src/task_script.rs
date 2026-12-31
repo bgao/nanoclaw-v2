@@ -6,7 +6,7 @@ use nanoclaw_core::mailbox::{InboundKind, InboundRecord};
 use std::os::unix::process::ExitStatusExt;
 use std::process::Stdio;
 use std::time::Duration;
-use tokio::io::{AsyncRead, AsyncReadExt};
+use tokio::io::{AsyncRead, AsyncReadExt, copy, sink};
 use tokio::process::Command;
 use tokio::time::{Instant, sleep, timeout};
 
@@ -60,7 +60,11 @@ impl Group {
 }
 
 /// Reads to the end, or fails with the stream's name when a script prints too much.
-async fn collect(mut from: impl AsyncRead + Unpin, into: &mut Vec<u8>, name: &'static str) -> Result<(), &'static str> {
+async fn collect(
+    from: &mut (impl AsyncRead + Unpin),
+    into: &mut Vec<u8>,
+    name: &'static str,
+) -> Result<(), &'static str> {
     let mut chunk = [0; 8192];
     while let Ok(n @ 1..) = from.read(&mut chunk).await {
         into.extend_from_slice(&chunk[..n]);
@@ -95,7 +99,7 @@ async fn run_file(path: &std::path::Path, task_id: &str, limit: Duration) -> Res
         .spawn()
         .map_err(|error| format!("error: {error}"))?;
     let group = child.id().map(|id| Group(id as i32));
-    let (Some(out), Some(err)) = (child.stdout.take(), child.stderr.take()) else {
+    let (Some(mut out), Some(mut err)) = (child.stdout.take(), child.stderr.take()) else {
         return Err("error: no output pipes".into());
     };
 
@@ -103,15 +107,22 @@ async fn run_file(path: &std::path::Path, task_id: &str, limit: Duration) -> Res
     // Background children of the script can hold the pipes open, and the script can close them and
     // go on, so the limit covers both.
     let all = async {
-        let both = tokio::try_join!(collect(out, &mut stdout, "stdout"), collect(err, &mut stderr, "stderr"));
+        let both = tokio::try_join!(collect(&mut out, &mut stdout, "stdout"), collect(&mut err, &mut stderr, "stderr"));
         both.map_err(|stream| format!("error: {stream} maxBuffer length exceeded"))?;
         child.wait().await.map_err(|error| format!("error: {error}"))
     };
     let ended = timeout(limit, all).await;
-    let stop = async |child: &mut tokio::process::Child| {
-        if let Some(group) = &group {
-            // Reaped alongside: the group lasts until its leader has been waited for.
-            tokio::join!(group.stop(task_id), async { drop(child.wait().await) });
+    let mut stop = async |child: &mut tokio::process::Child| {
+        let Some(group) = &group else { return };
+        // Reaped alongside: the group lasts until its leader has been waited for.
+        let ended = async { drop(tokio::join!(group.stop(task_id), child.wait())) };
+        // What it prints while it cleans up is thrown away. A closed pipe would end it halfway.
+        let (mut nowhere, mut nowhere_too) = (sink(), sink());
+        let drained = async { tokio::join!(copy(&mut out, &mut nowhere), copy(&mut err, &mut nowhere_too)) };
+        tokio::pin!(ended);
+        tokio::select! {
+            () = &mut ended => {}
+            _ = drained => ended.await,
         }
     };
     let printed = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
@@ -209,7 +220,20 @@ mod tests {
     async fn a_script_without_output_is_stopped_too() {
         let began = Instant::now();
         let script = "exec >/dev/null 2>&1; sleep 60";
-        assert_eq!(run_script(script, "t", Duration::from_millis(300)).await, None);
+        let id = nanoclaw_core::id::random_uuid();
+        assert_eq!(run_script(script, &id, Duration::from_millis(300)).await, None);
         assert!(began.elapsed() < Duration::from_secs(10));
+        assert!(began.elapsed() >= Duration::from_millis(300), "it never ran");
+    }
+
+    // verifies: container/agent-runner/src/scheduling/task-script.ts#runScript
+    #[tokio::test]
+    async fn a_script_may_print_while_it_cleans_up() {
+        let id = nanoclaw_core::id::random_uuid();
+        let lock = std::env::temp_dir().join(format!("{id}.lock"));
+        let file = lock.display();
+        let script = format!("trap 'echo bye; rm {file}; exit' TERM; touch {file}; while :; do sleep 0.05; done");
+        assert_eq!(run_script(&script, &id, Duration::from_secs(1)).await, None);
+        assert!(!lock.exists());
     }
 }

@@ -4,13 +4,13 @@ use jsrt::json::truthy;
 use jsrt::{Value, json};
 use std::path::Path;
 
-const DEFAULT_MAX_MESSAGES: usize = 10;
+const DEFAULT_MAX_MESSAGES: f64 = 10.0;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunnerConfig {
     pub provider: String,
     pub assistant_name: Option<String>,
-    pub max_messages_per_prompt: usize,
+    pub max_messages_per_prompt: f64,
     pub mcp_servers: McpServers,
     pub model: Option<String>,
     pub effort: Option<String>,
@@ -40,7 +40,7 @@ impl RunnerConfig {
             max_messages_per_prompt: raw["maxMessagesPerPrompt"]
                 .as_f64()
                 .filter(|n| *n >= 1.0)
-                .map_or(DEFAULT_MAX_MESSAGES, |n| n as usize),
+                .unwrap_or(DEFAULT_MAX_MESSAGES),
             mcp_servers: servers
                 .into_iter()
                 .flatten()

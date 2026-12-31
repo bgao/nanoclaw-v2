@@ -519,7 +519,7 @@
     "src/backfill-container-configs.ts": {
       "hash": "9fc92ab90e71c4b6",
       "evidence": {
-        "backfillContainerConfigs": "compared"
+        "backfillContainerConfigs": "compared+test"
       }
     },
     "src/card-text.ts": {
@@ -1623,7 +1623,7 @@
         "unrecordedModelKeys": "replayed",
         "savedProviderCredentials": "replayed+compared",
         "DuplicateSavedCredentialsError": "waived: Written out where it is used. The host comparison plays the function around it.",
-        "adoptSavedProviderCredentials": "replayed+compared",
+        "adoptSavedProviderCredentials": "compared+test",
         "hasProviderCredential": "waived: Setup scripts use it, and those stay in TypeScript.",
         "createdSecretId": "waived: Setup scripts use it, and those stay in TypeScript."
       }

@@ -92,6 +92,10 @@ test('what a copy would change is not recorded', () => {
   assert.throws(() => encode(Object.assign(new Error('missing'), { code: 'ENOENT' })), /fields/);
   const shared = {};
   assert.throws(() => encodeArguments([shared, { shared }]), /shared/);
+  const list = [];
+  assert.throws(() => encodeArguments([new Set([list]), list]), /shared/);
+  assert.throws(() => encodeArguments([{ [Symbol('brand')]: 1 }]), /symbol/);
+  assert.match(difference({ '': 1, '\0': 1 }, { '\0': 1, '': 1 }, { ordered: true }), /key order/);
   let reads = 0;
   assert.throws(() => encodeArguments([{ get value() { return ++reads; } }]), /getter/);
   assert.equal(reads, 0);
@@ -110,9 +114,15 @@ test('a command that takes too long ends with all it started', async () => {
   const began = Date.now();
   const result = await run(['sh', '-c', 'sleep 60 & echo $!; wait'], { timeoutMs: 300 });
   assert.ok(result.timedOut && Date.now() - began < 10_000);
+  assert.notEqual(result.code, 0);
   // Gone, or a zombie where nobody collects them.
-  const { stdout: state } = await run(['ps', '-o', 'stat=', '-p', result.stdout.trim()]);
-  assert.match(state, /^(Z.*)?\s*$/);
+  const isGone = async (pid) => assert.match((await run(['ps', '-o', 'stat=', '-p', pid])).stdout, /^(Z.*)?\s*$/);
+  await isGone(result.stdout.trim());
+  // Also when it shares our terminal.
+  const { dir } = project();
+  const note = path.join(dir, 'pid');
+  await run(['sh', '-c', `sleep 60 & echo $! > ${note}; wait`], { timeoutMs: 300, inherit: true });
+  await isGone(fs.readFileSync(note, 'utf8').trim());
 });
 
 test('instrumented code records calls and keeps line numbers', () => {
@@ -122,6 +132,11 @@ test('instrumented code records calls and keeps line numbers', () => {
   assert.match(out, /export const b = \(globalThis/);
   assert.match(out, /;c = /);
   assert.equal(instrument(ts, 'export const x = 1;', 'm.js', 'm.js'), null);
+  for (const nameless of ['(x) => x + 1', 'async function (x) { return x + 1; }']) {
+    assert.match(instrument(ts, `export default ${nameless};`, 'm.js', 'm.js'), /export default \(globalThis.*"m\.js#default"/);
+  }
+  const wrapped = instrument(ts, 'export const label = () => label.name;', 'm.js', 'm.js').replace('export ', '');
+  assert.equal(new Function(`${wrapped}\nreturn label();`)(), 'label');
 });
 
 test('effects decide what may be replayed', () => {
@@ -240,6 +255,15 @@ test('the command line accepts every option its help names', async () => {
   // `1` is the value of an option that takes one, and a plain word after any other.
   const results = await Promise.all(options.map((option) => run(['node', cli, option, '1', '--help'], { cwd: os.tmpdir() })));
   assert.deepEqual(options.filter((_, i) => results[i].code !== 0), []);
+});
+
+test('a function that changes its arguments is not proven by its answers', async () => {
+  const { dir, config } = project();
+  fs.writeFileSync(path.join(dir, 'src/grow.js'), 'export function grow(list) { list.push(1); }\nexport default () => 5;\n');
+  const inventory = scan(config);
+  assert.ok(inventory.modules['src/grow.js'].exports.every((e) => e.replayable));
+  const { cases } = await buildCases(config, inventory, [{ fn: 'src/grow.js#grow', args: [[]] }, { fn: 'src/grow.js#default', args: [] }]);
+  assert.deepEqual(cases.map((c) => [c.fn, c.out]), [['src/grow.js#default', { ok: 5 }]]);
 });
 
 test('small helpers', () => {

@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,6 +60,14 @@ const running = new Set();
 process.on('exit', () => running.forEach((kill) => kill()));
 for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(signal, () => process.exit(code));
 
+/** Everything a process has started, and what that has started. */
+function startedBy(pid) {
+  const all = spawnSync('ps', ['-A', '-o', 'pid=,ppid='], { encoding: 'utf8' }).stdout ?? '';
+  const parents = all.trim().split('\n').map((line) => line.trim().split(/\s+/).map(Number));
+  const below = (of) => parents.filter(([, parent]) => parent === of).flatMap(([child]) => [child, ...below(child)]);
+  return below(pid);
+}
+
 /** Run a command to completion. Kills it, and says so, when it outlives `timeoutMs`. */
 export function run(argv, { cwd, input, env, timeoutMs = 600_000, inherit = false, plain = false } = {}) {
   return new Promise((resolve) => {
@@ -74,10 +82,12 @@ export function run(argv, { cwd, input, env, timeoutMs = 600_000, inherit = fals
     const err = [];
     let timedOut = false;
     const kill = () => {
-      try {
-        process.kill(inherit ? child.pid : -child.pid, 'SIGKILL');
-      } catch {
-        // It has ended.
+      for (const pid of inherit ? [child.pid, ...startedBy(child.pid)] : [-child.pid]) {
+        try {
+          process.kill(pid, 'SIGKILL');
+        } catch {
+          // It has ended.
+        }
       }
     };
     if (!inherit) running.add(kill);
@@ -97,7 +107,7 @@ export function run(argv, { cwd, input, env, timeoutMs = 600_000, inherit = fals
     child.on('close', (code) => {
       running.delete(kill);
       clearTimeout(timer);
-      resolve({ code: code ?? 1, stdout: Buffer.concat(out).toString(), stderr: Buffer.concat(err).toString(), timedOut });
+      resolve({ code: timedOut ? 124 : (code ?? 1), stdout: Buffer.concat(out).toString(), stderr: Buffer.concat(err).toString(), timedOut });
     });
     if (input !== undefined) {
       child.stdin.on('error', () => {}); // The child may exit before it reads everything.

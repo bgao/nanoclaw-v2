@@ -49,8 +49,11 @@ impl Config {
         std::env::var(key).ok().filter(|v| !v.is_empty()).or_else(|| self.file.get(key).cloned())
     }
 
-    fn home() -> PathBuf {
-        std::env::var_os("HOME").filter(|h| !h.is_empty()).map(PathBuf::from).unwrap_or_else(|| "/".into())
+    /// `HOME`, or without it the home folder of the account.
+    pub fn home() -> PathBuf {
+        let named = std::env::var_os("HOME").map(PathBuf::from);
+        let is_set = |home: &PathBuf| !home.as_os_str().is_empty();
+        named.filter(is_set).or_else(|| std::env::home_dir().filter(is_set)).unwrap_or_else(|| "/".into())
     }
 
     /// ts: src/config.ts#DEFAULT_AGENT_PROVIDER

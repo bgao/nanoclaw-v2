@@ -4,6 +4,7 @@ use crate::host::Host;
 use crate::session_spec::MountClass;
 use anyhow::{Result, bail};
 use jsrt::{Value, json};
+use nanoclaw_core::config::Config;
 use nanoclaw_core::group_folder::lexical;
 use nanoclaw_core::log;
 use serde::Deserialize;
@@ -124,12 +125,11 @@ impl Allowlist {
 
 /// With `~` as the home folder, and without `.` and `..`.
 fn expand(path: &str) -> PathBuf {
-    let home = || PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| "/".into()));
     if path == "~" {
-        return home();
+        return Config::home();
     }
     match path.strip_prefix("~/") {
-        Some(rest) => lexical(&home().join(rest)),
+        Some(rest) => lexical(&Config::home().join(rest)),
         None => lexical(&std::env::current_dir().unwrap_or_default().join(path)),
     }
 }

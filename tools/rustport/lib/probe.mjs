@@ -64,9 +64,10 @@ function importUrl(base, name) {
 
 /** The probe runs in a scratch folder, so the parts of its command that are project files become absolute. */
 const probeCommand = (config) =>
-  config.rust.probe.map((part) => {
+  config.rust.probe.map((part, i) => {
     const file = path.resolve(config.root, part);
-    return part.includes('/') || (fs.existsSync(file) && fs.statSync(file).isFile()) ? file : part;
+    if (!fs.existsSync(file)) return i === 0 && part.includes('/') ? file : part;
+    return part.includes('/') || fs.statSync(file).isFile() ? file : part;
   });
 
 /** Answer requests with the Rust port. */

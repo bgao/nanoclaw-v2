@@ -43,9 +43,6 @@
 {"fn":"src/guard/types.ts#HOLD","args":["add_mcp_server always requires admin approval from the container path"],"out":{"ok":{"effect":"hold","reason":"add_mcp_server always requires admin approval from the container path"}}}
 {"fn":"src/guard/types.ts#HOLD","args":["install_packages always requires admin approval from the container path"],"out":{"ok":{"effect":"hold","reason":"install_packages always requires admin approval from the container path"}}}
 {"fn":"src/guard/types.ts#HOLD","args":["unknown sender requires admin approval on messaging group mg-dm-stranger"],"out":{"ok":{"effect":"hold","reason":"unknown sender requires admin approval on messaging group mg-dm-stranger"}}}
-{"fn":"src/guard/types.ts#isUnguarded","args":[{"reason":"test fixture"}],"out":{"ok":false}}
-{"fn":"src/guard/types.ts#isUnguarded","args":[{"reason":"test — registry mechanics only"}],"out":{"ok":false}}
-{"fn":"src/guard/types.ts#isUnguarded","args":[{"reason":"transport envelope — every inner command is guarded at dispatch"}],"out":{"ok":false}}
 {"fn":"src/guard/types.ts#unguarded","args":["test fixture"],"out":{"ok":{"reason":"test fixture"}}}
 {"fn":"src/guard/types.ts#unguarded","args":["test — registry mechanics only"],"out":{"ok":{"reason":"test — registry mechanics only"}}}
 {"fn":"src/guard/types.ts#unguarded","args":["transport envelope — every inner command is guarded at dispatch"],"out":{"ok":{"reason":"transport envelope — every inner command is guarded at dispatch"}}}

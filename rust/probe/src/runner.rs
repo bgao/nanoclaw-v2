@@ -167,8 +167,9 @@ fn configuration(p: &mut Probe) {
     p.call("container/agent-runner/src/config.ts#runnerConfigFromRaw", |a| {
         let raw = a.value(0);
         let config = RunnerConfig::from_raw(&raw);
-        let mcp_servers: Map<String, Value> =
-            config.mcp_servers.iter().map(|(name, server)| (name.clone(), server.to_value())).collect();
+        let mcp_servers: Map<String, Value> = (config.mcp_servers.iter())
+            .map(|(name, server)| (name.clone(), without_blanks(&raw["mcpServers"][name], server.to_value())))
+            .collect();
         let mut out = json!({
             "provider": config.provider,
             "assistantName": config.assistant_name.unwrap_or_default(),

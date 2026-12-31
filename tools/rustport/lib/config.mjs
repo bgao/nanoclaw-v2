@@ -45,7 +45,7 @@ export const toId = (config, file) => path.relative(config.root, file).split(pat
 
 export function sourceOf(config, id) {
   const owner = config.sources.find((source) => {
-    const root = source.root ?? '.';
+    const root = path.posix.join(source.root ?? '.', '.').replace(/\/$/, '');
     const local = root === '.' ? id : id.startsWith(`${root}/`) ? id.slice(root.length + 1) : null;
     return local !== null && matchesAny(local, source.include);
   });

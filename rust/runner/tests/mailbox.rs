@@ -8,7 +8,7 @@ use nanoclaw_runner::mailbox::Mailbox;
 // verifies: container/agent-runner/src/mailbox/sqlite/operations.ts#sqliteMarkFailed
 #[test]
 fn finds_messages_and_marks_them_failed() {
-    let folder = std::env::temp_dir().join(format!("mailbox-test-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("mailbox-test-{}", nanoclaw_core::id::random_uuid()));
     std::fs::create_dir_all(&folder).unwrap();
     ensure_schema(&folder.join("inbound.db"), Side::Inbound).unwrap();
     ensure_schema(&folder.join("outbound.db"), Side::Outbound).unwrap();
@@ -32,5 +32,18 @@ fn finds_messages_and_marks_them_failed() {
         .query_row("SELECT status FROM processing_ack WHERE message_id = 'm1'", [], |row| row.get(0))
         .unwrap();
     assert_eq!(status, "failed");
+
+    // A limit of one and a half leaves half a place after the first, and the original then takes everything.
+    for (id, seq, trigger) in [("w", 4, 1), ("c1", 6, 0), ("c2", 8, 0)] {
+        host.execute(
+            "INSERT INTO messages_in (id, seq, kind, timestamp, trigger, content) VALUES (?, ?, 'chat', '2026-03-04 05:06:07', ?, '{}')",
+            (id, seq, trigger),
+        )
+        .unwrap();
+    }
+    let ids = |limit| mailbox.pending_messages(limit, true).unwrap().into_iter().map(|m| m.id).collect::<Vec<_>>();
+    assert_eq!(ids(1.5), ["w", "c1", "c2"]);
+    assert_eq!(ids(2.0), ["w", "c2"]);
+    assert_eq!(ids(1.0), ["w"]);
     std::fs::remove_dir_all(&folder).unwrap();
 }

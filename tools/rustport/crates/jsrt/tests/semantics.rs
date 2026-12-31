@@ -45,6 +45,10 @@ fn json_follows_javascript() {
     let large = json::parse(r#"{"p":"ok -1e999 \"1e999","x":[-1e400, 2],"y":1e400}"#).unwrap();
     assert_eq!(large, jsrt::json!({"p": "ok -1e999 \"1e999", "x": [null, 2], "y": null}));
     assert!(json::parse("[1e400").is_err());
+    for broken in ["é", "✅ done", "1é", "{\"a\":é}", "\"\\é\""] {
+        assert!(json::parse(broken).is_err(), "{broken}");
+    }
+    assert_eq!(json::parse("\"é\\ud800é\"").unwrap(), "é\u{fffd}é");
     assert_eq!(json::parse("\"\\ud83d\\ude00\"").unwrap(), "😀");
     assert_eq!(json::parse("\"\\\\ud83d\"").unwrap(), "\\ud83d");
 }

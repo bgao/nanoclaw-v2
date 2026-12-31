@@ -107,8 +107,9 @@ pub struct Presentation {
 fn optional_count(value: Option<&Value>, error: &'static str) -> Result<u64> {
     match value {
         None => Ok(0),
-        Some(value) => match value.as_u64() {
-            Some(n) if n <= 9_007_199_254_740_991 => Ok(n),
+        Some(value) => match value.as_f64() {
+            // `-0` is a zero too.
+            Some(n) if n >= 0.0 && n.fract() == 0.0 && n <= 9_007_199_254_740_991.0 => Ok(n as u64),
             _ => bail!(error),
         },
     }

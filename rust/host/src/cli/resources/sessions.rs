@@ -47,7 +47,7 @@ human: Some(history_lines),
 /// The latest messages in and out of a session, oldest first.
 fn history(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Value> {
     let id = args.text("id").context("session id is required")?;
-    let limit = args.get("limit").and_then(Value::as_f64).filter(|limit| *limit >= 1.0).unwrap_or(50.0) as i64;
+    let limit = args.get("limit").and_then(Value::as_f64).filter(|limit| *limit > 0.0).unwrap_or(50.0) as i64;
     let is_foreign = |session: &Session| match caller {
         CallerContext::Agent { agent_group_id, .. } => session.agent_group_id != *agent_group_id,
         CallerContext::Host => false,
