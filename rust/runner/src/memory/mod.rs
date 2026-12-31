@@ -59,7 +59,8 @@ pub fn ensure_scaffold(base: &Path) -> Result<()> {
         };
     }
     let memory = base.join("memory");
-    std::fs::create_dir_all(memory.join("system")).with_context(|| format!("Cannot create {}", memory.display()))?;
+    let system = memory.join("system");
+    std::fs::create_dir_all(&system).with_context(|| format!("Cannot create {}", system.display()))?;
     for (name, content) in [template!("index.md"), template!("system/index.md"), template!("system/definition.md")] {
         match std::fs::File::create_new(memory.join(name)) {
             Ok(mut file) => file.write_all(content.as_bytes())?,
