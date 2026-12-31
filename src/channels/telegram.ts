@@ -367,12 +367,10 @@ export function createTelegramInboundInterceptor(
 
     try {
       if (!botUsername) {
-        hostOnInbound(platformId, threadId, message);
-        return;
+        return hostOnInbound(platformId, threadId, message);
       }
       if (!text) {
-        hostOnInbound(platformId, threadId, message);
-        return;
+        return hostOnInbound(platformId, threadId, message);
       }
       const consumed = await tryConsume({
         text,
@@ -383,8 +381,7 @@ export function createTelegramInboundInterceptor(
         instance: instanceKey,
       });
       if (!consumed) {
-        hostOnInbound(platformId, threadId, message);
-        return;
+        return hostOnInbound(platformId, threadId, message);
       }
       // Pairing matched — record the chat and short-circuit so the
       // code-bearing message never reaches an agent. Privilege is now a
@@ -443,7 +440,7 @@ export function createTelegramInboundInterceptor(
     } catch (err) {
       log.error('Telegram pairing interceptor error', { err });
       // Fail open: pass through so a pairing bug doesn't break normal traffic.
-      hostOnInbound(platformId, threadId, message);
+      return hostOnInbound(platformId, threadId, message);
     }
   };
 }

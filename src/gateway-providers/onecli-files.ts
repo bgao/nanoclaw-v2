@@ -97,10 +97,7 @@ export function stageOnecliFile(dataDir: string, kind: 'ca' | 'combined' | 'stub
     if (!validate()) throw new Error(`OneCLI staged file validation failed after publish: ${destination}`);
     return destination;
   } finally {
-    try {
-      fs.unlinkSync(temporary);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    }
+    // force: the rename normally leaves nothing here to remove.
+    fs.rmSync(temporary, { force: true });
   }
 }
