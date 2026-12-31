@@ -20,7 +20,7 @@ nanoclaw-host = { path = "host" }
 nanoclaw-runner = { path = "runner" }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 rusqlite = { version = "0.44", features = ["bundled"] }
-rustix = { version = "1", features = ["fs", "process", "system"] }
+rustix = { version = "1", features = ["event", "fs", "process", "system"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml_ng = "0.10"

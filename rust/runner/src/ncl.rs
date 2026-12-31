@@ -86,6 +86,7 @@ fn ask(mailbox: &Mailbox, command: &str, args: Map<String, Value>) -> Result<Opt
         "args": args,
         "inReplyTo": in_reply_to,
     });
+    let commits = mailbox.host_commits();
     mailbox.write_message_out(&draft(id.clone(), "system", &content))?;
     let started = Instant::now();
     while started.elapsed() < TIMEOUT {
@@ -93,7 +94,7 @@ fn ask(mailbox: &Mailbox, command: &str, args: Map<String, Value>) -> Result<Opt
             mailbox.mark([&row.id], ProcessingStatus::Completed)?;
             return Ok(Some(parse(&row.content)?["frame"].take()));
         }
-        std::thread::sleep(POLL);
+        commits.wait(POLL);
     }
     Ok(None)
 }

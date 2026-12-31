@@ -8,7 +8,7 @@
  *   {hook, input}     ask a hook, and wait for the answer
  *   {tool, args}      call one of the agent's tools, over its real MCP server
  *   {insert: rows}    messages the host receives now
- *   {sleep: ms}  {exit: code, stderr: text}
+ *   {sleep: ms}  {exit: code, stderr: text, insert: rows}   with rows that arrive after the exit
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -99,7 +99,11 @@ for (const step of steps) {
   if (step.user) await until(() => users.length >= step.user);
   if (step.emit) say(filled(step.emit));
   if (step.tool) await tool(step.tool, filled(step.args ?? {}));
-  if (step.insert) insert(at('workspace/inbound.db'), step.insert);
+  if (step.insert && step.exit === undefined) {
+    // Someone writes after what was said so far has been read. The Rust runner takes a message at once.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    insert(at('workspace/inbound.db'), step.insert);
+  }
   if (step.sleep) await new Promise((resolve) => setTimeout(resolve, step.sleep));
   if (step.hook) {
     const id = `hook-${answers.size}`;
@@ -109,6 +113,11 @@ for (const step of steps) {
   }
   if (step.exit !== undefined) {
     if (launch >= launches.length - 1) record('done', true);
+    if (step.insert) {
+      const later = `import { insert } from ${JSON.stringify(new URL('./mailbox.mjs', import.meta.url).href)};
+        setTimeout(() => insert(${JSON.stringify(at('workspace/inbound.db'))}, ${JSON.stringify(step.insert)}), 200);`;
+      spawn(process.execPath, ['--no-warnings', '--input-type=module', '-e', later], { detached: true, stdio: 'ignore' }).unref();
+    }
     process.stderr.write(step.stderr ?? '', () => process.exit(step.exit));
     await new Promise(() => {});
   }

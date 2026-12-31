@@ -15,6 +15,7 @@ use crate::mailbox::Mailbox;
 use crate::paths::touch_heartbeat;
 use crate::provider::{Event, Exchange, ExchangeStatus, Query, QueryHandle, TextDelivery, TurnResult};
 use crate::session;
+use crate::task_script::has_script;
 use anyhow::{Error, Result};
 use jsrt::string;
 use nanoclaw_core::mailbox::{InboundRecord, ProcessingStatus};
@@ -24,6 +25,7 @@ use std::time::Duration;
 use tokio::task::{JoinHandle, spawn_local};
 use tokio::time::{Instant, MissedTickBehavior, interval_at};
 
+/// How often to look for messages that no notice came for.
 const FOLLOW_UP_INTERVAL: Duration = Duration::from_millis(500);
 /// Failed reads of the mailbox that only a new process can recover from, before asking for one.
 const MAX_MAILBOX_FAILURES: u32 = 10;
@@ -132,7 +134,12 @@ impl<F: Fn()> Turns<'_, F> {
             let event = loop {
                 tokio::select! {
                     event = &mut next => break event,
-                    _ = poll.tick(), if scripts.is_none() && !self.is_ended_for_command => {
+                    () = async {
+                        tokio::select! {
+                            _ = poll.tick() => {}
+                            _ = self.runner.commits.next() => {}
+                        }
+                    }, if scripts.is_none() && !self.is_ended_for_command => {
                         match self.claim_follow_ups() {
                             Ok(claimed) => scripts = claimed,
                             Err(error) => self.follow_up_failed(&error),
@@ -171,6 +178,11 @@ impl<F: Fn()> Turns<'_, F> {
             return Ok(None);
         }
         self.mailbox.mark(pending.iter().map(|m| &m.id), ProcessingStatus::Processing)?;
+        if !pending.iter().any(has_script) {
+            // At once: nothing can close the query in between.
+            self.push(&pending)?;
+            return Ok(None);
+        }
         let mailbox = self.runner.mailbox.clone();
         Ok(Some(spawn_local(async move { run_scripts(&mailbox, pending, "follow-up task(s)").await })))
     }
@@ -178,6 +190,10 @@ impl<F: Fn()> Turns<'_, F> {
     fn push(&mut self, messages: &[InboundRecord]) -> Result<()> {
         if messages.is_empty() {
             return Ok(());
+        }
+        if self.input.is_closed() {
+            log("The query closed while scripts ran — leaving their message(s) to the next one");
+            return self.mailbox.release(messages.iter().map(|m| m.id.as_str()));
         }
         let prompt = format_messages(messages, self.mailbox, &self.runner.clock)?;
         log(&format!("Pushing {} follow-up message(s) into active query", messages.len()));
