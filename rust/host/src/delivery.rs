@@ -39,8 +39,8 @@ const THREAD_GONE_NOTE: &str = "_(Posted here because the original thread was de
 pub struct Deliveries {
     /// Tells when a container has written to its outbox. Empty until deliveries start.
     commits: OnceCell<Commits>,
-    /// Sessions whose outbox is being emptied now, and whether more was written meanwhile.
-    busy: RefCell<HashMap<String, bool>>,
+    /// Sessions whose outbox is being emptied now.
+    busy: RefCell<HashMap<String, Pass>>,
     /// Messages that could not be sent and are due for another try.
     failed: RefCell<HashSet<String>>,
     /// Messages of each session that passed their deadline and may still arrive.
@@ -72,6 +72,12 @@ pub(crate) enum Cause {
     Timer,
     /// The container has written something.
     Notice,
+}
+
+/// One time that an outbox is emptied, and why it has to be again.
+struct Pass {
+    cause: Cause,
+    next: Option<Cause>,
 }
 
 type Sending = JoinHandle<Result<Option<String>>>;
@@ -121,7 +127,7 @@ impl Host {
         spawn_local(self.clone().poll_outboxes("Sweep", Duration::from_secs(60)));
     }
 
-    /// Watch the outbox of a container that has just started. It may answer before the next look
+    /// Watch the outbox of a container that is about to start. It may answer before the next look
     /// at all of them.
     pub(crate) fn watch_outbox(&self, session: &Session) {
         if let Some(commits) = self.deliveries.commits.get() {
@@ -197,23 +203,29 @@ impl Host {
     /// ts: src/delivery.ts#deliverSessionMessages
     ///
     /// Empty a session's outbox. If that is happening already, a notice makes it look once more.
+    /// So does the timer, but not when the timer started it: a slow send would then use up its
+    /// attempts one right after the other.
     pub(crate) async fn deliver_messages(self: &Rc<Self>, session: &Session, mut cause: Cause) {
-        if let Some(has_more) = self.deliveries.busy.borrow_mut().get_mut(&session.id) {
-            *has_more |= cause == Cause::Notice;
+        if let Some(pass) = self.deliveries.busy.borrow_mut().get_mut(&session.id) {
+            match cause {
+                Cause::Notice => pass.next = pass.next.or(Some(Cause::Notice)),
+                Cause::Timer if pass.cause == Cause::Notice => pass.next = Some(Cause::Timer),
+                Cause::Timer => {}
+            }
             return;
         }
         loop {
-            self.deliveries.busy.borrow_mut().insert(session.id.clone(), false);
+            self.deliveries.busy.borrow_mut().insert(session.id.clone(), Pass { cause, next: None });
             if let Err(error) = self.empty_outbox(session, cause).await {
                 let fields = json!({"agentGroupId": session.agent_group_id, "sessionId": session.id,
                     "err": log::err(&error)});
                 log::error("Session mailbox delivery failed", fields);
             }
-            let has_more = self.deliveries.busy.borrow_mut().remove(&session.id) == Some(true);
-            if !has_more || self.deliveries.is_stopped.get() {
-                return;
+            let next = self.deliveries.busy.borrow_mut().remove(&session.id).and_then(|pass| pass.next);
+            match next {
+                Some(next) if !self.deliveries.is_stopped.get() => cause = next,
+                _ => return,
             }
-            cause = Cause::Notice;
         }
     }
 
@@ -615,6 +627,33 @@ mod tests {
             tokio::join!(biased; first, second);
             assert_eq!((attempts(&host, "m-1"), attempts(&host, "m-2")), (1, 1));
             assert!(host.deliveries.busy.borrow().is_empty());
+        };
+        tokio::task::LocalSet::new().run_until(check).await;
+    }
+
+    #[tokio::test]
+    async fn a_timer_during_a_notice_still_tries_again_once() {
+        let host = crate::host::testing::host();
+        let agent = host.create_test_group("ag-1");
+        let check = async {
+            let session = session_with_bad_message(&host, &agent);
+            host.deliver_messages(&session, Cause::Notice).await;
+            let mut tried = vec![attempts(&host, "m-1")];
+            for during in [Cause::Notice, Cause::Timer] {
+                let pass = host.deliver_messages(&session, during);
+                let meanwhile = async {
+                    assert!(host.deliveries.busy.borrow().contains_key(&session.id));
+                    host.deliver_messages(&session, Cause::Timer).await;
+                    host.deliver_messages(&session, Cause::Notice).await;
+                };
+                // Something to send, so that the pass takes a while.
+                write_bad_message(&host, &session, &format!("m-{}", tried.len() + 1));
+                tokio::join!(biased; pass, meanwhile);
+                tried.push(attempts(&host, "m-1"));
+            }
+            // The third failure is the last, and its count is cleared.
+            assert_eq!(tried, [1, 2, 0]);
+            assert_eq!(attempts(&host, "m-3"), 1);
         };
         tokio::task::LocalSet::new().run_until(check).await;
     }

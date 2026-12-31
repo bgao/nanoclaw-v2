@@ -122,12 +122,31 @@ pub async fn process_query(
 /// Follow-ups whose scripts are running.
 type Scripts = JoinHandle<Result<Vec<InboundRecord>>>;
 
+fn release(mailbox: &Mailbox, messages: &[InboundRecord]) -> Result<()> {
+    mailbox.release(messages.iter().map(|m| m.id.as_str()))
+}
+
 impl<F: Fn()> Turns<'_, F> {
-    async fn run(&mut self, mut query: Query) -> Result<()> {
+    async fn run(&mut self, query: Query) -> Result<()> {
+        let mut scripts = None;
+        let result = self.follow(query, &mut scripts).await;
+        if let Some(scripts) = scripts {
+            // The query ended first. What the scripts let through goes to the next one, but not
+            // before they are done, or they would run twice at the same time.
+            let mailbox = self.runner.mailbox.clone();
+            spawn_local(async move {
+                let released = scripts.await.map_err(Error::from).flatten().and_then(|keep| release(&mailbox, &keep));
+                if let Err(error) = released {
+                    log(&format!("Could not give back follow-ups: {error}"));
+                }
+            });
+        }
+        result
+    }
+
+    async fn follow(&mut self, mut query: Query, scripts: &mut Option<Scripts>) -> Result<()> {
         let mut poll = interval_at(Instant::now() + FOLLOW_UP_INTERVAL, FOLLOW_UP_INTERVAL);
         poll.set_missed_tick_behavior(MissedTickBehavior::Delay);
-        // Not aborted when the query ends first: the script finishes, and its task is marked.
-        let mut scripts: Option<Scripts> = None;
         loop {
             // Kept until it is ready. Starting over could lose an event.
             let mut next = query.events.next();
@@ -141,12 +160,12 @@ impl<F: Fn()> Turns<'_, F> {
                         }
                     }, if scripts.is_none() && !self.is_ended_for_command => {
                         match self.claim_follow_ups() {
-                            Ok(claimed) => scripts = claimed,
+                            Ok(claimed) => *scripts = claimed,
                             Err(error) => self.follow_up_failed(&error),
                         }
                     }
                     done = async { scripts.as_mut().expect("polled only when set").await }, if scripts.is_some() => {
-                        scripts = None;
+                        *scripts = None;
                         if let Err(error) = done.map_err(Error::from).flatten().and_then(|keep| self.push(&keep)) {
                             self.follow_up_failed(&error);
                         }
@@ -193,7 +212,7 @@ impl<F: Fn()> Turns<'_, F> {
         }
         if self.input.is_closed() {
             log("The query closed while scripts ran — leaving their message(s) to the next one");
-            return self.mailbox.release(messages.iter().map(|m| m.id.as_str()));
+            return release(self.mailbox, messages);
         }
         let prompt = format_messages(messages, self.mailbox, &self.runner.clock)?;
         log(&format!("Pushing {} follow-up message(s) into active query", messages.len()));

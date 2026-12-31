@@ -115,8 +115,10 @@ for (const step of steps) {
     if (launch >= launches.length - 1) record('done', true);
     if (step.insert) {
       const later = `import { insert } from ${JSON.stringify(new URL('./mailbox.mjs', import.meta.url).href)};
-        setTimeout(() => insert(${JSON.stringify(at('workspace/inbound.db'))}, ${JSON.stringify(step.insert)}), 200);`;
-      spawn(process.execPath, ['--no-warnings', '--input-type=module', '-e', later], { detached: true, stdio: 'ignore' }).unref();
+        // Once this process is gone, and after a moment for the runner to see that.
+        const gone = () => setTimeout(() => insert(${JSON.stringify(at('workspace/inbound.db'))}, ${JSON.stringify(step.insert)}), 200);
+        process.connected ? process.on('disconnect', gone) : gone();`;
+      spawn(process.execPath, ['--no-warnings', '--input-type=module', '-e', later], { detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
     }
     process.stderr.write(step.stderr ?? '', () => process.exit(step.exit));
     await new Promise(() => {});
