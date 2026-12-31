@@ -1,6 +1,6 @@
 use crate::cli::Args;
 use crate::cli::resource::{Access, Column, Operation, Resource, Run};
-use crate::db::sessions::{Session, is_task_thread, task_thread_id};
+use crate::db::sessions::{Session, series_of_thread, task_thread_id};
 use crate::host::Host;
 use crate::scheduling::{self, Origin};
 use anyhow::{Context, Result, bail, ensure};
@@ -288,8 +288,7 @@ fn append_log(host: &Rc<Host>, args: &Args, caller: &CallerContext) -> Result<Va
     if let (None, CallerContext::Agent { session_id, .. }) = (&series, caller) {
         // A task's own session.
         let thread = host.db.session(session_id)?.and_then(|session| session.thread_id);
-        let thread = thread.filter(|thread| is_task_thread(Some(thread)));
-        series = thread.and_then(|thread| thread.split_once(':').map(|(_, series)| series.to_string()));
+        series = thread.and_then(|thread| series_of_thread(&thread).map(String::from));
     }
     let series = series.context("--id is required (no task session to derive it from)")?;
     let group = group_of(args, caller).context("could not resolve the agent group")?;

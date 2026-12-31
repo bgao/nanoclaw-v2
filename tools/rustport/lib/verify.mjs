@@ -51,6 +51,13 @@ export const scenarioSymbols = (scenario) => [
   ...(scenario.covers ?? []),
 ];
 
+/** The scenarios that say something about these modules. */
+export const scenariosOf = (config, ids) =>
+  loadScenarios(config).filter((s) => scenarioSymbols(s).some((symbol) => ids.includes(symbol.split('#')[0])));
+
+/** The steps that have a result. */
+const compared = (scenario) => scenario.steps.filter((step) => !('advance' in step));
+
 /** Run one side of a scenario in its own folder and return the answers plus the files and databases left behind. */
 async function play(config, scenario, side) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rustport-scenario-'));
@@ -125,6 +132,18 @@ function normalize(config, scenario, value) {
         }),
       s,
     );
+  // Names are given in the order of the keys, so that two objects with the same content get the same.
+  const nameAll = (v) => {
+    if (typeof v === 'string') text(v);
+    else if (Array.isArray(v)) v.forEach(nameAll);
+    else if (v && typeof v === 'object') {
+      for (const key of Object.keys(v).sort()) {
+        text(key);
+        nameAll(v[key]);
+      }
+    }
+  };
+  nameAll(value);
   const visit = (v) => {
     if (typeof v === 'string') return text(v);
     if (Array.isArray(v)) return v.map(visit);
@@ -142,12 +161,27 @@ export async function recordScenarios(config, scenarios, log) {
     const unstable = difference(first, second);
     if (unstable) throw new UserError(`Scenario ${scenario.name} gives a different answer each time. Add a "normalize" rule. ${unstable}`);
     first.results.forEach((result, index) => {
-      const step = scenario.steps.filter((s) => !s.advance)[index];
+      const step = compared(scenario)[index];
       if (result.err !== undefined && !step.throws) log(`  ${scenario.name} step ${index} (${step.call ?? step.new}) throws: ${result.err.slice(0, 200)}`);
       if (result.opaque) log(`  ${scenario.name} step ${index} returns a ${result.opaque}, which cannot be compared. Use "as".`);
     });
     writeJson(goldenFile(config, scenario.name), first);
   });
+}
+
+const OUTDATED = 'the golden result is out of date. Run "rustport record --scenarios".';
+
+/** Whether the original still gives the answers that are stored. */
+export async function verifyRecordings(config, ids, ported, scenarios) {
+  const cases = ids.flatMap((id) => loadCases(config, id)).filter((c) => ported.has(c.fn));
+  const answers = await runOriginal(config, cases.map((c, id) => ({ id, clock: CLOCK, steps: [{ call: c.fn, args: c.args }] })));
+  const changed = new Set(cases.filter((c, id) => compareResult(answers.get(id).results[0], c.out)).map((c) => c.fn));
+  const problems = [...changed].map((fn) => `The recorded cases of ${fn} are out of date. Run "rustport record"`);
+  await mapLimit(scenarios, 4, async (scenario) => {
+    const golden = readJson(goldenFile(config, scenario.name));
+    if (golden && difference(golden, await play(config, scenario, 'original'))) problems.push(`Scenario ${scenario.name}: ${OUTDATED}`);
+  });
+  return problems;
 }
 
 export async function verifyScenarios(config, scenarios) {
@@ -161,7 +195,8 @@ export async function verifyScenarios(config, scenarios) {
     } catch (error) {
       return void failures.push({ scenario: scenario.name, difference: error.message });
     }
-    const steps = scenario.steps.filter((s) => !s.advance);
+    const steps = compared(scenario);
+    if (golden.results.length !== steps.length) return void failures.push({ scenario: scenario.name, difference: OUTDATED });
     for (const [i, expected] of golden.results.entries()) {
       const found = compareResult(expected, port.results[i] ?? {});
       if (found) return void failures.push({ scenario: scenario.name, step: i, call: steps[i].call ?? steps[i].new, difference: found });

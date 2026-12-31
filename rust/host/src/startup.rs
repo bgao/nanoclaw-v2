@@ -174,7 +174,7 @@ impl Host {
             stopped_at: None,
         })?;
         let host = self.clone();
-        spawn_local(async move {
+        let renewals = spawn_local(async move {
             loop {
                 sleep(RENEWAL).await;
                 let fields = json!({"instanceId": host.instance_id});
@@ -185,10 +185,14 @@ impl Host {
                 }
             }
         });
+        self.lease.replace(Some(renewals.abort_handle()));
         Ok(())
     }
 
     pub fn end_lease(&self) {
+        if let Some(renewals) = self.lease.take() {
+            renewals.abort();
+        }
         shadow("host-lease-stop", self.db.mark_host_stopped(&self.instance_id, &date::now_iso()));
     }
 }

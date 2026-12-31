@@ -18,8 +18,10 @@ use jsrt::{date, json};
 use nanoclaw_core::config::Config;
 use nanoclaw_core::mailbox::SqliteAgentMailbox;
 use nanoclaw_core::{id, log};
+use std::cell::RefCell;
 use std::rc::Rc;
 use tokio::sync::watch;
+use tokio::task::AbortHandle;
 
 pub struct Host {
     pub config: Config,
@@ -42,6 +44,8 @@ pub struct Host {
     pub(crate) deliveries: Deliveries,
     pub(crate) upkeep: Upkeep,
     pub(crate) limits: Limits,
+    /// Keeps our lease as a live host.
+    pub(crate) lease: RefCell<Option<AbortHandle>>,
     is_ready: watch::Sender<bool>,
 }
 
@@ -82,6 +86,7 @@ impl Host {
             deliveries: Deliveries::default(),
             upkeep: Upkeep::default(),
             limits: Limits::new(&config.absolute_ceiling_ms_raw(), &config.claim_stuck_ms_raw()),
+            lease: RefCell::default(),
             is_ready: watch::Sender::new(false),
             install,
             db,
@@ -119,6 +124,7 @@ impl Host {
     ///
     /// Containers stay, for the next host to take over.
     pub async fn stop(&self) {
+        self.containers.leave();
         self.stop_gateway_approvals().await;
         self.end_lease();
         self.deliveries.stop();

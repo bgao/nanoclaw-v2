@@ -177,6 +177,11 @@ impl AnchoredDir {
         }
     }
 
+    /// Copy one file of `source` here, piece by piece: its size is up to the agent. Fails if the name is taken.
+    pub fn copy_new(&self, source: &AnchoredDir, name: &str) -> Result<()> {
+        copy_file(source, self, name)
+    }
+
     /// Copy these files (`name` or `folder/name`, any depth) into a new folder here.
     pub fn copy_files(&self, source: &AnchoredDir, name: &str, files: &[String]) -> Result<()> {
         self.make_dir(name)?;

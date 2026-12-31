@@ -55,28 +55,47 @@ export function plainEnv(more = {}) {
   return { ...Object.fromEntries(PLAIN.filter((name) => name in process.env).map((name) => [name, process.env[name]])), ...more };
 }
 
+/** Ways to end the commands that run now. They do not hear Ctrl-C themselves. */
+const running = new Set();
+process.on('exit', () => running.forEach((kill) => kill()));
+for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(signal, () => process.exit(code));
+
 /** Run a command to completion. Kills it, and says so, when it outlives `timeoutMs`. */
 export function run(argv, { cwd, input, env, timeoutMs = 600_000, inherit = false, plain = false } = {}) {
   return new Promise((resolve) => {
+    // A group of its own, so that what it started ends with it. One that uses our terminal has to stay in ours.
     const child = spawn(argv[0], argv.slice(1), {
       cwd,
+      detached: !inherit,
       env: plain ? plainEnv(env) : { ...process.env, ...env },
       stdio: [input === undefined ? 'ignore' : 'pipe', inherit ? 'inherit' : 'pipe', inherit ? 'inherit' : 'pipe'],
     });
     const out = [];
     const err = [];
     let timedOut = false;
+    const kill = () => {
+      try {
+        process.kill(inherit ? child.pid : -child.pid, 'SIGKILL');
+      } catch {
+        // It has ended.
+      }
+    };
+    if (!inherit) running.add(kill);
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill('SIGKILL');
+      kill();
+      // Something that left the group can still hold the pipes open.
+      setTimeout(() => [child.stdout, child.stderr].forEach((pipe) => pipe?.destroy()), 2000).unref();
     }, timeoutMs);
     child.stdout?.on('data', (chunk) => out.push(chunk));
     child.stderr?.on('data', (chunk) => err.push(chunk));
     child.on('error', (error) => {
+      running.delete(kill);
       clearTimeout(timer);
       resolve({ code: 127, stdout: '', stderr: String(error), timedOut });
     });
     child.on('close', (code) => {
+      running.delete(kill);
       clearTimeout(timer);
       resolve({ code: code ?? 1, stdout: Buffer.concat(out).toString(), stderr: Buffer.concat(err).toString(), timedOut });
     });

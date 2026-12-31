@@ -5,6 +5,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_TIME: i64 = 8_640_000_000_000_000;
 
+/// 400 years.
+const CYCLE: i64 = 146_097 * 86_400_000;
+
 thread_local! {
     static FROZEN: Cell<Option<i64>> = const { Cell::new(None) };
 }
@@ -25,9 +28,14 @@ pub fn utc(ms: i64) -> Option<DateTime<Utc>> {
 
 /// `new Date(ms).toISOString()`. `None` where JavaScript throws `Invalid time value`.
 pub fn to_iso(ms: i64) -> Option<String> {
-    let date = utc(ms)?;
+    if ms.abs() > MAX_TIME {
+        return None;
+    }
+    // The calendar repeats every 400 years, and chrono ends before JavaScript does.
+    let cycles = ms.div_euclid(CYCLE);
+    let date = utc(ms - cycles * CYCLE)?;
     let time = date.format("%m-%dT%H:%M:%S%.3fZ");
-    Some(match date.year() {
+    Some(match i64::from(date.year()) + 400 * cycles {
         year @ 0..=9999 => format!("{year:04}-{time}"),
         year => format!("{}{:06}-{time}", if year < 0 { '-' } else { '+' }, year.abs()),
     })
@@ -60,9 +68,10 @@ fn local_to_utc(local: NaiveDateTime) -> Option<i64> {
 pub fn resolve<Z: TimeZone>(zone: &Z, local: NaiveDateTime) -> Option<i64> {
     match zone.from_local_datetime(&local).earliest() {
         Some(date) => Some(date.timestamp_millis()),
-        None => {
-            let before = zone.from_local_datetime(&(local - chrono::Duration::hours(3))).earliest()?;
-            Some(before.timestamp_millis() + 3 * 3_600_000)
-        }
+        // Skipped. Zones that crossed the date line left out a whole day.
+        None => [3, 27].into_iter().find_map(|hours| {
+            let before = zone.from_local_datetime(&(local - chrono::Duration::hours(hours))).earliest()?;
+            Some(before.timestamp_millis() + hours * 3_600_000)
+        }),
     }
 }

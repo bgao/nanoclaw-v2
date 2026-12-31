@@ -10,15 +10,16 @@ pub fn parse(text: &str) -> Result<Value, serde_json::Error> {
     // JSON.parse allows only these four, and rejects a byte order mark.
     match serde_json::from_str::<Value>(text) {
         Ok(value) => Ok(settle(value)),
-        Err(error) => match replace_lone_surrogates(text) {
+        Err(error) => match replace_what_rust_refuses(text) {
             Some(fixed) => serde_json::from_str(&fixed).map(settle),
             None => Err(error),
         },
     }
 }
 
-/// `\ud83d` without its other half is legal in JavaScript. It becomes U+FFFD here.
-fn replace_lone_surrogates(text: &str) -> Option<String> {
+/// Two things are legal in JavaScript only. `\ud83d` without its other half becomes U+FFFD here.
+/// A number too large for a double is infinite there, and null here, as `JSON.stringify` writes it.
+fn replace_what_rust_refuses(text: &str) -> Option<String> {
     let unit = |at: usize| -> Option<u32> {
         let hex = text.get(at..at + 6)?.strip_prefix("\\u")?;
         u32::from_str_radix(hex, 16).ok()
@@ -26,9 +27,25 @@ fn replace_lone_surrogates(text: &str) -> Option<String> {
     let mut out = String::with_capacity(text.len());
     let mut changed = false;
     let mut at = 0;
+    let mut in_string = false;
     while at < text.len() {
-        if text.as_bytes()[at] != b'\\' {
-            let end = text[at..].find('\\').map_or(text.len(), |n| at + n);
+        let c = text.as_bytes()[at];
+        if !in_string && (c == b'-' || c.is_ascii_digit()) {
+            let is_part = |c: char| c.is_ascii_digit() || "+-.eE".contains(c);
+            let end = text[at..].find(|c| !is_part(c)).map_or(text.len(), |n| at + n);
+            let is_infinite = text[at..end].parse::<f64>().is_ok_and(f64::is_infinite);
+            out.push_str(if is_infinite { "null" } else { &text[at..end] });
+            changed |= is_infinite;
+            at = end;
+            continue;
+        }
+        if c == b'"' {
+            in_string = !in_string;
+        }
+        if c != b'\\' {
+            let end =
+                text[at + 1..].find(|c: char| c == '"' || c == '\\' || !in_string && (c == '-' || c.is_ascii_digit()));
+            let end = end.map_or(text.len(), |n| at + 1 + n);
             out.push_str(&text[at..end]);
             at = end;
             continue;
@@ -60,12 +77,17 @@ pub fn settle(value: Value) -> Value {
         Value::Array(items) => Value::Array(items.into_iter().map(settle).collect()),
         Value::Object(map) => {
             let mut entries: Vec<(String, Value)> = map.into_iter().map(|(k, v)| (k, settle(v))).collect();
-            if entries.iter().any(|(k, _)| array_index(k).is_some()) {
-                entries.sort_by_key(|(k, _)| array_index(k).map_or(u64::MAX, u64::from));
-            }
+            sort_indexes(&mut entries, |(key, _)| key);
             Value::Object(Map::from_iter(entries))
         }
         other => other,
+    }
+}
+
+/// Integer-like keys come first, in ascending order.
+fn sort_indexes<T>(entries: &mut [T], key: impl Fn(&T) -> &str) {
+    if entries.iter().any(|entry| array_index(key(entry)).is_some()) {
+        entries.sort_by_key(|entry| array_index(key(entry)).map_or(u64::MAX, u64::from));
     }
 }
 
@@ -93,7 +115,7 @@ pub fn stringify(value: &Value) -> String {
 /// `JSON.stringify(value, null, spaces)`
 pub fn stringify_pretty(value: &Value, spaces: usize) -> String {
     let mut out = String::new();
-    write(&mut out, value, &" ".repeat(spaces), 0);
+    write(&mut out, value, &" ".repeat(spaces.min(10)), 0);
     out
 }
 
@@ -127,7 +149,9 @@ fn write(out: &mut String, value: &Value, indent: &str, depth: usize) {
         Value::Object(map) if map.is_empty() => out.push_str("{}"),
         Value::Object(map) => {
             out.push('{');
-            for (i, (key, item)) in map.iter().enumerate() {
+            let mut entries: Vec<(&String, &Value)> = map.iter().collect();
+            sort_indexes(&mut entries, |(key, _)| key);
+            for (i, (key, item)) in entries.into_iter().enumerate() {
                 if i > 0 {
                     out.push(',');
                 }

@@ -4,7 +4,7 @@ import { loadCases } from './record.mjs';
 import { portedFunctions } from './probe.mjs';
 import { expand, indexRust, loadWaivers } from './rust-index.mjs';
 import { coversOf } from './trace.mjs';
-import { loadScenarios, scenarioSymbols, verifyCases, verifyScenarios } from './verify.mjs';
+import { scenarioSymbols, scenariosOf, verifyCases, verifyRecordings, verifyScenarios } from './verify.mjs';
 import { readJson, run, writeJson } from './util.mjs';
 
 const ledgerFile = (config) => config.file('ledger.json');
@@ -48,7 +48,8 @@ export async function gate(config, inventory, ids, { checks = true, log = () => 
   const registered = await portedFunctions(config);
   const cases = await verifyCases(config, ids, registered);
   problems.push(...describe(cases.failures));
-  const scenarios = loadScenarios(config).filter((s) => scenarioSymbols(s).some((symbol) => ids.includes(symbol.split('#')[0])));
+  const scenarios = scenariosOf(config, ids);
+  if (checks) problems.push(...(await verifyRecordings(config, ids, registered, scenarios)));
   const failed = await verifyScenarios(config, scenarios);
   problems.push(...failed.map((f) => `Scenario ${f.scenario}${f.step === undefined ? '' : ` step ${f.step} ${f.call}`}: ${f.difference}`));
   const played = new Set(scenarios.flatMap(scenarioSymbols));

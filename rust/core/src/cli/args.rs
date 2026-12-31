@@ -54,8 +54,13 @@ pub fn normalize_args(raw: &Value) -> Result<Map<String, Value>> {
         // Two spellings of one flag must agree; never let key order pick one.
         // (Frames queued for approval by older hosts can carry both, equal.)
         if let Some(prior) = seen.get(&canonical) {
-            let plain = !value.is_object() && !value.is_array();
-            if !plain || out.get(&canonical) != Some(value) {
+            let is_same = match (out.get(&canonical), value) {
+                // 1 and 1.0 are one number.
+                (Some(Value::Number(prior)), Value::Number(value)) => prior.as_f64() == value.as_f64(),
+                (_, Value::Object(_) | Value::Array(_)) => false,
+                (prior, value) => prior == Some(value),
+            };
+            if !is_same {
                 bail!("--{prior} and --{key} are the same flag; pass it once");
             }
         }

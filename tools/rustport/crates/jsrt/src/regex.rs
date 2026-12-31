@@ -6,7 +6,10 @@ pub type Captures<'t> = fancy_regex::Captures<'t, str>;
 const SPACE: &str = r"\t\n\x0B\x0C\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}";
 const BREAKS: &str = r"\n\r\u{2028}\u{2029}";
 
-/// Compile `/pattern/flags`. Of the flags, `i`, `m`, `s` and `u` change the result; `g` and `y` belong to the caller.
+/// Compile `/pattern/flags`. Of the flags, `i`, `m` and `s` change the result; `g` and `y` belong to the caller.
+///
+/// Always matches whole characters, as with `u`. Without `u`, JavaScript sees two units in an emoji:
+/// `/^.$/` does not match one there, and does here.
 pub fn compile(pattern: &str, flags: &str) -> Result<Regex, String> {
     let translated = translate(pattern, flags)?;
     Regex::new(&translated).map_err(|error| format!("Invalid regular expression: /{pattern}/{flags}: {error}"))
@@ -100,20 +103,19 @@ fn translate(pattern: &str, flags: &str) -> Result<String, String> {
     Ok(out)
 }
 
+/// `2}`, `2,}` or `2,3}`, and anything after it.
 fn is_count(rest: &[char]) -> bool {
-    let end = rest.iter().position(|c| *c == '}').unwrap_or(0);
-    end > 0 && rest[0].is_ascii_digit() && rest[..end].iter().all(|c| c.is_ascii_digit() || *c == ',')
+    rest.iter().position(|c| *c == '}').is_some_and(|end| is_range(&rest[..end]))
+}
+fn is_range(text: &[char]) -> bool {
+    let mut parts = text.split(|c| *c == ',');
+    let is_number = |part: &[char]| part.iter().all(char::is_ascii_digit);
+    let from = parts.next().is_some_and(|from| !from.is_empty() && is_number(from));
+    from && parts.next().is_none_or(is_number) && parts.next().is_none()
 }
 
 fn closes_count(before: &[char]) -> bool {
-    match before.iter().rposition(|c| *c == '{') {
-        Some(at) => {
-            at + 1 < before.len()
-                && before[at + 1].is_ascii_digit()
-                && before[at + 1..].iter().all(|c| c.is_ascii_digit() || *c == ',')
-        }
-        None => false,
-    }
+    before.iter().rposition(|c| *c == '{').is_some_and(|at| is_range(&before[at + 1..]))
 }
 
 fn escape(out: &mut String, chars: &[char], i: &mut usize, next: char, in_class: bool) {
@@ -153,18 +155,20 @@ fn escape(out: &mut String, chars: &[char], i: &mut usize, next: char, in_class:
             push_code(hex(*i + 1, end - *i - 1).unwrap_or(0xfffd));
             *i = (end + 1).min(chars.len());
         }
-        'u' => match hex(*i, 4) {
-            Some(high @ 0xd800..=0xdbff) if chars.get(*i + 4) == Some(&'\\') && chars.get(*i + 5) == Some(&'u') => {
-                let low = hex(*i + 6, 4).unwrap_or(0xdc00);
-                push_code(0x10000 + ((high - 0xd800) << 10) + (low.wrapping_sub(0xdc00) & 0x3ff));
-                *i += 10;
+        'u' => {
+            let follows = chars.get(*i + 4) == Some(&'\\') && chars.get(*i + 5) == Some(&'u');
+            match (hex(*i, 4), follows.then(|| hex(*i + 6, 4)).flatten()) {
+                (Some(high @ 0xd800..=0xdbff), Some(low @ 0xdc00..=0xdfff)) => {
+                    push_code(0x10000 + ((high - 0xd800) << 10) + (low - 0xdc00));
+                    *i += 10;
+                }
+                (Some(code), _) => {
+                    push_code(code);
+                    *i += 4;
+                }
+                (None, _) => out.push('u'),
             }
-            Some(code) => {
-                push_code(code);
-                *i += 4;
-            }
-            None => out.push('u'),
-        },
+        }
         'p' | 'P' if chars.get(*i) == Some(&'{') => {
             let end = chars[*i..].iter().position(|c| *c == '}').map_or(chars.len(), |n| *i + n + 1);
             out.push('\\');

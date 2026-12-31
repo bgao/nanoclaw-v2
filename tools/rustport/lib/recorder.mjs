@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { encode } from './codec.mjs';
+import { encodeArguments } from './codec.mjs';
 
 // Tests may mock timers, fs and globals, so take what is needed before they run.
 const { appendFileSync } = fs;
@@ -19,7 +19,7 @@ globalThis.__rustportWrap = (id, fn) =>
         const calls = seen.get(id) ?? seen.set(id, new Set()).get(id);
         if (calls.size < maxPerFunction) {
           try {
-            const line = JSON.stringify({ fn: id, args: args.map((arg) => encode(arg)) });
+            const line = JSON.stringify({ fn: id, args: encodeArguments(args) });
             if (line.length <= maxBytes && !calls.has(line)) {
               calls.add(line);
               appendFileSync(file, `${line}\n`);

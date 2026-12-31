@@ -85,6 +85,8 @@ struct Scanner<'a> {
 
 impl<'a> Scanner<'a> {
     fn new(text: &'a str) -> Self {
+        // V8 takes NUL for the end.
+        let text = text.split('\0').next().unwrap_or(text);
         let mut scanner = Self { rest: text, next: Token::End, word_length: 0 };
         scanner.next = scanner.scan();
         scanner

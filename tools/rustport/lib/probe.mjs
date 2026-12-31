@@ -80,7 +80,7 @@ export async function runPort(config, requests, { cwd, env } = {}) {
       input: requests.map((r) => JSON.stringify(r)).join('\n') + '\n',
     });
     const answers = parse(result.stdout);
-    if (answers.size !== requests.length) {
+    if (result.code !== 0 || answers.size !== requests.length) {
       const missing = requests.find((r) => !answers.has(r.id));
       throw new UserError(
         `The Rust probe stopped (exit ${result.code}) at ${JSON.stringify(missing?.steps[0])?.slice(0, 500)}\n${result.stderr.slice(-2000)}`,

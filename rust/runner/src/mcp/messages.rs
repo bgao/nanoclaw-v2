@@ -8,6 +8,7 @@ use crate::message_id;
 use crate::session::{Route, destination_thread, reply_route};
 use anyhow::{Context, Result};
 use jsrt::Value;
+use nanoclaw_core::attachments::is_safe_attachment_name;
 use nanoclaw_core::mailbox::OutboundWrite;
 
 impl Tools {
@@ -71,6 +72,9 @@ impl Tools {
             Some(name) => name.into(),
             None => source.file_name().unwrap_or_default().to_string_lossy().into_owned(),
         };
+        if !is_safe_attachment_name(&name) {
+            return Ok(Err(format!("filename must be a plain file name: {name}")));
+        }
         let message =
             crate::poll_loop::reply(&route, &jsrt::json!({ "text": args.text("text").unwrap_or(""), "files": [name] }));
         let outbox = self.outbox.join(&message.id);

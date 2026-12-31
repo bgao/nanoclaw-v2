@@ -57,8 +57,12 @@ fn sessions(p: &mut Probe) {
         session_db::ensure_schema(&PathBuf::from(a.text(0)?), side)?;
         Ok(undefined())
     });
-    for name in ["openInboundDb", "openOutboundDb", "openOutboundDbRw"] {
-        p.call(&format!("{DB}#{name}"), |a| a.keep(PathBuf::from(a.text(0)?)));
+    for (name, is_writable) in [("openInboundDb", true), ("openOutboundDb", false), ("openOutboundDbRw", true)] {
+        p.call(&format!("{DB}#{name}"), move |a| {
+            let path = PathBuf::from(a.text(0)?);
+            drop(if is_writable { session_db::open_rw(&path) } else { session_db::open_read_only(&path) }?);
+            a.keep(path)
+        });
     }
     p.call(&format!("{DB}#migrateMessagesInTable"), |a| {
         session_db::migrate_messages_in_table(&session_db::open_rw(&a.handle::<PathBuf>(0)?)?)?;

@@ -97,6 +97,7 @@ async function converse(implementation, name, scenario, schema) {
   await sleep(1200);
   child.kill('SIGTERM');
   await exit;
+  if (!isDone()) throw new Error(`"${name}" did not finish in ${implementation}:\n${fs.readFileSync(path.join(root, 'stderr.log'), 'utf8').slice(-3000)}`);
   const outbound = path.join(root, 'workspace/outbound.db');
   const listed = (dir) =>
     fs.existsSync(path.join(root, dir))
@@ -131,6 +132,8 @@ function tidy(root, seen) {
   const text = JSON.stringify(seen, null, 1)
     .replaceAll(root, '<root>')
     .replace(/\.rotated-\d+/g, '.rotated-<now>')
+    .replace(/\d{4}-\d\d-\d\d-conversation-\d{4}/g, '<now>-conversation')
+    .replace(/Archived: [^\\]*/g, 'Archived: <now>')
     .replace(/bun \/app\/src\/memory\/hook\.ts|[^"\\]*agent-runner memory-hook/g, '<memory hook>')
     .replace(/(?:msg|cli)-\d+-[a-z0-9]{1,6}/g, name)
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/g, name)
@@ -151,13 +154,16 @@ async function runCommand(implementation, index, { program = 'ncl', args, input,
   child.stderr.setEncoding('utf8').on('data', (d) => (stderr += d));
   // It may not read its input at all.
   child.stdin.on('error', () => {}).end(input ?? '');
-  const exit = new Promise((resolve) => child.on('close', resolve));
+  let isOver = false;
+  const exit = new Promise((resolve) => child.on('close', (code) => resolve((isOver = true) && code)));
+  const limit = setTimeout(() => child.kill('SIGKILL'), 40_000);
   const outbound = path.join(root, 'workspace/outbound.db');
-  for (let sent = []; frame && !sent.length; await sleep(50)) {
+  for (let sent = []; frame && !sent.length && !isOver; await sleep(50)) {
     sent = rows(outbound, 'SELECT id FROM messages_out');
     if (sent.length) insert(path.join(root, 'workspace/inbound.db'), [{ id: 'answer', kind: 'system', content: { type: 'cli_response', requestId: sent[0].id, frame: { id: sent[0].id, ...frame } } }]);
   }
   const code = await exit;
+  clearTimeout(limit);
   const sent = rows(outbound, 'SELECT id, kind, content FROM messages_out');
   return tidy(root, { code, stdout, stderr, sent, acknowledged: rows(outbound, 'SELECT message_id, status FROM processing_ack') });
 }

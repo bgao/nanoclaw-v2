@@ -28,7 +28,7 @@
       "ok": "<cwd>/data/v2.db"
     },
     {
-      "ok": "/tmp/t/x"
+      "ok": "<cwd>/u/x"
     },
     {
       "ok": ""

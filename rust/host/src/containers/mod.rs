@@ -64,6 +64,8 @@ pub struct Containers {
     closed: RefCell<Option<String>>,
     /// Goes up each time starting is closed.
     closings: Cell<u64>,
+    /// The host is stopping, and leaves its containers to the next one.
+    is_leaving: Cell<bool>,
 }
 
 impl Containers {
@@ -78,6 +80,9 @@ impl Containers {
     /// ts: src/container-runner.ts#getContainerStartedAtMs
     pub fn started_at(&self, session_id: &str) -> Option<i64> {
         self.running.borrow().get(session_id).map(|running| running.started_at)
+    }
+    pub fn leave(&self) {
+        self.is_leaving.set(true);
     }
     fn check_open(&self) -> Result<()> {
         match &*self.closed.borrow() {
@@ -110,6 +115,9 @@ impl Host {
         }
     }
     fn stop_all(self: &Rc<Self>, what: &str, reason: &str) {
+        if self.containers.is_leaving.get() {
+            return;
+        }
         let ids: Vec<String> = self.containers.running.borrow().keys().cloned().collect();
         log::error(what, json!({"reason": reason, "sessions": ids.len()}));
         for id in ids {

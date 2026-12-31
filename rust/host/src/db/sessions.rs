@@ -29,6 +29,11 @@ pub fn task_thread_id(series_id: &str) -> String {
     format!("{TASKS_SYSTEM_THREAD_ID}:{series_id}")
 }
 
+/// The series whose own session this is.
+pub fn series_of_thread(thread_id: &str) -> Option<&str> {
+    thread_id.strip_prefix(TASKS_SYSTEM_THREAD_ID)?.strip_prefix(':')
+}
+
 /// ts: src/db/sessions.ts#isTaskThread
 pub fn is_task_thread(thread_id: Option<&str>) -> bool {
     let rest = thread_id.and_then(|id| id.strip_prefix(TASKS_SYSTEM_THREAD_ID));

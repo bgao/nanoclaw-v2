@@ -115,6 +115,10 @@ pub struct Docker {
     policy: MountPolicy,
     /// The network without internet that agents must be on, if this install wants that.
     locked_network: Option<String>,
+    /// One look at that network at a time: two that find it missing would both make it.
+    locking: Mutex<()>,
+    /// A session has asked for the network. Before that there is nothing to look after.
+    is_lock_used: Cell<bool>,
     /// Every container handed out, so that a missed event can be made up for.
     known: RefCell<HashMap<String, Rc<Container>>>,
     watching: Cell<bool>,
@@ -122,7 +126,15 @@ pub struct Docker {
 
 impl Docker {
     pub fn new(install: String, policy: MountPolicy, locked_network: Option<String>) -> Self {
-        Self { install, policy, locked_network, known: RefCell::default(), watching: Cell::new(false) }
+        Self {
+            install,
+            policy,
+            locked_network,
+            locking: Mutex::default(),
+            is_lock_used: Cell::new(false),
+            known: RefCell::default(),
+            watching: Cell::new(false),
+        }
     }
 
     pub fn policy(&self) -> &MountPolicy {
@@ -358,12 +370,14 @@ impl Docker {
     /// The network may have gone since it was made, with a Docker restart for one.
     pub async fn reheal_network(&self, gateway: &GatewayAddress) -> Result<()> {
         match &self.locked_network {
-            Some(network) => self.lock_network(network, gateway).await,
-            None => Ok(()),
+            Some(network) if self.is_lock_used.get() => self.lock_network(network, gateway).await,
+            _ => Ok(()),
         }
     }
 
     async fn lock_network(&self, network: &str, gateway: &GatewayAddress) -> Result<()> {
+        self.is_lock_used.set(true);
+        let _turn = self.locking.lock().await;
         let refuse = |why: String| {
             anyhow!(
                 "Egress lockdown is on (NANOCLAW_EGRESS_LOCKDOWN=true) but {why}. Refusing to spawn with open egress."

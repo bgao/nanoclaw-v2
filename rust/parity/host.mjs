@@ -192,7 +192,7 @@ class World {
   async ncl(command, args = {}) {
     const answer = JSON.parse(await this.talk('data/ncl.sock', JSON.stringify({ id: '1', command, args })));
     // Ordered by random ids.
-    if (command === 'destinations-list') answer.data?.sort((a, b) => (a.created_at + a.local_name < b.created_at + b.local_name ? -1 : 1));
+    if (command === 'destinations-list' && Array.isArray(answer.data)) answer.data.sort((a, b) => (a.created_at + a.local_name < b.created_at + b.local_name ? -1 : 1));
     this.note(`ncl ${command} ${JSON.stringify(args)}`, answer);
     return answer.data;
   }
@@ -240,7 +240,7 @@ class World {
     const calls = lines(path.join(this.docker, 'calls.jsonl'));
     // The original also looks for helper containers, which nothing here starts.
     const isForHelpers = (call) => call.at(-1) === '{{.Names}}|{{.Label "nanoclaw-role"}}';
-    const isQuery = ([verb]) => ['info', 'ps', 'inspect', 'image', 'network'].includes(verb);
+    const isQuery = ([verb, action]) => ['info', 'ps', 'inspect', 'image'].includes(verb) || (verb === 'network' && ['inspect', 'ls'].includes(action));
     return { done: calls.filter((call) => !isQuery(call)), asked: [...new Set(calls.filter((call) => isQuery(call) && !isForHelpers(call)).map((call) => call.join(' ')))].sort() };
   }
 
@@ -283,19 +283,21 @@ class World {
     const known = new Map();
     const alias = (kind) => (found) => known.get(found) ?? (known.set(found, `<${kind} ${known.size + 1}>`), known.get(found));
     const near = (ms) => Math.abs(ms - Date.now()) < 3_600_000;
+    // A deadline or a pause must be the same on both sides, give or take how long the scenario took.
+    const about = (ms) => (ms > -300_000 && ms < 150_000 ? '<now>' : `<now and ${5 * Math.ceil(ms / 300_000)} min>`);
     let text = JSON.stringify(value).replaceAll(this.home, '<home>').replaceAll(this.gatewayUrl, '<gateway>');
     for (const [hidden, name] of [...this.hidden].sort(([a], [b]) => b.length - a.length)) text = text.replaceAll(hidden, name);
     text = text
       .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, alias('uuid'))
       .replace(/\b(\d{13})-([a-z0-9]{4,12})\b/g, alias('stamped'))
-      .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z/g, (iso) => (near(Date.parse(iso)) ? '<now>' : iso))
+      .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z/g, (iso) => (near(Date.parse(iso)) ? about(Date.parse(iso) - Date.now()) : iso))
       .replace(/\bga-[0-9a-f]{20}\b/g, alias('approval'))
       .replace(/,\\+"requestBinding\\+":\\+"[0-9a-f]{64}\\+"/g, '')
       .replace(/(\\?"pid\\?":)\d+/g, '$1"<pid>"')
       .replace(/\(in \d+s\) */g, '(soon) ')
       .replace(/  [0-2]s  /g, '  <short>  ')
       .replace(/\b\d{13}\b/g, (ms) => (near(Number(ms)) ? '<ms>' : ms))
-      .replace(/\b\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?\b/g, (local) => (near(Date.parse(local)) || near(Date.parse(local) - 3_600_000) ? '<local now>' : local));
+      .replace(/(?<!\d)\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?\b/g, (local) => (near(Date.parse(local)) || near(Date.parse(local) - 3_600_000) ? '<local now>' : local));
     // Names made from the start of an id.
     for (const [id, name] of known) if (name.startsWith('<uuid')) text = text.replaceAll(new RegExp(`(?<=-)${id.slice(0, 8)}\\b`, 'g'), `start of ${name}`);
     const tidied = JSON.parse(text);
@@ -316,7 +318,8 @@ class World {
 function* differences(a, b, at = '') {
   if (JSON.stringify(a) === JSON.stringify(b)) return;
   if (a && b && typeof a === 'object' && typeof b === 'object') {
-    if (Array.isArray(a) && Array.isArray(b) && a.length !== b.length) yield `${at}: ${a.length} items in typescript, ${b.length} in rust`;
+    if (Array.isArray(a) !== Array.isArray(b)) return void (yield `${at}: a list on one side only`);
+    if (Array.isArray(a) && a.length !== b.length) yield `${at}: ${a.length} items in typescript, ${b.length} in rust`;
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) yield* differences(a[key], b[key], `${at}/${key}`);
     const keys = (value) => Object.keys(value).filter((key) => key in a && key in b).join();
     if (!Array.isArray(a) && keys(a) !== keys(b)) yield `${at}: keys in another order`;
@@ -346,7 +349,7 @@ try {
           await world.prepare();
           if (scenario.before) await scenario.before(world);
           await world.start(scenario.first);
-          await Promise.resolve(scenario.play(world)).catch((error) => world.note('the script broke off', error.stack.split('\n').slice(0, 2)));
+          await scenario.play(world);
           await world.stop();
           return world.result();
         } catch (error) {
@@ -371,7 +374,8 @@ try {
   await Promise.all(Array.from({ length: Math.max(chosen.length, 1) }, work));
   console.log(`${checked} scenarios compared, ${failed} differ.`);
 } finally {
+  // When a scenario breaks off, the others still run. Their files must not hide why.
   if (process.env.KEEP) console.log(scratch);
-  else fs.rmSync(scratch, { recursive: true, force: true });
+  else try { fs.rmSync(scratch, { recursive: true, force: true }); } catch (error) { console.log(`left behind: ${scratch} (${error.code})`); }
 }
 process.exitCode = failed || !checked ? 1 : 0;

@@ -214,8 +214,12 @@ impl Sidecar {
     pub async fn stop(&self) {
         self.stopping.set(true);
         let Some(mut child) = self.child.take() else { return };
-        let _ = self.write(json!({"stop": true})).await;
-        if timeout(STOP_LIMIT, child.wait()).await.is_err() {
+        // It may have stopped reading too, so the limit covers asking.
+        let ended = async {
+            let _ = self.write(json!({"stop": true})).await;
+            child.wait().await
+        };
+        if timeout(STOP_LIMIT, ended).await.is_err() {
             let _ = child.kill().await;
         }
     }

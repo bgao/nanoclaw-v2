@@ -6,18 +6,19 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { decode, difference, encode } from '../lib/codec.mjs';
+import { decode, difference, encode, encodeArguments } from '../lib/codec.mjs';
 import { loadConfig } from '../lib/config.mjs';
 import { mutate, random } from '../lib/fuzz.mjs';
 import { gate, loadLedger, moduleState } from '../lib/gate.mjs';
 import { instrument } from '../lib/instrument.mjs';
 import { packet } from '../lib/packet.mjs';
 import { components, plan } from '../lib/plan.mjs';
+import { runOriginal } from '../lib/probe.mjs';
 import { buildCases, refuseSecrets, saveCases } from '../lib/record.mjs';
 import { expand } from '../lib/rust-index.mjs';
 import { scan } from '../lib/scan.mjs';
 import { trace } from '../lib/trace.mjs';
-import { globToRegExp, plainEnv } from '../lib/util.mjs';
+import { globToRegExp, plainEnv, run } from '../lib/util.mjs';
 import { recordScenarios } from '../lib/verify.mjs';
 
 const fixture = fileURLToPath(new URL('./fixture', import.meta.url));
@@ -86,6 +87,34 @@ test('values survive the trip between languages', () => {
   assert.match(difference({ a: null }, {}), /\$\.a: original null, Rust missing/);
 });
 
+test('what a copy would change is not recorded', () => {
+  assert.equal(JSON.stringify(encode(JSON.parse('{"__proto__":1}'))), '{"__proto__":1}');
+  assert.throws(() => encode(Object.assign(new Error('missing'), { code: 'ENOENT' })), /fields/);
+  const shared = {};
+  assert.throws(() => encodeArguments([shared, { shared }]), /shared/);
+  let reads = 0;
+  assert.throws(() => encodeArguments([{ get value() { return ++reads; } }]), /getter/);
+  assert.equal(reads, 0);
+  assert.equal(JSON.stringify(encodeArguments([1, { a: [2] }])), '[1,{"a":[2]}]');
+});
+
+test('the original is found under any name and has a working clock', async () => {
+  const { dir, config } = project();
+  fs.writeFileSync(path.join(dir, 'src/names.js'), 'function local(x) { return x + 1; }\nexport { local as other };\nexport default function main() { return [Date().slice(0, 15), Date.now(), new Date() instanceof Date, new Date(5).getTime()]; }\n');
+  const steps = [{ call: 'src/names.js#local', args: [2] }, { advance: 0 }, { call: 'src/names.js#main', args: [] }];
+  const { results } = (await runOriginal(config, [{ id: 0, clock: 86_400_000, steps }])).get(0);
+  assert.deepEqual(results, [{ ok: 3 }, { ok: ['Fri Jan 02 1970', 86_400_000, true, 5] }]);
+});
+
+test('a command that takes too long ends with all it started', async () => {
+  const began = Date.now();
+  const result = await run(['sh', '-c', 'sleep 60 & echo $!; wait'], { timeoutMs: 300 });
+  assert.ok(result.timedOut && Date.now() - began < 10_000);
+  // Gone, or a zombie where nobody collects them.
+  const { stdout: state } = await run(['ps', '-o', 'stat=', '-p', result.stdout.trim()]);
+  assert.match(state, /^(Z.*)?\s*$/);
+});
+
 test('instrumented code records calls and keeps line numbers', () => {
   const source = 'export function a(x) { return x }\nexport const b = (x) => a(x) + 1;\nfunction c() {}\nexport { c } // end';
   const out = instrument(ts, source, 'm.js', 'm.js');
@@ -130,6 +159,14 @@ test('a slice passes only with a faithful port, and goes stale when the original
   verdict = await gate(config, inventory, ids);
   assert.match(verdict.problems.join('\n'), /1 differences in src\/text.js#shorten/);
   assert.match(verdict.problems.join('\n'), /Scenario save: files.out.txt/);
+
+  // Recorded answers count only while the original still gives them.
+  fs.writeFileSync(path.join(dir, 'probe.mjs'), PROBE);
+  const text = fs.readFileSync(path.join(dir, 'src/text.js'), 'utf8');
+  fs.writeFileSync(path.join(dir, 'src/text.js'), text.replaceAll('…', '~'));
+  verdict = await gate(config, scan(config), ids);
+  assert.match(verdict.problems.join('\n'), /recorded cases of src\/text.js#shorten are out of date/);
+  assert.match(verdict.problems.join('\n'), /Scenario save: the golden result is out of date/);
 
   fs.appendFileSync(path.join(dir, 'src/text.js'), '\n// changed\n');
   assert.equal(moduleState(loadLedger(config), scan(config).modules['src/text.js']), 'stale');
@@ -189,6 +226,9 @@ test('nothing of this machine gets into the recorded cases', () => {
   const env = { API_TOKEN: 'a-real-secret-0123456789', SHORT: 'x' };
   assert.throws(() => refuseSecrets([{ fn: 'a.ts#f', args: [{ deep: `Bearer ${env.API_TOKEN}` }] }], env), /API_TOKEN.*Nothing was saved/);
   refuseSecrets([{ fn: 'a.ts#f', args: ['x'] }], env);
+  const before = process.env.API_TOKEN;
+  process.env.API_TOKEN = env.API_TOKEN;
+  after(() => (before === undefined ? delete process.env.API_TOKEN : (process.env.API_TOKEN = before)));
   assert.ok(!('API_TOKEN' in plainEnv()) && plainEnv({ A: '1' }).A === '1' && 'PATH' in plainEnv());
 });
 

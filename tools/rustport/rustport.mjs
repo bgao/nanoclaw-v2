@@ -14,13 +14,14 @@ import { sourceOf } from './lib/config.mjs';
 import { scan } from './lib/scan.mjs';
 import { trace } from './lib/trace.mjs';
 import { UserError, readJson, run, writeJson } from './lib/util.mjs';
-import { loadScenarios, recordScenarios, verifyCases, verifyScenarios } from './lib/verify.mjs';
+import { loadScenarios, recordScenarios, scenariosOf, verifyCases, verifyScenarios } from './lib/verify.mjs';
 
 const HELP = `rustport: port TypeScript or JavaScript to Rust with the original as the oracle
 
   init                       write a starter ${CONFIG_NAME}
   scan                       read the original and rebuild the slice plan
   record [--source NAME]     run the original's tests, keep function inputs and answers
+                             (--allow-failures also when some of its tests fail)
   record --scenarios [NAME]  play the scenarios through the original
   status [--json]            what is done, stale and left
   next                       the first slice that is ready to port
@@ -153,7 +154,7 @@ async function main() {
         await recordScenarios(config, list, log);
         return log(`${list.length} scenarios recorded`);
       }
-      const calls = await recordInputs(config, inventory, { only: flags.source, log });
+      const calls = await recordInputs(config, inventory, { only: flags.source, log, allowFailures: flags['allow-failures'] });
       const { cases, unstable, functions } = await buildCases(config, inventory, calls);
       saveCases(config, inventory, cases, flags.source && ((id) => sourceOf(config, id).name === flags.source));
       return log(`${calls.length} distinct calls seen, ${cases.length} cases kept for ${functions} functions, ${unstable} dropped as not repeatable`);
@@ -177,7 +178,7 @@ async function main() {
     case 'verify': {
       const ids = select(inventory, slices, names);
       const cases = await verifyCases(config, ids, await portedFunctions(config), { live: flags.live });
-      const scenarios = names.length ? [] : loadScenarios(config);
+      const scenarios = names.length ? scenariosOf(config, ids) : loadScenarios(config);
       const failed = await verifyScenarios(config, scenarios);
       describe(cases.failures).forEach(log);
       failed.forEach((f) => log(`Scenario ${f.scenario} ${f.call ?? ''}: ${f.difference}`));

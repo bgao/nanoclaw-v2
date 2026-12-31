@@ -23,9 +23,25 @@ pub fn parse(s: &str) -> f64 {
         if digits.is_empty() || !digits.chars().all(|c| c.is_digit(radix)) {
             return f64::NAN;
         }
-        return digits.chars().fold(0.0, |n, c| n * radix as f64 + c.to_digit(radix).unwrap_or(0) as f64);
+        return whole(digits, radix);
     }
     if decimal_prefix(s) == s.len() { decimal(s) } else { f64::NAN }
+}
+
+/// Digits of a radix that is a power of two, rounded once, at the end.
+fn whole(digits: &str, radix: u32) -> f64 {
+    let bits = radix.trailing_zeros();
+    let (mut n, mut left_out) = (0u128, 0u32);
+    for digit in digits.chars().filter_map(|c| c.to_digit(radix)) {
+        if n >> 120 == 0 {
+            n = n << bits | u128::from(digit);
+        } else {
+            // Too far down to count, but for whether it is exactly half way.
+            left_out += bits;
+            n |= u128::from(digit != 0);
+        }
+    }
+    n as f64 * 2f64.powi(left_out.min(2000) as i32)
 }
 
 /// `parseFloat(s)`: the longest leading number.

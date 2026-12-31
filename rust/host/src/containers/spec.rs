@@ -55,7 +55,7 @@ pub(crate) fn memory_mb(value: &str) -> Result<Option<u64>, SessionError> {
 
 /// ts: src/container-runner.ts#parsePidsLimit
 pub(crate) fn pids_limit(value: &str) -> Option<u64> {
-    let limit: f64 = value.trim().parse().ok()?;
+    let limit = jsrt::number::parse(value);
     (limit.is_finite() && limit > 0.0).then_some(limit as u64)
 }
 
@@ -211,6 +211,7 @@ mod tests {
             [pids_limit("2048"), pids_limit(""), pids_limit("-1"), pids_limit("x")],
             [Some(2048), None, None, None]
         );
+        assert_eq!(pids_limit("0x800"), Some(2048));
     }
 
     // verifies: src/container-runner.ts#mergeMounts

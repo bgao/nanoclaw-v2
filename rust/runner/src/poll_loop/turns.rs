@@ -253,7 +253,10 @@ impl<F: Fn()> Turns<'_, F> {
     }
 
     fn complete(&mut self) -> Result<()> {
-        self.mailbox.mark(std::mem::take(&mut self.unacknowledged), ProcessingStatus::Completed)
+        // Kept when that fails, for the next attempt.
+        self.mailbox.mark(&self.unacknowledged, ProcessingStatus::Completed)?;
+        self.unacknowledged.clear();
+        Ok(())
     }
 
     fn finish_turn(&mut self, result: &TurnResult) -> Result<()> {

@@ -12,7 +12,7 @@ Bun.plugin({
   setup(build) {
     build.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, (args) => {
       const text = fs.readFileSync(args.path, 'utf8');
-      const loader = /\.tsx?$|\.[cm]ts$/.test(args.path) ? 'ts' : 'js';
+      const loader = args.path.match(/\.[cm]?([jt]sx?)$/)[1];
       const id = modules[args.path];
       return { contents: (id && instrument(ts, text, id, args.path)) ?? text, loader };
     });

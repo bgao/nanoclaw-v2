@@ -303,6 +303,8 @@ function describeExport(ts, checker, sf, id, name, symbol, declaration) {
   if (ts.isEnumDeclaration(declaration)) return { ...entry, kind: 'enum' };
   const fn = ts.isFunctionDeclaration(declaration)
     ? declaration
+    : ts.isExportAssignment(declaration) && isFunctionLike(ts, declaration.expression)
+      ? declaration.expression
     : ts.isVariableDeclaration(declaration) && declaration.initializer && isFunctionLike(ts, declaration.initializer)
       ? declaration.initializer
       : null;

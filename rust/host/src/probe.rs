@@ -126,12 +126,9 @@ fn containers(p: &mut Probe) {
     p.call(&format!("{RUNNER}#mergeMounts"), |a| {
         let (ours, theirs) = (list(&a.value(0)), list(&a.value(1)));
         let mounts = |raw: &[Value]| raw.iter().map(mount).collect::<Result<Vec<_>>>();
-        let is = |raw: &Value, mount: &Mount| {
-            raw["containerPath"] == mount.container_path.as_str()
-                && raw["hostPath"].as_str().map(Path::new) == Some(&mount.host_path)
-        };
         let merged = merge_mounts(mounts(&ours)?, mounts(&theirs)?);
-        let raw = |mount: &Mount| ours.iter().chain(&theirs).find(|raw| is(raw, mount)).cloned();
+        let is = |raw: &Value, wanted: &Mount| mount(raw).is_ok_and(|mount| mount == *wanted);
+        let raw = |mount: &Mount| theirs.iter().chain(&ours).find(|raw| is(raw, mount)).cloned();
         Ok(merged.iter().filter_map(raw).collect())
     });
     p.call(&format!("{RUNNER}#parseMemoryMb"), |a| Ok(or_undefined(memory_mb(&a.opt_text(0).unwrap_or_default())?)));
@@ -329,7 +326,9 @@ fn conversations(p: &mut Probe) {
     });
     p.call(&format!("{FAN}#selectHotSessions"), |a| {
         let raw = list(&a.value(0));
-        let hot = echo::hot_sessions(raw.iter().map(session).collect(), &a.text(1)?, a.integer(2)?);
+        let Some(chat_id) = a.opt_text(1) else { return Ok(json!([])) };
+        let now = a.get(2).map_or_else(|| Ok(jsrt::date::now()), |_| a.integer(2))?;
+        let hot = echo::hot_sessions(raw.iter().map(session).collect(), &chat_id, now);
         let same = |session_: &Session| raw.iter().find(|raw| session(raw) == *session_).cloned();
         Ok(hot.iter().filter_map(same).collect())
     });
