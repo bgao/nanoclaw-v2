@@ -91,6 +91,11 @@ async fn serve(host: Rc<Host>, mut connection: UnixStream) {
 }
 
 /// ts: src/cli/socket-server.ts#isRequestFrame
-fn request(frame: Value) -> Result<RequestFrame, String> {
+fn request(mut frame: Value) -> Result<RequestFrame, String> {
+    // A list of arguments has names too: its positions.
+    if let Value::Array(items) = &frame["args"] {
+        let named = items.iter().enumerate().map(|(i, item)| (i.to_string(), item.clone()));
+        frame["args"] = Value::Object(named.collect());
+    }
     serde_json::from_value(frame).map_err(|_| "bad request shape".into())
 }

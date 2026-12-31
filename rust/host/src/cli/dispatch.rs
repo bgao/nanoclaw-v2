@@ -412,7 +412,7 @@ impl Host {
                 format!("Your `ncl {command}` request was approved but failed: {}", error.message)
             }
         };
-        self.notify_agent(session, &text).await
+        self.leave_note(session, "appr-note", &text)
     }
 }
 

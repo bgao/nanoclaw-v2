@@ -3,8 +3,9 @@ use super::{ApprovalRequest, LEGACY_APPROVAL_ACTION};
 use crate::db::pending::{ApprovalStatus, PendingApproval};
 use crate::host::Host;
 use crate::responses::{Card, Outcome, Response};
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use jsrt::{Value, date, json, string};
+use nanoclaw_core::approval_card::gateway_approval_presentation;
 use nanoclaw_core::ask_question::{NormalizedOption, normalize_options};
 use nanoclaw_core::{id, log};
 use std::cell::{Cell, RefCell};
@@ -122,9 +123,14 @@ impl Host {
             // Up from the start, so that a request in the first seconds is not refused.
             let is_first = ready.is_some();
             approvals.is_up.set(is_first || approvals.is_up.get());
-            let decide = |request| {
+            let decide = |request: ApprovalRequest| {
                 let host = self.clone();
-                async move { Ok(host.decide_gateway_request(&request).await) }
+                async move {
+                    let owner = host.db.agent_group(&request.agent_group_id)?;
+                    // Installations share the gateway. An error leaves the request to the others.
+                    owner.context("OneCLI approval belongs to another installation")?;
+                    Ok(host.decide_gateway_request(&request).await)
+                }
             };
             let mut following = Box::pin(self.gateway.follow_approvals(decide));
             let mut ended = timeout(READY, &mut following).await.ok();
@@ -253,7 +259,7 @@ impl Host {
         let connection = approvals.connection.get();
         let is_connected = || approvals.is_up.get() && connection == approvals.connection.get();
         check(request)?;
-        if !is_connected() || self.db.agent_group(&request.agent_group_id)?.is_none() {
+        if !is_connected() {
             return Ok(false);
         }
         let is_held = || approvals.held.borrow().values().any(|held| held.request_id == request.id);
@@ -289,10 +295,11 @@ impl Host {
             if !is_connected() {
                 return Ok(false);
             }
+            let shown = gateway_approval_presentation(&serde_json::to_value(request)?)?;
             let approval_id = format!("ga-{}", id::hex(&id::random_bytes::<10>()));
             let options = options();
             let card = json!({"type": "ask_question", "requirePresentation": false, "questionId": approval_id,
-                "title": request.title, "question": request.question, "options": options});
+                "title": shown.title, "question": shown.question, "options": options});
             let message_id = self.send_to(&chat, None, card).await?;
             let payload = json!({"gatewayProvider": "onecli", "audit": request.audit, "threadId": null});
             let is_new = self.db.create_pending_approval(&PendingApproval {
@@ -309,8 +316,8 @@ impl Host {
                 platform_message_id: message_id,
                 expires_at: date::to_iso(deadline),
                 status: ApprovalStatus::Pending,
-                title: request.title.clone(),
-                question: request.question.clone(),
+                title: shown.title,
+                question: shown.question,
                 options_json: serde_json::to_string(&options)?,
                 approver_user_id: Some(user),
             })?;

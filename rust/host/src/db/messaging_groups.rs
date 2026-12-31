@@ -23,7 +23,7 @@ row!(
         /// The adapter that serves it: the channel's name, unless there are several of a kind.
         instance: String,
         name: Option<String>,
-        is_group: bool,
+        is_group: bool = false,
         /// Text, because a database can hold a policy this version does not know.
         unknown_sender_policy: String,
         denied_at: Option<String>,
