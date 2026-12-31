@@ -132,6 +132,7 @@ async fn run() -> Result<()> {
         clock: Clock::from_env(),
         cwd: paths::agent_dir(),
         instructions: Some(instructions),
+        finished_scripts: Default::default(),
     })
     .await
 }
