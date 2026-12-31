@@ -101,7 +101,7 @@ for (const step of steps) {
   if (step.tool) await tool(step.tool, filled(step.args ?? {}));
   if (step.insert && step.exit === undefined) {
     // Someone writes after what was said so far has been read. The Rust runner takes a message at once.
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 600));
     insert(at('workspace/inbound.db'), step.insert);
   }
   if (step.sleep) await new Promise((resolve) => setTimeout(resolve, step.sleep));
