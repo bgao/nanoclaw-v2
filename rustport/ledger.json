@@ -1,5 +1,488 @@
 {
   "modules": {
+    "container/agent-runner/src/browser-trust.ts": {
+      "hash": "3907f45fede15b91",
+      "evidence": {
+        "trustGatewayCaForChromium": "compared"
+      }
+    },
+    "container/agent-runner/src/cli/ncl.ts": {
+      "hash": "cb7dd52640c986d2",
+      "evidence": {}
+    },
+    "container/agent-runner/src/compact-instructions.ts": {
+      "hash": "417367b5bb43ba69",
+      "evidence": {
+        "buildDeliverySentences": "replayed",
+        "buildPostCompactionReminder": "replayed",
+        "buildCompactInstructions": "replayed"
+      }
+    },
+    "container/agent-runner/src/config.ts": {
+      "hash": "4467d6df0cd421a4",
+      "evidence": {
+        "loadConfig": "compared",
+        "runnerConfigFromRaw": "replayed+compared",
+        "getConfig": "waived: Returns what loadConfig read. The port passes the configuration along."
+      }
+    },
+    "container/agent-runner/src/db/container-state.ts": {
+      "hash": "551bed7b9ac4039c",
+      "evidence": {
+        "setContainerToolInFlight": "compared",
+        "clearContainerToolInFlight": "compared",
+        "clearStaleProcessingAcks": "compared"
+      }
+    },
+    "container/agent-runner/src/db/index.ts": {
+      "hash": "39bab9732a23047c",
+      "evidence": {}
+    },
+    "container/agent-runner/src/db/messages-in.ts": {
+      "hash": "69ae36398582e998",
+      "evidence": {
+        "getPendingMessages": "compared",
+        "markProcessing": "compared",
+        "markCompleted": "compared",
+        "markScriptSkipped": "compared",
+        "markFailed": "test",
+        "getMessageIn": "waived: Only the original's tests use it.",
+        "findQuestionResponse": "compared",
+        "findCliResponse": "test"
+      }
+    },
+    "container/agent-runner/src/db/messages-out.ts": {
+      "hash": "b2191a1cdd68b61c",
+      "evidence": {
+        "withOutboundPassthrough": "waived: Only the slack-agent-flow skill uses it, to extend a tool from TypeScript. The port's tools are fixed.",
+        "writeMessageOut": "compared",
+        "getMessageIdBySeq": "compared",
+        "getRoutingBySeq": "compared",
+        "getUndeliveredMessages": "compared",
+        "getDeliveryStatus": "compared"
+      }
+    },
+    "container/agent-runner/src/db/session-routing.ts": {
+      "hash": "f0e6dacdac6df80c",
+      "evidence": {
+        "getSessionRouting": "compared",
+        "resolveDestinationThread": "compared",
+        "getTaskSeriesId": "compared"
+      }
+    },
+    "container/agent-runner/src/db/session-state.ts": {
+      "hash": "9cd61d15750e9346",
+      "evidence": {
+        "migrateLegacyContinuation": "compared",
+        "getContinuation": "compared",
+        "setContinuation": "compared",
+        "clearContinuation": "compared",
+        "setCurrentReplyRoute": "compared",
+        "clearCurrentReplyRoute": "compared",
+        "getCurrentReplyRoute": "compared",
+        "getCurrentInReplyTo": "compared"
+      }
+    },
+    "container/agent-runner/src/destinations.ts": {
+      "hash": "6bf8531fe0f4b9d5",
+      "evidence": {
+        "getAllDestinations": "compared",
+        "findByName": "compared",
+        "findByRouting": "compared",
+        "buildSystemPromptAddendum": "compared"
+      }
+    },
+    "container/agent-runner/src/formatter.ts": {
+      "hash": "4a8a40dd33a4c8b2",
+      "evidence": {
+        "SESSION_ECHO_CHANNEL": "const",
+        "isSessionEcho": "replayed+compared",
+        "FAILURE_NOTICE_FIELD": "const",
+        "GENERIC_FAILURE_NOTICE": "const",
+        "isFailureNotice": "replayed+compared",
+        "categorizeMessage": "compared",
+        "isClearCommand": "replayed+compared",
+        "isRunnerCommand": "compared",
+        "extractRouting": "replayed+compared",
+        "formatMessages": "compared",
+        "stripLegacyTaskContract": "replayed+compared",
+        "stripInternalTags": "replayed+compared"
+      }
+    },
+    "container/agent-runner/src/harness-tag-strip.ts": {
+      "hash": "345ef37249d58987",
+      "evidence": {
+        "stripHarnessTagArtifacts": "replayed+compared"
+      }
+    },
+    "container/agent-runner/src/heartbeat.ts": {
+      "hash": "0af906120acbba6a",
+      "evidence": {
+        "heartbeatPath": "compared",
+        "touchHeartbeat": "compared"
+      }
+    },
+    "container/agent-runner/src/index.ts": {
+      "hash": "6f0cdf39b8fd9a8f",
+      "evidence": {}
+    },
+    "container/agent-runner/src/mailbox/compose.ts": {
+      "hash": "19f36aad8f2e4d78",
+      "evidence": {}
+    },
+    "container/agent-runner/src/mailbox/index.ts": {
+      "hash": "d8568702a9b5a287",
+      "evidence": {
+        "getAgentMailbox": "waived: Swapping the mailbox implementation is a TypeScript extension point. The port has one implementation, mailbox::Mailbox.",
+        "registerAgentMailbox": "waived: Swapping the mailbox implementation is a TypeScript extension point. The port has one implementation, mailbox::Mailbox.",
+        "resetAgentMailboxForTesting": "waived: Only the original's tests use it.",
+        "readMailboxContext": "compared"
+      }
+    },
+    "container/agent-runner/src/mailbox/sqlite/connection.ts": {
+      "hash": "b45c21954d9b39ab",
+      "evidence": {
+        "readInbound": "compared",
+        "getInboundDb": "waived: Only the original's tests use it.",
+        "getOutboundDb": "compared",
+        "sqliteSetContainerToolInFlight": "compared",
+        "sqliteClearContainerToolInFlight": "compared",
+        "sqliteClearStaleProcessingAcks": "compared",
+        "initTestSessionDb": "waived: Only the original's tests use it.",
+        "closeSessionDb": "waived: A connection closes when it goes out of scope."
+      }
+    },
+    "container/agent-runner/src/mailbox/sqlite/index.ts": {
+      "hash": "478ec73574e462f7",
+      "evidence": {
+        "SqliteAgentMailbox": "compared"
+      }
+    },
+    "container/agent-runner/src/mailbox/sqlite/operations.ts": {
+      "hash": "ad14ebdc4df6b330",
+      "evidence": {
+        "sqliteTimestamp": "waived: The host has the same function, and the port shares it: src/mailbox/sqlite/rows.ts#sqliteTimestamp.",
+        "sqliteGetPendingMessages": "compared",
+        "sqliteMarkProcessing": "compared",
+        "sqliteMarkCompleted": "compared",
+        "sqliteMarkFailed": "test",
+        "sqliteMarkScriptSkipped": "compared",
+        "sqliteGetMessageIn": "waived: Only the original's tests use it.",
+        "sqliteFindQuestionResponse": "compared",
+        "sqliteFindCliResponse": "compared",
+        "sqliteWriteMessageOut": "compared",
+        "sqliteGetMessageIdBySeq": "compared",
+        "sqliteGetDeliveryStatus": "compared",
+        "sqliteGetRoutingBySeq": "compared",
+        "sqliteGetUndeliveredMessages": "compared",
+        "sqliteGetSessionRouting": "compared",
+        "sqliteGetState": "compared",
+        "sqliteSetState": "compared",
+        "sqliteDeleteState": "compared",
+        "sqliteGetAllDestinations": "compared",
+        "sqliteFindByName": "compared",
+        "sqliteFindByRouting": "compared"
+      }
+    },
+    "container/agent-runner/src/mailbox/types.ts": {
+      "hash": "607c65949660b096",
+      "evidence": {}
+    },
+    "container/agent-runner/src/mcp-tools/agents.ts": {
+      "hash": "572f384b11029618",
+      "evidence": {
+        "createAgent": "compared"
+      }
+    },
+    "container/agent-runner/src/mcp-tools/card-parts.ts": {
+      "hash": "426d6110a14ab22a",
+      "evidence": {
+        "isRecord": "waived: The host has the same function, checked there: src/channels/card-parts.ts#isRecord. The port has one.",
+        "isCardPart": "compared",
+        "cardProblems": "compared"
+      }
+    },
+    "container/agent-runner/src/mcp-tools/core.ts": {
+      "hash": "fc1245181b474905",
+      "evidence": {
+        "sendMessage": "compared",
+        "sendFile": "compared",
+        "editMessage": "compared",
+        "addReaction": "compared"
+      }
+    },
+    "container/agent-runner/src/mcp-tools/index.ts": {
+      "hash": "db777dd673e0c35f",
+      "evidence": {}
+    },
+    "container/agent-runner/src/mcp-tools/interactive.ts": {
+      "hash": "037a324eafc8fdcc",
+      "evidence": {
+        "LINK_ACTION_SCHEMA": "const",
+        "MAX_CARD_QUESTION_LENGTH": "const",
+        "askUserQuestion": "compared",
+        "sendCard": "compared"
+      }
+    },
+    "container/agent-runner/src/mcp-tools/self-mod.ts": {
+      "hash": "8f677b0a2123f7e9",
+      "evidence": {
+        "installPackages": "compared",
+        "addMcpServer": "compared"
+      }
+    },
+    "container/agent-runner/src/mcp-tools/server.ts": {
+      "hash": "dc6d94556a76ac50",
+      "evidence": {
+        "registerTools": "waived: The port has a fixed list of tools, mcp/tools.json.",
+        "extendTool": "waived: Only the slack-agent-flow skill uses it, to extend a tool from TypeScript. The port's tools are fixed.",
+        "createMcpServer": "compared",
+        "startMcpServer": "compared"
+      }
+    },
+    "container/agent-runner/src/mcp-tools/types.ts": {
+      "hash": "8e9c6cf161ef2349",
+      "evidence": {}
+    },
+    "container/agent-runner/src/memory/context-files.ts": {
+      "hash": "081d272877c9fe50",
+      "evidence": {
+        "MEMORY_INDEX_FILE": "const",
+        "MEMORY_DEFINITION_FILE": "const",
+        "INSTRUCTIONS_PREPEND_FILE": "const",
+        "MEMORY_HOOK_BUDGET_CHARS": "const",
+        "MEMORY_INDEX_SHARE": "const",
+        "INSTRUCTIONS_BUDGET_CHARS": "const",
+        "composeMemorySection": "replayed+compared",
+        "MEMORY_SECTION_OVERHEAD_CHARS": "const",
+        "readContextFile": "compared"
+      }
+    },
+    "container/agent-runner/src/memory/context.ts": {
+      "hash": "3ff087eabd48d230",
+      "evidence": {
+        "MEMORY_TRUNCATION_MARKER": "const",
+        "renderMemorySection": "compared"
+      }
+    },
+    "container/agent-runner/src/memory/hook.ts": {
+      "hash": "50de89599f5a557c",
+      "evidence": {}
+    },
+    "container/agent-runner/src/memory/scaffold.ts": {
+      "hash": "cdbe966bce8ae50f",
+      "evidence": {
+        "ensureMemoryScaffold": "compared"
+      }
+    },
+    "container/agent-runner/src/memory/session-hook.ts": {
+      "hash": "69cd6fd7a03fc46c",
+      "evidence": {
+        "MEMORY_SESSION_HOOK": "const",
+        "withMemoryBudget": "replayed+compared",
+        "memoryContextForSessionStart": "compared"
+      }
+    },
+    "container/agent-runner/src/memory/upkeep.ts": {
+      "hash": "ec9a14059131a3aa",
+      "evidence": {
+        "requestUpkeep": "compared"
+      }
+    },
+    "container/agent-runner/src/modules/index.ts": {
+      "hash": "1cbb0245332efe0f",
+      "evidence": {}
+    },
+    "container/agent-runner/src/plugin-mcp.ts": {
+      "hash": "05333a733f6d159b",
+      "evidence": {
+        "resolvePluginServer": "replayed+compared"
+      }
+    },
+    "container/agent-runner/src/poll-loop.ts": {
+      "hash": "db7bd9879e98864b",
+      "evidence": {
+        "runPollLoop": "compared",
+        "processQuery": "compared",
+        "deliverMidTurnBlocks": "compared",
+        "unresolvedTailStart": "replayed+compared",
+        "buildNoAnswerNudge": "replayed+compared",
+        "buildInformedWrapNudge": "replayed+compared",
+        "dispatchResultText": "compared",
+        "shouldNudgeTaskBlocks": "waived: One condition, written out in Turns::read_result where it is used. The conversations with tasks cover it.",
+        "buildTaskBlockNudge": "replayed+compared",
+        "autoAppendTaskLog": "compared"
+      }
+    },
+    "container/agent-runner/src/provider-contracts/claude.ts": {
+      "hash": "c664a02638b2527e",
+      "evidence": {
+        "claudeRuntimeContract": "const"
+      }
+    },
+    "container/agent-runner/src/provider-contracts/exchange-archive.ts": {
+      "hash": "bb4254113ef9d931",
+      "evidence": {
+        "archiveProviderExchange": "test",
+        "planProviderExchangeArchive": "test"
+      }
+    },
+    "container/agent-runner/src/provider-contracts/index.ts": {
+      "hash": "557bf0a84e956f85",
+      "evidence": {}
+    },
+    "container/agent-runner/src/provider-contracts/mock.ts": {
+      "hash": "e46d090e1dbf3a79",
+      "evidence": {
+        "mockRuntimeContract": "waived: Only the original's tests use it."
+      }
+    },
+    "container/agent-runner/src/provider-contracts/names.ts": {
+      "hash": "a58892e8d632be5a",
+      "evidence": {
+        "providerRuntimeNames": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+      }
+    },
+    "container/agent-runner/src/provider-contracts/realize.ts": {
+      "hash": "96384be2b24c09dd",
+      "evidence": {
+        "bindProviderRuntimeInputs": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "resolveRuntimeConfiguration": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "runProviderBeforeQuery": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "registerProviderMemorySessionHook": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "readProviderTrace": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "runProviderAfterExchange": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+      }
+    },
+    "container/agent-runner/src/provider-contracts/registry.ts": {
+      "hash": "4bbadc5ce17161f0",
+      "evidence": {
+        "PROVIDER_RUNTIME_CONTRACT_SEAM_VERSION": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+      }
+    },
+    "container/agent-runner/src/provider-contracts/verifier.ts": {
+      "hash": "b87a9ef3ce71c0fd",
+      "evidence": {
+        "assertProviderRuntimeContractShape": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "probeProviderRuntimeConfiguration": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+      }
+    },
+    "container/agent-runner/src/providers/claude-config.ts": {
+      "hash": "0260e0c9a860d5ea",
+      "evidence": {
+        "SDK_DISALLOWED_TOOLS": "const",
+        "TOOL_ALLOWLIST": "const",
+        "mcpAllowPattern": "replayed+compared",
+        "resolveClaudeExecutionPolicy": "replayed+compared",
+        "resolveClaudeInference": "replayed+compared",
+        "resolveClaudeMcpServers": "replayed+compared",
+        "resolveClaudeMemoryRuntime": "waived: A constant, written out in ClaudeProvider::query. The conversations compare the environment Claude Code gets."
+      }
+    },
+    "container/agent-runner/src/providers/claude-history.ts": {
+      "hash": "05c535266c324b1d",
+      "evidence": {
+        "claudeConfigDirectory": "compared",
+        "newestClaudeTranscript": "compared",
+        "archiveClaudeTranscript": "compared",
+        "rotateClaudeContinuation": "compared",
+        "findClaudeTranscript": "compared"
+      }
+    },
+    "container/agent-runner/src/providers/claude-refusal.ts": {
+      "hash": "d86de460f6405391",
+      "evidence": {
+        "isSafeguardRefusalText": "replayed+compared",
+        "MAX_REWIND_ATTEMPTS": "const",
+        "isResumeRejectedText": "replayed",
+        "RESUME_REJECTED_NOTICE": "const",
+        "HISTORY_REFUSED_NOTICE": "const",
+        "SAFEGUARD_REFUSAL_NOTICE": "const",
+        "findRewindPoint": "compared",
+        "planRefusalResume": "compared",
+        "saveRefusalRecovery": "compared",
+        "loadRefusalRecovery": "compared",
+        "clearRefusalRecovery": "compared"
+      }
+    },
+    "container/agent-runner/src/providers/claude.ts": {
+      "hash": "cb477678c4e187cd",
+      "evidence": {
+        "classifyRateLimitEvent": "replayed+compared",
+        "ClaudeProvider": "compared"
+      }
+    },
+    "container/agent-runner/src/providers/cwd-shim.ts": {
+      "hash": "a184367b0d0ee66d",
+      "evidence": {
+        "cwdWrappedArgv": "replayed+compared",
+        "shimCwd": "replayed+compared"
+      }
+    },
+    "container/agent-runner/src/providers/factory.ts": {
+      "hash": "117d4b02c5f4e82c",
+      "evidence": {
+        "createProvider": "compared"
+      }
+    },
+    "container/agent-runner/src/providers/index.ts": {
+      "hash": "842d01873699e17d",
+      "evidence": {}
+    },
+    "container/agent-runner/src/providers/mock.ts": {
+      "hash": "cd5890c5ddb5b7cb",
+      "evidence": {
+        "MockProvider": "waived: Only the original's tests use it."
+      }
+    },
+    "container/agent-runner/src/providers/provider-registry.ts": {
+      "hash": "8416f5516be372b3",
+      "evidence": {
+        "registerProvider": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "registerProviderContract": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "getProviderFactory": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "getProviderRuntimeContract": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "hasDeclaredProviderRuntimeContract": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "listProviderRuntimeContractNames": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "requireProviderName": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner.",
+        "listProviderNames": "waived: The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+      }
+    },
+    "container/agent-runner/src/providers/types.ts": {
+      "hash": "506cc99c72427cfd",
+      "evidence": {}
+    },
+    "container/agent-runner/src/scheduling/task-script.ts": {
+      "hash": "0263759ac99ebf02",
+      "evidence": {
+        "runScript": "compared",
+        "applyPreTaskScripts": "compared"
+      }
+    },
+    "container/agent-runner/src/timezone.ts": {
+      "hash": "7b93c51b004bf89f",
+      "evidence": {
+        "timezoneLinks": "const",
+        "isIanaTimezone": "replayed",
+        "normalizeStoredTimezone": "replayed+compared",
+        "isValidTimezone": "replayed",
+        "resolveTimezone": "replayed+compared",
+        "formatLocalTime": "replayed+compared",
+        "formatLocalStamp": "replayed+compared",
+        "TIMEZONE": "const",
+        "getTimezone": "compared",
+        "getTimezoneSource": "compared",
+        "setSessionTimezone": "waived: A hook for skills that reuse one runner for several sessions. No code in the repository calls it.",
+        "parseZonedToUtc": "replayed"
+      }
+    },
+    "container/agent-runner/src/upload-trace.ts": {
+      "hash": "35ec50f1ef158c44",
+      "evidence": {
+        "isUploadTraceCommand": "replayed+compared",
+        "uploadTrace": "compared"
+      }
+    },
     "src/attachment-naming.ts": {
       "hash": "53c8ca0fb4b9fb9c",
       "evidence": {

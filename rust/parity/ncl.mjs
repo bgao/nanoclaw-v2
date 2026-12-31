@@ -12,13 +12,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const original = process.env.RUSTPORT_ORIGINAL ?? root;
 const cwd = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ncl-parity-')));
 fs.mkdirSync(path.join(cwd, 'data'));
 fs.mkdirSync(path.join(cwd, 'groups'));
 const tsx = path.join(root, 'node_modules/tsx/dist/cli.mjs');
 const env = { ...process.env, TZ: 'America/New_York', HOME: cwd };
 const clients = {
-  typescript: ['node', [tsx, path.join(root, 'src/cli/client.ts')]],
+  typescript: ['node', [tsx, path.join(original, 'src/cli/client.ts')]],
   rust: [path.join(root, 'rust/target/debug/ncl'), []],
 };
 

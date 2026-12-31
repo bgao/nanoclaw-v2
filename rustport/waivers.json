@@ -29,5 +29,101 @@
   {
     "symbol": "src/config.ts#ASSISTANT_*",
     "reason": "Only setup scripts read them, and those stay in TypeScript."
+  },
+  {
+    "symbol": "container/agent-runner/src/provider-contracts/realize.ts#*",
+    "reason": "The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+  },
+  {
+    "symbol": "container/agent-runner/src/provider-contracts/registry.ts#*",
+    "reason": "The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+  },
+  {
+    "symbol": "container/agent-runner/src/provider-contracts/verifier.ts#*",
+    "reason": "The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+  },
+  {
+    "symbol": "container/agent-runner/src/provider-contracts/names.ts#*",
+    "reason": "The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+  },
+  {
+    "symbol": "container/agent-runner/src/providers/provider-registry.ts#*",
+    "reason": "The registry lets skills add TypeScript providers (Codex, OpenCode, Cursor). The port has the Claude provider built in, so groups on another provider stay on the TypeScript runner."
+  },
+  {
+    "symbol": "container/agent-runner/src/provider-contracts/mock.ts#*",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/index.ts#registerAgentMailbox",
+    "reason": "Swapping the mailbox implementation is a TypeScript extension point. The port has one implementation, mailbox::Mailbox."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/index.ts#getAgentMailbox",
+    "reason": "Swapping the mailbox implementation is a TypeScript extension point. The port has one implementation, mailbox::Mailbox."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/index.ts#resetAgentMailboxForTesting",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/sqlite/connection.ts#getInboundDb",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/sqlite/connection.ts#initTestSessionDb",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/sqlite/connection.ts#closeSessionDb",
+    "reason": "A connection closes when it goes out of scope."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/sqlite/operations.ts#sqliteTimestamp",
+    "reason": "The host has the same function, and the port shares it: src/mailbox/sqlite/rows.ts#sqliteTimestamp."
+  },
+  {
+    "symbol": "container/agent-runner/src/db/messages-out.ts#withOutboundPassthrough",
+    "reason": "Only the slack-agent-flow skill uses it, to extend a tool from TypeScript. The port's tools are fixed."
+  },
+  {
+    "symbol": "container/agent-runner/src/mcp-tools/server.ts#extendTool",
+    "reason": "Only the slack-agent-flow skill uses it, to extend a tool from TypeScript. The port's tools are fixed."
+  },
+  {
+    "symbol": "container/agent-runner/src/mcp-tools/server.ts#registerTools",
+    "reason": "The port has a fixed list of tools, mcp/tools.json."
+  },
+  {
+    "symbol": "container/agent-runner/src/timezone.ts#setSessionTimezone",
+    "reason": "A hook for skills that reuse one runner for several sessions. No code in the repository calls it."
+  },
+  {
+    "symbol": "container/agent-runner/src/providers/mock.ts#*",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/config.ts#getConfig",
+    "reason": "Returns what loadConfig read. The port passes the configuration along."
+  },
+  {
+    "symbol": "container/agent-runner/src/poll-loop.ts#shouldNudgeTaskBlocks",
+    "reason": "One condition, written out in Turns::read_result where it is used. The conversations with tasks cover it."
+  },
+  {
+    "symbol": "container/agent-runner/src/providers/claude-config.ts#resolveClaudeMemoryRuntime",
+    "reason": "A constant, written out in ClaudeProvider::query. The conversations compare the environment Claude Code gets."
+  },
+  {
+    "symbol": "container/agent-runner/src/db/messages-in.ts#getMessageIn",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/mailbox/sqlite/operations.ts#sqliteGetMessageIn",
+    "reason": "Only the original's tests use it."
+  },
+  {
+    "symbol": "container/agent-runner/src/mcp-tools/card-parts.ts#isRecord",
+    "reason": "The host has the same function, checked there: src/channels/card-parts.ts#isRecord. The port has one."
   }
 ]

@@ -12,6 +12,7 @@ import { portedFunctions } from './lib/probe.mjs';
 import { buildCases, recordInputs, saveCases } from './lib/record.mjs';
 import { sourceOf } from './lib/config.mjs';
 import { scan } from './lib/scan.mjs';
+import { trace } from './lib/trace.mjs';
 import { UserError, readJson, run, writeJson } from './lib/util.mjs';
 import { loadScenarios, recordScenarios, verifyCases, verifyScenarios } from './lib/verify.mjs';
 
@@ -26,6 +27,7 @@ const HELP = `rustport: port TypeScript or JavaScript to Rust with the original 
   packet SLICE               print the work order for a slice
   verify [SLICE|MODULE..]    compare the port with the recorded answers (--live reruns the original)
   fuzz [SLICE|MODULE..]      compare both sides on mutated inputs (--seed N --count N)
+  trace NAME                 play a comparison, keep which functions it enters, print the ones it never does
   gate SLICE|MODULE..        decide whether it is done, and record it (--fast skips lint and tests)
   run --worker CMD           loop: work order on the worker's stdin, gate, feedback (--slices N --attempts N --commit)
 `;
@@ -192,6 +194,11 @@ async function main() {
       log(`${result.checked} mutated inputs in ${result.functions} functions, ${result.failures.length} differ, ${result.outside ?? 0} outside the declared types`);
       process.exitCode = result.failures.length ? 1 : 0;
       return;
+    }
+    case 'trace': {
+      const { covers, missed } = await trace(config, inventory, names[0]);
+      missed.forEach((symbol) => log(`Never entered: ${symbol}`));
+      return log(`${names[0]} enters ${covers.length} exports. Of the modules it touches, ${missed.length} functions are never entered.`);
     }
     case 'gate': {
       if (!names.length) throw new UserError('gate needs a slice or module');

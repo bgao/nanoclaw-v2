@@ -9,4 +9,5 @@ description = "Answers rustport's questions about the port, under the original f
 anyhow.workspace = true
 jsrt.workspace = true
 nanoclaw-core.workspace = true
+nanoclaw-runner.workspace = true
 serde.workspace = true

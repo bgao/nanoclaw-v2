@@ -1,6 +1,7 @@
 //! Every ported function, under the name it has in TypeScript.
 mod cli;
 mod mailbox;
+mod runner;
 mod text;
 
 use anyhow::Result;
@@ -25,6 +26,7 @@ fn main() -> Result<()> {
     text::register(&mut probe);
     cli::register(&mut probe);
     mailbox::register(&mut probe);
+    runner::register(&mut probe);
     probe.run(finish)?;
     Ok(())
 }

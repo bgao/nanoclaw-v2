@@ -12,6 +12,7 @@ pub mod id;
 pub mod install_slug;
 pub mod log;
 pub mod mailbox;
+pub mod mcp_server;
 pub mod platform_id;
 pub mod session_echo;
 pub mod slash_command;

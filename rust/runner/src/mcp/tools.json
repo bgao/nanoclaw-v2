@@ -1,0 +1,337 @@
+[
+  {
+    "name": "send_message",
+    "description": "Send a message to a named destination.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string",
+          "description": "Destination name (e.g., \"family\", \"worker-1\")."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message content"
+        }
+      },
+      "required": [
+        "to",
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "send_file",
+    "description": "Send a file to a named destination.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string",
+          "description": "Destination name."
+        },
+        "path": {
+          "type": "string",
+          "description": "File path (relative to /workspace/agent/ or absolute)"
+        },
+        "text": {
+          "type": "string",
+          "description": "Optional accompanying message"
+        },
+        "filename": {
+          "type": "string",
+          "description": "Display name (default: basename of path)"
+        }
+      },
+      "required": [
+        "to",
+        "path"
+      ]
+    }
+  },
+  {
+    "name": "edit_message",
+    "description": "Edit a previously sent message. Targets the same destination the original message was sent to.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "integer",
+          "description": "Message ID (the numeric id shown in messages)"
+        },
+        "text": {
+          "type": "string",
+          "description": "New message content"
+        }
+      },
+      "required": [
+        "messageId",
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "add_reaction",
+    "description": "Add an emoji reaction to a message.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "integer",
+          "description": "Message ID (the numeric id shown in messages)"
+        },
+        "emoji": {
+          "type": "string",
+          "description": "Emoji name (e.g., thumbs_up, heart, check)"
+        }
+      },
+      "required": [
+        "messageId",
+        "emoji"
+      ]
+    }
+  },
+  {
+    "name": "ask_user_question",
+    "description": "Ask the user a multiple-choice question and wait for their response. This is a blocking call — execution pauses until the user responds or the timeout expires. Provide a short card title (e.g. \"Confirm deletion\") and an array of options — each option may be a plain string (used as both button label and result value) or an object { label, selectedLabel?, value? } where selectedLabel is the text shown on the card after the user clicks.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short card title shown above the question"
+        },
+        "question": {
+          "type": "string",
+          "description": "The question to ask. Title and question together: at most 2000 characters"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "selectedLabel": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label"
+                ]
+              }
+            ]
+          },
+          "description": "Options for the user to choose from (string or {label, selectedLabel?, value?})"
+        },
+        "timeout": {
+          "type": "number",
+          "description": "Timeout in seconds (default: 300)"
+        }
+      },
+      "required": [
+        "title",
+        "question",
+        "options"
+      ]
+    }
+  },
+  {
+    "name": "send_card",
+    "description": "Send a display card with optional URL link buttons to the current conversation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "type": "object",
+          "description": "Display card with optional title, description, children (text and card parts) and URL link actions. Each action requires a non-empty label and a url that is a web link (http or https); invalid actions are dropped. Callback buttons are unsupported; use ask_user_question for choices.",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "children": {
+              "type": "array",
+              "description": "Text (strings or objects with a text field) and card parts: Text, Fields, Table, Chart, Divider. At most 10 parts, 1 Table (30 rows, 6 columns) and 2 Charts per card. A card with an invalid part is not sent; the result says what to fix. Nested action blocks are unsupported.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "description": "A card part: { type, props } (Fields: { type, children: Field parts }). Fields per part are in the send_card instructions.",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "Text",
+                          "Fields",
+                          "Table",
+                          "Chart",
+                          "Divider"
+                        ]
+                      },
+                      "props": {
+                        "type": "object"
+                      },
+                      "children": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                ]
+              }
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "URL link button. Callback buttons are unsupported; use ask_user_question for choices.",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "pattern": "^[hH][tT][tT][pP][sS]?://[!$-.0->@-[\\]-~][!#-[\\]-~]*$",
+                    "description": "Web link (http or https), e.g. 'https://example.com'."
+                  },
+                  "style": {
+                    "description": "One of 'primary', 'danger' or 'default'; any other value renders as 'default'."
+                  }
+                },
+                "required": [
+                  "label",
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "fallbackText": {
+          "type": "string",
+          "description": "Plain-text version of the card for channels that render cards as text. Not related to buttons: send_card never renders callback buttons anywhere."
+        }
+      },
+      "required": [
+        "card"
+      ]
+    }
+  },
+  {
+    "name": "create_agent",
+    "description": "Create a long-lived companion sub-agent (research assistant, task manager, specialist) — the name becomes your destination for it. May require admin approval before the agent is created. Fire-and-forget.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable name (also becomes your destination name for this agent)"
+        },
+        "instructions": {
+          "type": "string",
+          "description": "CLAUDE.md content for the new agent (personality, role, instructions)"
+        },
+        "template": {
+          "type": "string",
+          "description": "Optional template ref the user chose (e.g. \"sales/sdr\"), from `ncl templates list`. The template supplies the persona; `instructions` is ignored."
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "install_packages",
+    "description": "Install apt and/or npm packages into YOUR per-agent container image. Requires admin approval; fire-and-forget. On approval, the image is rebuilt and the container is restarted automatically.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "apt": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "apt packages to install (names only, no version specs or flags)"
+        },
+        "npm": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "npm packages to install globally (names only, no version specs)"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why these packages are needed"
+        }
+      }
+    }
+  },
+  {
+    "name": "add_mcp_server",
+    "description": "Wire an EXISTING third-party MCP server into YOUR per-agent runtime config. Provide either the local `command` + optional `args`/`env`, or its remote Streamable HTTP `url` (HTTPS; plain HTTP only for localhost / host.docker.internal). Requires admin approval; fire-and-forget.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "MCP server name (unique identifier)"
+        },
+        "command": {
+          "type": "string",
+          "description": "Command to run the MCP server"
+        },
+        "url": {
+          "type": "string",
+          "description": "Streamable HTTP MCP endpoint (HTTPS; plain HTTP only for localhost / host.docker.internal)"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Command arguments"
+        },
+        "env": {
+          "type": "object",
+          "description": "Environment variables for the server"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  }
+]

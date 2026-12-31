@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["core", "ncl", "probe"]
+members = ["core", "ncl", "probe", "runner"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,16 +9,21 @@ publish = false
 
 [workspace.dependencies]
 anyhow = "1"
+base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 chrono-tz = { version = "0.10", features = ["case-insensitive"] }
 getrandom = "0.3"
 jsrt = { path = "../tools/rustport/crates/jsrt" }
 nanoclaw-core = { path = "core" }
+nanoclaw-runner = { path = "runner" }
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha1 = "0.11"
 sha2 = "0.11"
+libc = "0.2"
+tokio = { version = "1", features = ["io-std", "io-util", "macros", "process", "rt", "sync", "time"] }
+url = "2"
 
 # The host was written for one thread, so blocking on SQLite is fine; keep its queries fast even in debug builds.
 [profile.dev.package.libsqlite3-sys]
