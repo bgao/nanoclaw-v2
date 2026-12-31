@@ -95,6 +95,15 @@ pub enum Ended {
     Died(Option<i32>),
 }
 
+/// From the state and exit code of a container that no longer runs. Docker calls it "removing" for
+/// a moment, as ours go away by themselves.
+fn how_it_ended(state: Option<(&str, &str)>) -> Ended {
+    match state {
+        Some(("exited" | "removing" | "dead", code)) if code != "0" => Ended::Died(code.parse().ok()),
+        _ => Ended::Stopped,
+    }
+}
+
 #[derive(Debug, PartialEq)]
 enum Status {
     Ready,
@@ -480,7 +489,9 @@ impl Container {
             let code = child.wait().await.ok().and_then(|status| status.code());
             container.attached.set(None);
             container.exit.set(Some(code));
-            if !container.stopping.get() && code.is_some_and(|code| code != 0) && !tail.is_empty() {
+            // The end may be known, and the cleanup under way, before we get here.
+            let has_died = matches!(container.ended.get(), Some(Ended::Died(_)));
+            if (has_died || !container.stopping.get()) && code.is_some_and(|code| code != 0) && !tail.is_empty() {
                 log::warn(
                     "Container exited non-zero",
                     json!({"containerName": container.name, "code": code, "stderrTail": tail}),
@@ -528,8 +539,7 @@ impl Container {
         match out.trim().split_once('|') {
             Some(("running", _)) => Status::Running,
             Some(("created", _)) => Status::Ready,
-            Some(("exited", code)) if code != "0" => Status::Ended(Ended::Died(code.parse().ok())),
-            _ => Status::Ended(Ended::Stopped),
+            state => Status::Ended(how_it_ended(state)),
         }
     }
 
@@ -697,5 +707,13 @@ mod tests {
         assert_eq!(ended_session(&event("destroy")).as_deref(), Some("s1"));
         assert_eq!(ended_session(&event("start")), None);
         assert_eq!(ended_session(&json!({"Action": "die"})), None);
+    }
+
+    #[test]
+    fn a_failed_container_that_is_being_removed_has_died() {
+        assert_eq!(how_it_ended(Some(("removing", "1"))), Ended::Died(Some(1)));
+        assert_eq!(how_it_ended(Some(("exited", "3"))), Ended::Died(Some(3)));
+        assert_eq!(how_it_ended(Some(("removing", "0"))), Ended::Stopped);
+        assert_eq!(how_it_ended(None), Ended::Stopped);
     }
 }
